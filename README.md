@@ -15,10 +15,9 @@ B2+ to introductory C1.
 [![Telethon 1.36](https://img.shields.io/badge/telethon-1.36-2ca5e0.svg)](https://docs.telethon.dev/)
 [![Status](https://img.shields.io/badge/status-MVP%20shipped-success.svg)](docs/features/README.md)
 
-[По-русски](README.ru.md) ·
+[Russian edition](README.ru.md) ·
 [Start a voice lesson](#voice-lessons-with-dot) ·
-[Программа и схемы обучения](docs/curriculum/learning-programme.md) ·
-[Разговорный английский с Dot](docs/conversation-tutor/programme.md) ·
+[Learning programme and diagrams (RU)](docs/curriculum/learning-programme.md) ·
 [English with Dot](docs/conversation-tutor/programme.en.md) ·
 [Start learning](#start-here-if-you-want-to-learn) ·
 [Personal plan](docs/curriculum/workplace-plan-guide.md) ·
@@ -34,15 +33,15 @@ B2+ to introductory C1.
 |---|---|---|
 | 5–15 minutes and headphones | [Voice lesson with Dot](#voice-lessons-with-dot) · “English time” | A short recap, one goal and a rolling three-session plan |
 | A minute to review a call | Private Telegram chat · `/talk memory` | Check what was heard, request another try, or dispute an example |
-| Time for a text exercise | Telegram · **Учиться** or `/study` | Saved questions, vocabulary reviews and separately assessed writing |
+| Time for a text exercise | Telegram · `/study` | Saved questions, vocabulary reviews and separately assessed writing |
 
 ## Voice lessons with Dot
 
-[![A call, a short report, a private journal and the next warm-up](docs/assets/fluentloop-dot-lesson.png)](docs/diagrams/dot-lesson.html)
+[![Practise one situation with Dot. FluentLoop saves phrases, corrections and a goal for the next warm-up.](docs/assets/fluentloop-dot-lesson.en.png)](docs/diagrams/dot-lesson.html#en)
 
-[Interactive walkthrough · RU / EN](docs/diagrams/dot-lesson.html) (download and open offline) ·
+[Interactive walkthrough](docs/diagrams/dot-lesson.html#en) (download and open offline, select **EN** if needed) ·
 [Four-week course](docs/conversation-tutor/programme.en.md) ·
-[Инструкция и программа на русском](docs/conversation-tutor/programme.md) ·
+[Course in Russian](docs/conversation-tutor/programme.md) ·
 [Architecture](docs/conversation-tutor/architecture.en.md)
 
 **Dot is your teacher.** Its built-in agent environment (the Dot harness)
@@ -88,19 +87,23 @@ independent use remain distinct in the report.
 
 ### Save the lesson and find it tomorrow
 
+The Telegram buttons are in Russian. This guide translates their labels.
+See the [Russian edition](README.ru.md) for the wording in the bot.
+
 | Connection | Before a call | After a call |
 |---|---|---|
 | **Automatic logging** | Allow context and report delivery through `/talk connect` | Look for a `recorded` receipt and one entry in `/talk memory` |
-| **Review first** | Select **С проверкой** | `pending` means a draft. Inspect it in Telegram and choose **Сохранить отчёт** before the new plan takes effect |
+| **Review first** | Select **Review first** | `pending` means a draft. Inspect it in Telegram and choose **Save report** before the new plan takes effect |
 | **Manual or read-only** | Share `/talk brief` and `/talk plan`, or let a read-only connection fetch them | Reply to `/talk import` within 15 minutes. A [structured recap with programme](plugins/fluentloop-tutor/skills/english-time/references/programme.md) can update the plan. Plain text keeps the prior plan |
 
 **First connection.** Install the teaching skill or copy `/talk teacher`
 into Dot. An operator must separately [configure the private MCP connection](docs/runbooks/talk-mcp.md).
-In a private Telegram chat choose `/talk connect` → **Получить код**. Send
-the one-use command only to your own Dot. Choose **Проверить связь**, compare
+In a private Telegram chat choose `/talk connect` → **Get code**. Send
+the one-use command only to your own Dot. Choose **Check connection**, compare
 the fingerprints and grant the access you want. Cancel on any mismatch.
-**+ обзоры** adds summary access. Say “Без обмена” before a lesson to skip
-service calls. Revoke the grant with `/talk disconnect`.
+**+ Reviews** adds summary access. To skip all service calls for one lesson,
+give Dot the [no-sharing instruction](plugins/fluentloop-tutor/skills/english-time/SKILL.md#plan-and-adapt-the-course)
+before preparation. Revoke the grant with `/talk disconnect`.
 
 **Your journal.** Use `/talk memory` to inspect, correct, confirm, dispute
 or forget examples. Only three confirmed occurrences of a known mistake
@@ -126,8 +129,8 @@ lesson and compare with `/talk memory`.
 
 ## Text practice in Telegram
 
-Press **Учиться**: answer one question, read a short explanation and continue
-until **Хватит**. Optional short writing lets you apply what you learned.
+Send `/study`, answer one question and read a short explanation. Continue
+until you send `/stop`. Optional short writing lets you apply what you learned.
 Simple mode runs on request and resumes an unfinished question after a restart.
 
 A saved personal plan connects this stream to **48 modules: 16 general-English
@@ -163,11 +166,11 @@ If you are here as a learner, not as a developer, read these first:
 | What you need | Where to look |
 |---|---|
 | See what to learn and how progression works | [Programme, diagrams and a flexible 12-week plan](docs/curriculum/learning-programme.md) |
-| Practise IT interviews, team leadership and negotiations with Dot | [Four weeks of speaking tasks](docs/conversation-tutor/programme.en.md) · [На русском](docs/conversation-tutor/programme.md) |
+| Practise IT interviews, team leadership and negotiations with Dot | [Four weeks of speaking tasks](docs/conversation-tutor/programme.en.md) · [Russian version](docs/conversation-tutor/programme.md) |
 | Understand what FluentLoop does | [`docs/user-guide.md`](docs/user-guide.md) |
 | Understand the learning methodology | [`docs/learning-methodology.md`](docs/learning-methodology.md) |
 | Start this week without thinking too much | [`docs/learning-plans.md`](docs/learning-plans.md) |
-| Set up the plan that drives Учиться | [Personal plan guide](docs/curriculum/workplace-plan-guide.md) |
+| Set up the plan that drives `/study` | [Personal plan guide](docs/curriculum/workplace-plan-guide.md) |
 | Learn new words and expressions | [Lexical programme](docs/curriculum/lexical-programme.md) and [readable bank](docs/curriculum/lexical-bank.md) |
 | Edit priorities, order and notes visually | [Download and open the offline planner](docs/curriculum/workplace-planner.html) |
 | Prepare your own lesson notes for `/upload` | [`docs/material-upload-guide.md`](docs/material-upload-guide.md) |
@@ -205,7 +208,8 @@ For an admitted profile in simple mode, start with:
 
 ```text
 /study
-tap answers until Хватит
+tap answers until you are ready to finish
+/stop
 /progress
 /roadmap
 /roadmap general 30
@@ -213,16 +217,16 @@ tap answers until Хватит
 ```
 
 To connect a plan for the first time, use `/roadmap activate` or the
-**Подключить план** button. Merely viewing `/roadmap` does not activate it.
+**Connect plan** button. Merely viewing `/roadmap` does not activate it.
 The owner's existing plan is already connected. `/plan` shows the next adaptive
 language step; `/roadmap` edits the broader general/workplace programme.
 
 The pilot is enabled per profile, initially only for the owner. Its keyboard
-is `Учиться`, `Прогресс`, `Ещё`; the extra menu opens the personal plan, materials,
+offers **Study**, **Progress** and **More**. The last menu opens the personal plan, materials,
 cards, full lessons, and settings. No reminders, vocabulary pushes, or weekly
 reports are sent while this profile uses simple mode. A bot restart resumes
-the current question; `Хватит` completes the run and the next launch selects
-again. Familiar questions not yet due require `Повторить знакомое`.
+the current question. Use `/stop` to finish so the next launch selects
+again. Choose **Review familiar questions** to practise before they are due.
 
 `/progress` separates recognition, fresh-context transfer, and writing by
 language topic, and shows started roadmap modules with their next evidence gap.
@@ -247,8 +251,8 @@ answered practice units; client work and large-technology companies are suppleme
 Use `/roadmap` for the plan and common edits, or download and open the
 [offline visual planner](docs/curriculum/workplace-planner.html) to reorder
 topics, pause them, add notes and export a personal JSON plan. With a saved plan,
-**Учиться /study follows that plan**: 144 additional contextual questions and
-300 short writing situations cover all 48 modules and three stages. The default
+**Study follows that plan.** The `/study` command draws on 144 additional contextual questions and
+300 short writing situations across all 48 modules and three stages. The default
 30/40/30 general/work/lexical split balances answered questions; weekly minutes remain a suggested
 workload. Focus, order and pauses affect subsequent selection, while an already
 displayed question resumes unchanged. Two independent, genuinely checked written
@@ -424,7 +428,7 @@ OAuth and a separately confirmed Telegram grant control journal access.
 | `get_practice_review` | Return a permitted summary for 7 or 30 local days |
 
 [Components, sequence, storage and error states](docs/conversation-tutor/architecture.en.md) ·
-[Архитектура и схемы](docs/conversation-tutor/architecture.md) ·
+[Architecture and diagrams in Russian](docs/conversation-tutor/architecture.md) ·
 [Private deployment](docs/runbooks/talk-mcp.md) ·
 [Teaching rules](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
 

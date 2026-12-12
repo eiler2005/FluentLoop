@@ -1,12 +1,14 @@
 # How the voice tutor works
 
-[Русский](architecture.md) · [First call](programme.en.md) ·
+[Russian edition](architecture.md) · [First call](programme.en.md) ·
 [Teaching skill](../../plugins/fluentloop-tutor/skills/english-time/SKILL.md) ·
 [Deployment and recovery](../runbooks/talk-mcp.md)
 
 **Dot teaches, FluentLoop keeps the practice record, and the learner controls access.**
 Once Dot has a plan, the call can continue through a journal outage. After the call,
 check delivery or transfer a short recap in the bot’s private chat.
+
+[![A call with Dot, the private FluentLoop journal and the next warm-up](../assets/fluentloop-dot-lesson.en.png)](../diagrams/dot-lesson.html#en)
 
 ## System boundaries
 
@@ -52,10 +54,10 @@ client has no database mount.
    [MCP bridge](../../src/fluentloop/talk_mcp.py) verifies the signature,
    issuer, audience, token type, timestamps, client and scopes. The account
    lookup uses a hash of `iss`, `client_id` and `sub`. Tools accept no learner ID.
-2. In a private Telegram chat the learner selects `/talk connect` →
-   **Получить код** (Get code). Dot submits the one-use code to
+2. In a private Telegram chat the learner requests a code via `/talk connect`.
+   Dot submits the one-use code to
    `pair_practice_account` within ten minutes. Journal access remains closed.
-3. The learner selects **Проверить связь** (Check connection), compares the
+3. The learner checks the connection in Telegram, compares the
    12-character fingerprint in both chats and chooses a mode. Cancel on any
    mismatch. Each invocation checks bot admission, [pairing](../../src/fluentloop/talk_auth.py)
    and permissions.
@@ -70,8 +72,8 @@ client has no database mount.
 
 `/talk disconnect` rotates the binding. Existing references stop working and
 the journal remains intact. Manage Dot memory, OAuth authorisation and backups
-separately. “Без обмена” (no sharing) directs Dot to skip all service calls
-for one lesson while keeping the grant in place.
+separately. The [no-sharing instruction](../../plugins/fluentloop-tutor/skills/english-time/SKILL.md#plan-and-adapt-the-course)
+directs Dot to skip all service calls for one lesson while keeping the grant in place.
 
 ## One lesson from preparation to follow-up
 

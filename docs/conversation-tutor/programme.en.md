@@ -1,6 +1,6 @@
 # English with Dot for IT managers
 
-[Русский](programme.md) · [Teaching instructions](../../plugins/fluentloop-tutor/skills/english-time/SKILL.md) · [Server setup](../runbooks/talk-mcp.md)
+[Russian edition](programme.md) · [Interactive walkthrough](../diagrams/dot-lesson.html#en) · [Teaching instructions](../../plugins/fluentloop-tutor/skills/english-time/SKILL.md) · [Server setup](../runbooks/talk-mcp.md)
 
 **Start with the interview.** When Dot already knows your role, goals and
 starting point, the first question comes from the interviewer. There is no
@@ -48,7 +48,7 @@ current role from the job you want. Use fictional projects, dates and people.
 
 > **Dot** — Tell me about a project that fell behind. What did you do first?
 >
-> **You** — We were testing the update when we found a problem. I decided to… перенести релиз.
+> **You** — We were testing the update when we found a problem. I decided to… *[switches to Russian to say “postpone the release”]*
 >
 > **Dot** — You decided to push the release back. How did you explain that to the customer?
 
@@ -96,11 +96,12 @@ try two or three available expressions before hearing a model.
 - **For manual transfer**, ask Dot for one JSON report including `programme`
   after practice. Planning alone stays in chat. Leave out names, audio and
   transcripts. In Telegram reply to
-  `/talk import` within 15 minutes. In the draft, tap **Программа из отчёта**
-  (View plan) to review the three steps, then **Сохранить отчёт** (Save report).
+  `/talk import` within 15 minutes. In the draft, open the proposed plan,
+  review all three steps and save the report. The [Russian guide](programme.md)
+  shows the button labels as they appear in Telegram.
   Check `/talk memory` and `/talk plan`. A plain text recap keeps the prior plan.
-- **To start over**, send `/talk plan clear` and confirm **Скрыть программу**
-  (Hide plan). Your reports remain in the history. Previous plans stay
+- **To start over**, send `/talk plan clear` and confirm that you want to
+  hide the plan. Your reports remain in the history. Previous plans stay
   out of future warm-ups. A new lesson report can supply a new plan.
 - **With a separately authorised MCP connection**, Dot can retrieve the
   context and send a report directly. `pending` needs review in Telegram.
@@ -135,7 +136,9 @@ Dot designs, teaches and analyses the conversation. FluentLoop stores accepted
 reports, selects material and returns the latest eligible plan. The full
 monthly outline stays with Dot. This flow needs no Qwen call. It leaves
 `/study` and assessed progress unchanged. Only the learner verifies mistakes.
-To skip every FluentLoop tool call, say “Без обмена” before preparation.
+To skip every FluentLoop tool call for this lesson, give Dot the
+[no-sharing instruction](../../plugins/fluentloop-tutor/skills/english-time/SKILL.md#plan-and-adapt-the-course)
+before preparation.
 
 The [optional MCP server](../runbooks/talk-mcp.md) defaults to off. It needs
 an OAuth issuer, private transport and a grant approved via `/talk connect`.

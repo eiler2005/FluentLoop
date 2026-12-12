@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>От звонка к следующему уроку · FluentLoop</title>
+<title>FluentLoop · Dot</title>
 <style>
 :root{color-scheme:light;--paper:#f5f4ec;--ink:#243d35;--muted:#53675f;--line:#d6dfd5;--green:#315d47;--accent:#e5edcb}
 *{box-sizing:border-box}
@@ -46,16 +46,20 @@ footer{font-size:14px;margin-top:18px}
 </style>
 </head>
 <body>
+<noscript>
+  <style>main, #ru:not(:target), #ru:target + p { display:none }</style>
+  <p id="ru" lang="ru">Для интерактивной карты включите JavaScript.</p>
+  <p>Enable JavaScript for the interactive map.</p>
+</noscript>
 <main>
   <header>
     <div class="label">FluentLoop / Dot</div>
-    <div class="row" role="group" aria-label="Язык / Language">
-      <label><input type="radio" name="language" value="ru" checked><span lang="ru">RU</span></label>
-      <label><input type="radio" name="language" value="en"><span lang="en">EN</span></label>
+    <div class="row" role="group" id="languages">
+      <label><input type="radio" name="language" value="ru"><span>RU</span></label>
+      <label><input type="radio" name="language" value="en"><span>EN</span></label>
     </div>
   </header>
-  <h1 id="title">От звонка к следующему уроку</h1>
-  <noscript>Для интерактивной карты включите JavaScript. Enable JavaScript for the interactive map.</noscript>
+  <h1 id="title"></h1>
   <p id="intro"></p>
   <fieldset id="route">
     <legend id="modeTitle"></legend>
@@ -77,7 +81,7 @@ footer{font-size:14px;margin-top:18px}
   <article aria-live="polite" aria-atomic="true">
     <h2 id="you"></h2>
     <p id="action"></p>
-    <blockquote lang="en" id="say"></blockquote>
+    <blockquote id="say"></blockquote>
     <div class="duo">
       <section><h2>Dot</h2><p id="dot"></p><code id="tools"></code></section>
       <section><h2>FluentLoop</h2><p id="memory"></p><code id="commands"></code></section>
@@ -95,6 +99,9 @@ function render() {
   const manual = mode === 'manual', auto = mode === 'auto';
   const t = (ru, en) => lang === 'ru' ? ru : en;
   document.documentElement.lang = lang;
+  document.getElementById('languages').setAttribute('aria-label', t('Язык', 'Language'));
+  document.querySelector('[value="ru"]').setAttribute('aria-label', t('Русский (RU)', 'Russian (RU)'));
+  document.querySelector('[value="en"]').setAttribute('aria-label', t('Английский (EN)', 'English (EN)'));
   const title = t('От звонка к следующему уроку', 'From one call to the next');
   document.title = title + ' · FluentLoop';
   const ui = {
@@ -118,7 +125,9 @@ function render() {
             'Open the brief and plan in a private bot chat. Paste the relevant lines into Dot with the request below.')
         : t('Проверьте режим «' + ui[mode] + '» в Telegram. До звонка напишите в чате Dot.',
             'Check that Telegram shows “' + ui[mode] + '”. Send this in Dot chat before calling.'),
-      say: 'English time. ' + (manual ? 'Use my pasted notes.' : 'Get my FluentLoop context.') + ' Prepare a ten-minute interview about a delayed release. Wait for my call.',
+      say: 'English time. ' + t(
+        (manual ? 'Используй мои заметки.' : 'Получи мой контекст из FluentLoop.') + ' Подготовь собеседование на десять минут о задержке релиза. Дождись моего звонка.',
+        (manual ? 'Use my pasted notes.' : 'Get my FluentLoop context.') + ' Prepare a ten-minute interview about a delayed release. Wait for my call.'),
       dot: t('Берёт известные уровни грамматики и словаря. Выбирает роль интервьюера, одну задачу и грамматический фокус без входного теста.',
              'Uses the stated grammar and vocabulary levels. Chooses an interviewer role, one task and a grammar focus without a placement test.'),
       memory: t('Подбирает цель, доступные фразы для разминки и план трёх встреч. Подготовка не создаёт отчёт.',
@@ -130,7 +139,8 @@ function render() {
     call: {
       action: t('Позвоните из того же чата. Расскажите, что происходило в момент сбоя и какое решение вы приняли.',
                 'Call from the same chat. Describe what was happening when the problem arose and what you decided.'),
-      say: 'Let’s start the interview. Ask me one question at a time.',
+      say: t('Начнём собеседование. Задавай по одному вопросу.',
+             'Let’s start the interview. Ask me one question at a time.'),
       dot: t('Ведёт диалог на английском, ждёт ответа и даёт до одной правки за реплику. Для тренировки ритма предложит короткий образец.',
              'Speaks English, waits for your answer and offers at most one correction per turn. Can model a short phrase for rhythm practice.'),
       memory: t('Последний сохранённый план остаётся в журнале. Аудио и полный текст звонка во FluentLoop не передаются.',
@@ -142,11 +152,14 @@ function render() {
     after: {
       action: manual
         ? t('Попросите итог в чате Dot. Ответьте на запрос /talk import одним JSON с programme. Проверьте черновик и выберите «Сохранить отчёт».',
-            'Request the recap in Dot chat. Reply to the /talk import prompt with one JSON object including programme. Review the draft and select “Сохранить отчёт”.')
+            'Request the recap in Dot chat. Reply to the /talk import prompt with one JSON object including programme. Review the draft and save the report.')
         : t('Завершите разговор. Если видна только карточка звонка, отправьте эту же просьбу в чат Dot.',
             'Finish the call. If all you see is a call summary, send this request in Dot chat.'),
-      say: manual ? 'Let’s wrap up. Give me the FluentLoop JSON recap with the updated programme for manual import only.'
-                  : 'Let’s wrap up. Save the recap and revised programme to FluentLoop and check the receipt.',
+      say: 'Let’s wrap up. ' + (manual
+        ? t('Дай итог FluentLoop в формате JSON с обновлённой программой только для ручного импорта.',
+            'Give me the FluentLoop JSON recap with the updated programme for manual import only.')
+        : t('Сохрани итог и обновлённую программу во FluentLoop и проверь квитанцию.',
+            'Save the recap and revised programme to FluentLoop and check the receipt.')),
       dot: t('Разбирает фразы и грамматику, отделяет самостоятельную речь от повторения и меняет план трёх следующих звонков.',
              'Reviews phrases and grammar, separates independent use from repetition and revises the next three calls.'),
       memory: auto
@@ -169,7 +182,9 @@ function render() {
             'Paste the fresh brief and plan into Dot. Reuse earlier phrases in a meeting with a client.')
         : t('Попросите Dot получить свежий контекст до звонка. На этот раз объясните перенос срока заказчику.',
             'Ask Dot for fresh context before calling. This time explain the delay to a client.'),
-      say: 'English time. ' + (manual ? 'Use my pasted brief.' : 'Get a fresh FluentLoop context.') + ' Play the client. Let me explain the delay without hints.',
+      say: 'English time. ' + t(
+        (manual ? 'Используй мою разминку.' : 'Запроси свежий контекст из FluentLoop.') + ' Сыграй заказчика. Дай мне объяснить задержку без подсказок.',
+        (manual ? 'Use my pasted brief.' : 'Get a fresh FluentLoop context.') + ' Play the client. Let me explain the delay without hints.'),
       dot: t('Просит вспомнить две-три доступные фразы по одной. Затем меняет ситуацию и проверяет, получается ли ответить без образца.',
              'Prompts for two or three available phrases one by one. Changes the situation and checks whether you can respond without a model.'),
       memory: t('По местной дате выбирает до трёх фраз из подходящего принятого отчёта, следующую цель и актуальный план.',
@@ -181,8 +196,19 @@ function render() {
   };
   Object.entries({...ui, ...stages[step]}).forEach(([id, value]) => put(id, value));
 }
-document.addEventListener('change', render);
-render();
+function syncLanguage() {
+  const hash = location.hash.slice(1).toLowerCase();
+  const browser = /^ru(-|$)/i.test(navigator.language) ? 'ru' : 'en';
+  const lang = hash === 'ru' || hash === 'en' ? hash : browser;
+  document.querySelector('input[name="language"][value="' + lang + '"]').checked = true;
+  render();
+}
+document.addEventListener('change', event => {
+  if (event.target.name === 'language') location.hash = event.target.value;
+  else render();
+});
+window.addEventListener('hashchange', syncLanguage);
+syncLanguage();
 </script>
 </body>
 </html>

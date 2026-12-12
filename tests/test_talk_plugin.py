@@ -165,6 +165,44 @@ def test_diagram_matches_conversation_tables_and_all_links_are_local_or_https():
             assert resolved.is_relative_to(ROOT.resolve()) and resolved.exists(), target
 
 
+def test_dot_illustrations_and_walkthrough_match_the_guide_language():
+    assets = ROOT / "docs" / "assets"
+    covers = {"en": "fluentloop-dot-lesson.en.png", "ru": "fluentloop-dot-lesson.png"}
+    assert (assets / covers["en"]).read_bytes() != (assets / covers["ru"]).read_bytes()
+    illustrated = {
+        "en": [ROOT / "README.md", DOCS / "architecture.en.md"],
+        "ru": [ROOT / "README.ru.md", DOCS / "README.md", DOCS / "architecture.md"],
+    }
+    for lang, cover in covers.items():
+        with Image.open(assets / cover) as image:
+            image.verify()
+        programme = DOCS / ("programme.en.md" if lang == "en" else "programme.md")
+        for guide in [*illustrated[lang], programme]:
+            text = guide.read_text(encoding="utf-8")
+            links = re.findall(r"diagrams/dot-lesson\.html([^)]*)\)", text)
+            assert set(links) == {f"#{lang}"}, guide
+            if guide == programme:
+                continue
+            pictures = re.findall(
+                r"!\[([^\]]+)\]\([^)]*/(fluentloop-dot-lesson[^)]*)\)", text
+            )
+            assert [name for _, name in pictures] == [cover], guide
+            has_cyrillic = bool(re.search("[а-яё]", pictures[0][0], re.I))
+            assert has_cyrillic == (lang == "ru"), guide
+
+
+def test_english_diagrams_have_english_labels():
+    diagrams = ROOT / "docs" / "diagrams"
+    for name in ("daily-study-flow", "architecture-overview"):
+        for ext in ("svg", "html"):
+            path = diagrams / f"{name}.{ext}"
+            assert not re.search("[а-яё]", path.read_text(encoding="utf-8"), re.I), path
+    for guide in DOCS.glob("*.en.md"):
+        text = guide.read_text(encoding="utf-8")
+        for chart in re.findall(r"```mermaid\n(.*?)\n```", text, re.S):
+            assert not re.search("[а-яё]", chart, re.I), guide
+
+
 def test_learner_guides_distinguish_drafts_from_saved_reports():
     walkthrough = ROOT / "docs" / "diagrams" / "dot-lesson.html"
     for guide in [

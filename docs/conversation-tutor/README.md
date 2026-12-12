@@ -2,10 +2,10 @@
 
 [Первые четыре недели на русском](programme.md) · [English guide](programme.en.md)
 
-[Карта урока · RU / EN](../diagrams/dot-lesson.html) ·
+[Карта урока](../diagrams/dot-lesson.html#ru) ·
 [Архитектура](architecture.md) · [Architecture](architecture.en.md)
 
-![От звонка к следующему уроку](../assets/fluentloop-dot-lesson.png)
+[![От звонка к следующему уроку](../assets/fluentloop-dot-lesson.png)](../diagrams/dot-lesson.html#ru)
 
 **Версия от 12 декабря 2026 года.** В боте доступны личное меню
 `/talk`, импорт, разминка и память. В пакете FluentLoop Tutor учитель
