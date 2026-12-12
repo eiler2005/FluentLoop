@@ -84,6 +84,14 @@ in-process MCP client with ephemeral signing keys. No live accounts are needed.
   `test_two_submissions_one_lesson_next_morning` sends one invented report
   twice, checks for a single receipt and journal entry, then opens a new
   MCP client the next day to verify the warm-up, help labels and goal.
+- `test_talk_connected_journey.py` runs the Telegram command and button
+  handlers against the same temporary journal as the authenticated MCP
+  client. It covers denial before pairing, verified fingerprints, both
+  report modes, replay after midnight, programme changes and unchanged
+  assessed progress. Run the full voice suite without a live account with
+  `uv run --locked --extra dev pytest -q tests/test_talk_*.py`.
+- `test_secret_scan.py` exercises redaction, credential patterns, staged
+  content that differs from disk, and private SQLite files.
 - Curriculum and library: deterministic B2/B2+ seed idempotency, lesson-browser
   commands, shared template publishing, subscription clones, duplicate subscribe
   reuse, and migration roundtrip checks.

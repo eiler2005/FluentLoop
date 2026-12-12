@@ -110,6 +110,14 @@ try two or three available expressions before hearing a model.
   How many attempts were unaided? Which needed a model? Which goals still
   need a check? Missing observations are unknown outcomes.
 
+## What comes next
+
+Video discussions are a [future lesson format](../../PRD.md#6-mvp-scope).
+For example, after a short permitted TED excerpt, identify the main claim,
+retell the argument and respond to a sceptical stakeholder. Try the same
+grammar pattern in a negotiation the next day. Today, you can bring your
+own summary to Dot. FluentLoop does not download or transcribe the video.
+
 ## How the components work together
 
 ```mermaid

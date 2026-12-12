@@ -26,6 +26,13 @@ feedback_disputes/
 *.sqlite3
 *.db
 *.db-journal
+*.sqlite*-wal
+*.sqlite*-shm
+*.sqlite*-journal
+*.db-wal
+*.db-shm
+*.session-wal
+*.session-shm
 
 # --- Python ---
 __pycache__/

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>От звонка к следующему уроку · FluentLoop</title>
+<style>
+:root{color-scheme:light;--paper:#f5f4ec;--ink:#243d35;--muted:#53675f;--line:#d6dfd5;--green:#315d47;--accent:#e5edcb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1130px;margin:auto;padding:clamp(16px,4vw,40px)}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.label,legend{font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--green)}
+h1,h2,p,blockquote{margin:0}
+h1{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.04em;margin:24px 0 12px}
+h2{font-size:21px;line-height:1.25;margin-bottom:8px;letter-spacing:-.02em}
+#intro,footer{color:var(--muted);max-width:80ch}
+fieldset{min-width:0;margin:0;padding:0;border:0}
+legend{padding:0 0 8px}
+.row{justify-content:flex-start;gap:6px}
+label{position:relative;cursor:pointer;min-width:0}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+label span{min-height:44px;background:white;padding:9px 14px;border:1px solid var(--line);border-radius:11px;display:flex;align-items:center;gap:10px;font-weight:600;height:100%}
+label:hover span{border-color:var(--green)}
+input:checked+span{background:var(--accent);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+input:focus-visible+span{outline:3px solid #ad720c;outline-offset:3px}
+#route{margin:24px 0 18px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps span{padding:14px;border-radius:12px}
+.steps span::before{content:attr(data-step);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.steps input:checked+span{background:var(--green);color:white}
+article{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);margin-top:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:22px 0}
+.duo section{border-top:1px solid var(--line);padding-top:18px}
+code{display:inline-block;font-size:14px;color:var(--green);margin-top:10px;font-family:ui-monospace,monospace}
+blockquote{font-size:clamp(18px,2.4vw,25px);font-weight:550;letter-spacing:-.015em;border-left:3px solid var(--green);padding-left:16px;margin-top:12px}
+aside{background:#f0f4e9;border-radius:12px;padding:16px 18px}
+aside h2{font-size:17px;margin-bottom:4px}
+footer{font-size:14px;margin-top:18px}
+@media(max-width:780px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:1fr;gap:16px}.steps span{padding:10px;gap:6px}}
+@media(max-width:460px){label span{font-size:14px;padding:8px 10px}.steps span{display:block}.steps span::before{display:block;color:inherit}.label,legend{letter-spacing:.08em}h1{margin-top:18px}}
+@media(forced-colors:active){input:checked+span{outline:2px solid Highlight}input:focus-visible+span{outline:3px dashed Highlight}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="label">FluentLoop / Dot</div>
+    <div class="row" role="group" aria-label="Язык / Language">
+      <label><input type="radio" name="language" value="ru" checked><span lang="ru">RU</span></label>
+      <label><input type="radio" name="language" value="en"><span lang="en">EN</span></label>
+    </div>
+  </header>
+  <h1 id="title">От звонка к следующему уроку</h1>
+  <noscript>Для интерактивной карты включите JavaScript. Enable JavaScript for the interactive map.</noscript>
+  <p id="intro"></p>
+  <fieldset id="route">
+    <legend id="modeTitle"></legend>
+    <div class="row">
+      <label><input type="radio" name="mode" value="auto" checked><span id="auto"></span></label>
+      <label><input type="radio" name="mode" value="review"><span id="review"></span></label>
+      <label><input type="radio" name="mode" value="manual"><span id="manual"></span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend id="stepTitle"></legend>
+    <div class="steps">
+      <label><input type="radio" name="step" value="before" checked><span data-step="01" id="before"></span></label>
+      <label><input type="radio" name="step" value="call"><span data-step="02" id="call"></span></label>
+      <label><input type="radio" name="step" value="after"><span data-step="03" id="after"></span></label>
+      <label><input type="radio" name="step" value="next"><span data-step="04" id="next"></span></label>
+    </div>
+  </fieldset>
+  <article aria-live="polite" aria-atomic="true">
+    <h2 id="you"></h2>
+    <p id="action"></p>
+    <blockquote lang="en" id="say"></blockquote>
+    <div class="duo">
+      <section><h2>Dot</h2><p id="dot"></p><code id="tools"></code></section>
+      <section><h2>FluentLoop</h2><p id="memory"></p><code id="commands"></code></section>
+    </div>
+    <aside><h2 id="checkTitle"></h2><p id="check"></p></aside>
+  </article>
+  <footer id="note"></footer>
+</main>
+<script>
+'use strict';
+const choice = name => document.querySelector('input[name="' + name + '"]:checked').value;
+const put = (id, value) => { document.getElementById(id).textContent = value; };
+function render() {
+  const lang = choice('language'), mode = choice('mode'), step = choice('step');
+  const manual = mode === 'manual', auto = mode === 'auto';
+  const t = (ru, en) => lang === 'ru' ? ru : en;
+  document.documentElement.lang = lang;
+  const title = t('От звонка к следующему уроку', 'From one call to the next');
+  document.title = title + ' · FluentLoop';
+  const ui = {
+    title,
+    intro: t('Пример на 10 минут. На собеседовании вы объясняете задержку релиза. Выберите способ сохранения и этап урока, чтобы увидеть действия каждого участника.',
+             'A ten-minute interview about a delayed release. Pick a way to save your recap and a stage to see what each participant does.'),
+    modeTitle: t('Как сохранить итог', 'How to save the recap'),
+    auto: t('Автозапись', 'Auto-save'), review: t('С проверкой', 'Review first'), manual: t('Вручную', 'Manual'),
+    stepTitle: t('Этап урока', 'Lesson stage'),
+    before: t('До звонка', 'Before the call'), call: t('Разговор', 'During the call'),
+    after: t('После звонка', 'After the call'), next: t('На следующий день', 'Next day'),
+    you: t('Ваш шаг', 'Your move'), checkTitle: t('Как проверить', 'How to check'),
+    note: t('Карта работает офлайн. Выбор здесь не меняет настройки. В Telegram доступом управляют /talk connect и /talk disconnect. Только вы подтверждаете ошибки. Уроки с Dot не меняют оценки в /study.',
+            'This offline map leaves settings unchanged. Manage access in Telegram with /talk connect and /talk disconnect. Only you confirm mistakes. Dot lessons leave /study scores unchanged.')
+  };
+  const read = manual ? t('Ручной перенос', 'Manual handoff') : 'get_practice_context';
+  const stages = {
+    before: {
+      action: manual
+        ? t('В личном чате бота откройте разминку и план. Перенесите нужные строки в Dot и добавьте просьбу ниже.',
+            'Open the brief and plan in a private bot chat. Paste the relevant lines into Dot with the request below.')
+        : t('Проверьте режим «' + ui[mode] + '» в Telegram. До звонка напишите в чате Dot.',
+            'Check that Telegram shows “' + ui[mode] + '”. Send this in Dot chat before calling.'),
+      say: 'English time. ' + (manual ? 'Use my pasted notes.' : 'Get my FluentLoop context.') + ' Prepare a ten-minute interview about a delayed release. Wait for my call.',
+      dot: t('Берёт известные уровни грамматики и словаря. Выбирает роль интервьюера, одну задачу и грамматический фокус без входного теста.',
+             'Uses the stated grammar and vocabulary levels. Chooses an interviewer role, one task and a grammar focus without a placement test.'),
+      memory: t('Подбирает цель, доступные фразы для разминки и план трёх встреч. Подготовка не создаёт отчёт.',
+                'Selects a goal, available warm-up phrases and a three-session plan. Preparation creates no report.'),
+      tools: read, commands: manual ? '/talk brief · /talk plan' : '/talk connect · /talk plan',
+      check: t('Сверьте тему с планом. Если истории ещё нет, задайте цель сами. Звонок можно начать без разминки.',
+               'Check the topic against your plan. With no history yet, give Dot a goal and skip the warm-up.')
+    },
+    call: {
+      action: t('Позвоните из того же чата. Расскажите, что происходило в момент сбоя и какое решение вы приняли.',
+                'Call from the same chat. Describe what was happening when the problem arose and what you decided.'),
+      say: 'Let’s start the interview. Ask me one question at a time.',
+      dot: t('Ведёт диалог на английском, ждёт ответа и даёт до одной правки за реплику. Для тренировки ритма предложит короткий образец.',
+             'Speaks English, waits for your answer and offers at most one correction per turn. Can model a short phrase for rhythm practice.'),
+      memory: t('Последний сохранённый план остаётся в журнале. Аудио и полный текст звонка во FluentLoop не передаются.',
+                'Keeps the latest saved plan. FluentLoop receives neither audio nor a full transcript.'),
+      tools: '“Let’s do shadowing”', commands: t('Telegram не требуется', 'No Telegram step'),
+      check: t('Попробуйте ещё один пример без подсказки с Past Continuous и Past Simple. Доступ к инструментам во время звонка зависит от клиента.',
+               'Try a fresh example without hints using Past Continuous and Past Simple. In-call tool access depends on the client.')
+    },
+    after: {
+      action: manual
+        ? t('Попросите итог в чате Dot. Ответьте на запрос /talk import одним JSON с programme. Проверьте черновик и выберите «Сохранить отчёт».',
+            'Request the recap in Dot chat. Reply to the /talk import prompt with one JSON object including programme. Review the draft and select “Сохранить отчёт”.')
+        : t('Завершите разговор. Если видна только карточка звонка, отправьте эту же просьбу в чат Dot.',
+            'Finish the call. If all you see is a call summary, send this request in Dot chat.'),
+      say: manual ? 'Let’s wrap up. Give me the FluentLoop JSON recap with the updated programme for manual import only.'
+                  : 'Let’s wrap up. Save the recap and revised programme to FluentLoop and check the receipt.',
+      dot: t('Разбирает фразы и грамматику, отделяет самостоятельную речь от повторения и меняет план трёх следующих звонков.',
+             'Reviews phrases and grammar, separates independent use from repetition and revises the next three calls.'),
+      memory: auto
+        ? t('Сохраняет принятый отчёт и программу. Статус recorded подтверждает запись. Правки ещё требуют вашего решения.',
+            'Saves the accepted report and plan. The recorded status confirms delivery. Corrections still need your decision.')
+        : t('До принятия черновика действует прежний план. После принятия отчёт доступен в личной истории, ошибки требуют отдельной проверки.',
+            'Keeps the old plan until you accept the draft. The accepted report appears in private history. Corrections need separate verification.'),
+      tools: manual ? 'JSON · programme' : 'record_practice_session · get_practice_receipt',
+      commands: manual ? '/talk import · /talk memory' : '/talk memory · /talk plan',
+      check: manual
+        ? t('В истории должна быть одна запись. Если уже пробовали отправить через Dot, сначала проверьте квитанцию и историю.',
+            'Look for one entry. If you already tried sending through Dot, check the receipt and journal before importing.')
+        : (auto ? t('Ожидайте recorded.', 'Look for recorded.') : t('При pending примите черновик в /talk memory.', 'For pending, accept the draft in /talk memory.'))
+          + t(' Без ответа попросите Dot проверить квитанцию по исходному session_ref до повтора.',
+              ' If the response is lost, ask Dot to check the original session_ref before retrying.')
+    },
+    next: {
+      action: manual
+        ? t('Перенесите свежую разминку и программу в чат Dot. Попросите применить старые фразы на встрече с заказчиком.',
+            'Paste the fresh brief and plan into Dot. Reuse earlier phrases in a meeting with a client.')
+        : t('Попросите Dot получить свежий контекст до звонка. На этот раз объясните перенос срока заказчику.',
+            'Ask Dot for fresh context before calling. This time explain the delay to a client.'),
+      say: 'English time. ' + (manual ? 'Use my pasted brief.' : 'Get a fresh FluentLoop context.') + ' Play the client. Let me explain the delay without hints.',
+      dot: t('Просит вспомнить две-три доступные фразы по одной. Затем меняет ситуацию и проверяет, получается ли ответить без образца.',
+             'Prompts for two or three available phrases one by one. Changes the situation and checks whether you can respond without a model.'),
+      memory: t('По местной дате выбирает до трёх фраз из подходящего принятого отчёта, следующую цель и актуальный план.',
+                'Uses the local date to select up to three phrases from an eligible recorded lesson, the next goal and the current plan.'),
+      tools: read, commands: '/talk brief · /talk plan · /talk review 7',
+      check: t('Сверьте разминку с /talk brief. В недельном обзоре ответы с помощью учитываются отдельно от самостоятельных.',
+               'Compare the warm-up with /talk brief. The weekly review counts assisted and independent answers separately.')
+    }
+  };
+  Object.entries({...ui, ...stages[step]}).forEach(([id, value]) => put(id, value));
+}
+document.addEventListener('change', render);
+render();
+</script>
+</body>
+</html>

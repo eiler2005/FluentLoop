@@ -2,9 +2,11 @@
 
 ![FluentLoop — English for life and work. Islands of everyday English, travel, writing and client communication connected by a learning path.](docs/assets/fluentloop-hero.png)
 
-**English for life & work.** A Telegram learning companion for B2 → B2+ →
-introductory C1, with general English as the foundation and client, business
-and technology situations as supplements.
+**Practise English out loud with Dot. Keep your learning history in Telegram.**
+Rehearse a difficult conversation, notice where you needed help and try the
+same skill in a new situation tomorrow. FluentLoop also offers independent
+text practice for everyday English, work and technology from B2 through
+B2+ to introductory C1.
 
 [![CI](https://github.com/eiler2005/FluentLoop/actions/workflows/ci.yml/badge.svg)](https://github.com/eiler2005/FluentLoop/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
@@ -13,6 +15,8 @@ and technology situations as supplements.
 [![Telethon 1.36](https://img.shields.io/badge/telethon-1.36-2ca5e0.svg)](https://docs.telethon.dev/)
 [![Status](https://img.shields.io/badge/status-MVP%20shipped-success.svg)](docs/features/README.md)
 
+[По-русски](README.ru.md) ·
+[Start a voice lesson](#voice-lessons-with-dot) ·
 [Программа и схемы обучения](docs/curriculum/learning-programme.md) ·
 [Разговорный английский с Dot](docs/conversation-tutor/programme.md) ·
 [English with Dot](docs/conversation-tutor/programme.en.md) ·
@@ -24,7 +28,103 @@ and technology situations as supplements.
 [Self-hosting](#quick-start) ·
 [Documentation](#documentation-map)
 
-## TL;DR
+## Choose how to practise
+
+| I have… | Start here | What carries over |
+|---|---|---|
+| 5–15 minutes and headphones | [Voice lesson with Dot](#voice-lessons-with-dot) · “English time” | A short recap, one goal and a rolling three-session plan |
+| A minute to review a call | Private Telegram chat · `/talk memory` | Check what was heard, request another try, or dispute an example |
+| Time for a text exercise | Telegram · **Учиться** or `/study` | Saved questions, vocabulary reviews and separately assessed writing |
+
+## Voice lessons with Dot
+
+[![A call, a short report, a private journal and the next warm-up](docs/assets/fluentloop-dot-lesson.png)](docs/diagrams/dot-lesson.html)
+
+[Interactive walkthrough · RU / EN](docs/diagrams/dot-lesson.html) (download and open offline) ·
+[Four-week course](docs/conversation-tutor/programme.en.md) ·
+[Инструкция и программа на русском](docs/conversation-tutor/programme.md) ·
+[Architecture](docs/conversation-tutor/architecture.en.md)
+
+**Dot is your teacher.** Its built-in agent environment (the Dot harness)
+plans the lesson, plays the interviewer, listens, adapts the next question
+and writes the recap. The [FluentLoop Tutor skill](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
+provides teaching instructions. **FluentLoop Memory** is a separate, optional
+connection to the journal. You can practise with the skill alone.
+
+### Try a ten-minute interview
+
+If you already connected Memory, use the same Dot chat throughout.
+For a first session, tell Dot your role, current level and goal. For example,
+“I’m preparing for IT manager interviews. My grammar is B1+, vocabulary B2.
+I want to negotiate at B2+.” You can skip unknown details. There is no
+placement test.
+
+1. **Prepare in chat.** “English time. Get my FluentLoop context and prepare
+   a ten-minute interview about a delayed release. Wait for my call.”
+2. **Call Dot.** “Let’s start the interview.” Try two or three available
+   phrases from an earlier day, then tackle one situation. With no history,
+   start in character. Dot waits for your answer and offers at most one
+   correction per turn. Speak Russian for a missing phrase if you need to.
+   Dot supplies a natural English expression and keeps the call in English.
+3. **Choose the pace.** Say “Wait for done” for longer pauses, “Normal pace”
+   to resume or “Let’s do shadowing” to hear and repeat one or two lines.
+   Dot only comments on rhythm or stress if it can hear the audio.
+4. **Finish.** “Let’s wrap up. Save the lesson to FluentLoop and check the
+   receipt.” Expect a written recap with five to seven useful chunks
+   when available, Russian meanings, sentence stress, corrections and a
+   micro-goal. If only a call card appears, repeat the request **in chat
+   for that same call**. Check the receipt before importing anything.
+
+> **Interviewer** — What was your team doing when the client changed the deadline?
+>
+> **Learner** — We tested the release when the client called.
+>
+> **Dot** — If testing was still in progress, say “We were testing the release when the client called.” What did you decide next?
+
+The next practice might move from an interview to a supplier negotiation.
+Dot can check the same contrast between an ongoing action and a completed
+event without giving you the answer first. An echo, a prompted answer and
+independent use remain distinct in the report.
+
+### Save the lesson and find it tomorrow
+
+| Connection | Before a call | After a call |
+|---|---|---|
+| **Automatic logging** | Allow context and report delivery through `/talk connect` | Look for a `recorded` receipt and one entry in `/talk memory` |
+| **Review first** | Select **С проверкой** | `pending` means a draft. Inspect it in Telegram and choose **Сохранить отчёт** before the new plan takes effect |
+| **Manual or read-only** | Share `/talk brief` and `/talk plan`, or let a read-only connection fetch them | Reply to `/talk import` within 15 minutes. A [structured recap with programme](plugins/fluentloop-tutor/skills/english-time/references/programme.md) can update the plan. Plain text keeps the prior plan |
+
+**First connection.** Install the teaching skill or copy `/talk teacher`
+into Dot. An operator must separately [configure the private MCP connection](docs/runbooks/talk-mcp.md).
+In a private Telegram chat choose `/talk connect` → **Получить код**. Send
+the one-use command only to your own Dot. Choose **Проверить связь**, compare
+the fingerprints and grant the access you want. Cancel on any mismatch.
+**+ обзоры** adds summary access. Say “Без обмена” before a lesson to skip
+service calls. Revoke the grant with `/talk disconnect`.
+
+**Your journal.** Use `/talk memory` to inspect, correct, confirm, dispute
+or forget examples. Only three confirmed occurrences of a known mistake
+in different lessons within 14 days can propose a recurring focus. You
+choose whether to practise it. `/talk review 7` and `/talk review 30` show
+recent practice. `/talk plan` shows your next three calls. Adding vocabulary
+to active study requires separate approval.
+
+**What travels between the two systems**
+
+| When | Information exchanged |
+|---|---|
+| Before | FluentLoop returns the latest eligible speaking plan, supplied levels and goals, a next goal, up to three prior phrases, two focus areas and two topic suggestions when available |
+| After | Dot can submit a short anonymised report with observed examples, help received, corrections, a new target and a revised plan. The journal stores no call recording or full transcript |
+| On request | A permitted 7- or 30-day review gives counts and examples of practice outcomes. External reports do not certify a CEFR level or advance `/study` mastery |
+
+**Verified scope.** Pairing, context and seven-day review worked in a private
+Dot chat pilot. Automated tests cover report delivery, retries and the next
+warm-up in isolated databases. In-call tool access and automatic work after
+hang-up still need device checks. A written Dot recap alone does not confirm
+a save. On timeout, ask Dot to check `get_practice_receipt` for the original
+lesson and compare with `/talk memory`.
+
+## Text practice in Telegram
 
 Press **Учиться**: answer one question, read a short explanation and continue
 until **Хватит**. Optional short writing lets you apply what you learned.
@@ -304,7 +404,29 @@ before you start.
 
 [![FluentLoop production architecture: Telegram reaches a small bot runtime with roadmap-based Study, content, configured AI, jobs and an isolated SQLite learner record](docs/assets/fluentloop-architecture-overview.png)](docs/diagrams/architecture-overview.html)
 
-[Open the full current architecture diagram](docs/diagrams/architecture-overview.html) · [SVG source](docs/diagrams/architecture-overview.svg)
+[Telegram architecture](docs/diagrams/architecture-overview.html) · [SVG source](docs/diagrams/architecture-overview.svg)
+
+### Connected voice architecture
+
+The base deployment runs one Telegram bot. A private installation can add
+an MCP bridge and an outbound tunnel client. The bot and bridge share
+SQLite. Only the bot needs Telegram and model credentials. Dot runs in the
+learner’s ChatGPT account. The bridge performs checks and data exchange
+without calling a model. A tunnel credential authenticates the transport.
+OAuth and a separately confirmed Telegram grant control journal access.
+
+| Tool | Responsibility |
+|---|---|
+| `pair_practice_account` | Stage a one-use request. Access starts after Telegram confirmation |
+| `get_practice_context` | Read a bounded brief and issue one private reference for this lesson |
+| `record_practice_session` | Validate and store a draft or accepted report. An identical retry with the same reference returns the same receipt |
+| `get_practice_receipt` | Check a delivery without returning the full report |
+| `get_practice_review` | Return a permitted summary for 7 or 30 local days |
+
+[Components, sequence, storage and error states](docs/conversation-tutor/architecture.en.md) ·
+[Архитектура и схемы](docs/conversation-tutor/architecture.md) ·
+[Private deployment](docs/runbooks/talk-mcp.md) ·
+[Teaching rules](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
 
 Simple profiles receive no automatic learning messages. Scheduled vocabulary,
 reminders and summaries serve advanced profiles; backups remain enabled.
@@ -389,36 +511,11 @@ Bot          Session done — 15/15 in 14 min.
 | **Simple learning pilot** — EPIC-26 (`/study`, `/progress`, manual phrase/grammar stream, optional writing, reviewed lang-lessons pack) | Implemented; per-profile opt-in |
 | **Adaptive learning and personal programme** — EPIC-27..29 (B2–C1 language evidence, editable general/workplace plan, module questions and independent writing inside `/study`) | Implemented; saved plan activates module selection |
 | **Plan-driven lexical learning** — EPIC-30 (three-part allocation, 240 senses, spaced recognition and independently authored guided writing) | Done; 771-test local gate and release checks documented |
-| **[Conversation tutor](docs/features/EPIC-31-conversation-tutor.md)** — EPIC-31 | Telegram practice and manual reports available. Connected Dot pilot pending |
+| **[Conversation tutor](docs/features/EPIC-31-conversation-tutor.md)** — EPIC-31 | Private Telegram journal and Dot chat pilot available. Mobile call delivery needs a device check |
 | **EPIC-15** Web UI | ⏸ Deferred (re-evaluate after 4–6 weeks) |
 
 Full per-epic table with dependency graph:
 [`docs/features/README.md`](docs/features/README.md).
-
-### [Conversation tutor with Dot](docs/conversation-tutor/README.md)
-
-[Start a call and build a plan](docs/conversation-tutor/programme.en.md) ·
-[Начать с собеседования](docs/conversation-tutor/programme.md) ·
-[How the tutor works](docs/conversation-tutor/agent.md) ·
-[Architecture diagrams](docs/conversation-tutor/architecture.md) ·
-[Teaching skill](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
-
-Dot designs the next three calls, leads each conversation and analyses the
-result. It uses the learner's stated level, including separate grammar and
-vocabulary levels when available. Start with a real situation. For example,
-“English time. Interview me for an IT manager role.”
-
-In the bot's private chat, copy `/talk teacher` into Dot once and use
-`/talk brief` and `/talk plan` for the next lesson. Say “Let's wrap up”.
-Reply to `/talk import` with one JSON recap including `programme` to update
-the plan. Accept the draft in `/talk memory`. Plain text keeps the prior plan.
-Only verified examples count towards a recurring focus. Neither profile mode
-receives extra reminders or assessed credit for conversation reports.
-
-The [optional private MCP server](docs/runbooks/talk-mcp.md) lets a connected
-assistant fetch the brief and submit the report. It defaults to off and
-requires separate OAuth, transport and device checks. The bot's manual flow
-works with the base installation. See the [lesson and import examples](docs/conversation-tutor/integration.md).
 
 ## Quick start
 
@@ -483,6 +580,8 @@ FluentLoop/
 
 | File | Purpose |
 |---|---|
+| [Voice tutor](docs/conversation-tutor/README.md) · [English guide](docs/conversation-tutor/programme.en.md) | Lesson workflow, scenarios, [teacher behaviour](docs/conversation-tutor/agent.md) and [recap examples](docs/conversation-tutor/integration.md). |
+| [Voice architecture](docs/conversation-tutor/architecture.en.md) · [MCP runbook](docs/runbooks/talk-mcp.md) | Data boundaries, call sequence, storage, permissions, troubleshooting and recovery. |
 | [`PRD.md`](PRD.md) | Product requirements — verbatim, the source of product truth. |
 | [`docs/architecture.md`](docs/architecture.md) | Tech architecture, runtime topology, data model. |
 | [`docs/adr/`](docs/adr/) | One ADR per significant decision (Telethon, AI tiering, pre-gen, forum routing, secret hygiene, DeepSeek, shared library). |
@@ -508,8 +607,9 @@ FluentLoop/
 ## Tests
 
 ```bash
-uv run --extra dev pytest -q
-# Covers learning, content, persistence, Telegram routing and roadmap integration.
+uv run --locked --extra dev pytest -q tests/test_talk_*.py
+uv run --locked --extra dev pytest -q
+uv run --locked python scripts/secret_scan.py
 ```
 
 The CI gate (`.github/workflows/ci.yml`) runs `secret_scan` →
@@ -517,6 +617,13 @@ The CI gate (`.github/workflows/ci.yml`) runs `secret_scan` →
 Full breakdown: [`tests/README.md`](tests/README.md).
 
 ## Roadmap and non-goals
+
+**Planned · video discussions.** A future lesson could use a short permitted
+excerpt from a TED talk or conference presentation. Listen for a claim,
+retell it in your own words, then defend or challenge it with Dot. In a
+later call, reuse one expression and a grammar structure in a new meeting.
+This is a [future learning format](PRD.md#6-mvp-scope). The existing call
+workflow does not fetch or transcribe videos.
 
 **Likely next** — flagged as P1 in the PRD or in epic "Open questions":
 
@@ -529,16 +636,16 @@ discussion:
 
 - Full multi-tenant SaaS auth. Admission policy beyond the current environment
   gate is tracked separately from the shared lesson library.
-- Voice support.
+- Hosting audio calls or recording voice inside the Telegram bot.
 - A public web UI (EPIC-15 is `Deferred`).
 - Unreviewed generic content import beyond the user's own lesson notes and the
   deterministic shared seed catalog.
 
 ## Secrets and privacy
 
-- Real bot tokens, API keys, and personal user IDs never appear in the
-  repository or in commit messages. CI runs `scripts/secret_scan.py` to
-  catch obvious leaks.
+- Keep credentials, account identifiers, pairing codes, session references
+  and real lesson data out of files and commit messages. CI runs
+  `scripts/secret_scan.py` against common leak patterns. Review changes manually too.
 - Local confidential data lives in the gitignored `secrets/` catalog
   (e.g. `secrets/fluentloop.env` is the ready-to-copy source for `.env`).
 - Lesson notes, answers, and mistakes are private learning data. They

@@ -13,7 +13,8 @@ decisions as ADRs in [`adr/`](adr/).
 
 ## TL;DR
 
-- **One Docker container** on a personal VPS, running Python 3.11.
+- **One Python 3.11 bot container** by default. The private Dot pilot adds
+  a memory service and an outbound tunnel client on the same host.
 - **Telethon 1.36+ in bot mode** as the Telegram client (ADR-0002).
 - **AI provider:** OpenAI two-tier for the original MVP (ADR-0003); DeepSeek
   gateway for the learning-engine roadmap (ADR-0007). Provider abstraction
@@ -24,8 +25,9 @@ decisions as ADRs in [`adr/`](adr/).
   (ADR-0004), daily SQLite backups, the weekly digest, and the per-user
   vocabulary tick (ADR-0012).
 - **Long polling** against Telegram (no webhook, no public ports).
-- **Private conversation practice** via Telegram DMs. The optional
-  [Dot bridge](runbooks/talk-mcp.md) runs separately and defaults to off.
+- **Private conversation practice** in Dot voice and chat. Telegram DMs hold
+  learner controls and history. The [MCP connection](runbooks/talk-mcp.md)
+  defaults to off. Manual handoff works without it.
 - **Telegram workspace maintenance** syncs Bot API commands, refreshes the
   pinned Help topic, and safely removes only identifiable bot-authored stale
   help/smoke messages.
@@ -97,8 +99,9 @@ The checker prompt preserves the supplied stage and situation, evaluates task
 completion and permits omitted optional fields. Evaluation provenance remains
 provider-controlled; model output cannot turn a fallback into a genuine check.
 
-Component view — every box is one Python module set inside a single Docker
-container:
+The following component view covers the Telegram bot container.
+The [connected voice workflow](conversation-tutor/architecture.en.md)
+has a separate deployment diagram.
 
 ```
               ┌─────────────────────────────────────────────────────┐
@@ -164,7 +167,7 @@ Full-mode daily-loop data flow — what happens between bedtime and the morning'
 
 ## Runtime topology
 
-One Docker container (`python:3.11-slim`) running:
+The default bot container (`python:3.11-slim`) contains the following components.
 
 - the Telethon long-poll loop,
 - APScheduler with five cron-style jobs,
@@ -305,7 +308,8 @@ uploaded candidates still require approval. No schema migration is needed.
 
 ## 2.2 Private conversation practice
 
-[Component, sequence, database and review diagrams](conversation-tutor/architecture.md)
+[Component, sequence, database and review diagrams](conversation-tutor/architecture.en.md)
+· [Схемы на русском](conversation-tutor/architecture.md)
 · [Teacher behaviour](conversation-tutor/agent.md)
 · [English walkthrough](conversation-tutor/programme.en.md)
 · [Руководство на русском](conversation-tutor/programme.md)
@@ -323,6 +327,12 @@ The [FluentLoop Tutor package](../plugins/fluentloop-tutor/plugin.json)
 contains a teaching skill, a manual export format and a logo. The package
 has no server binding or credentials. Direct reads and writes depend on the
 separately authorised MCP connection.
+
+Dot's harness coordinates planning, voice, chat and tool calls. The private
+pilot verified Telegram pairing and two reads from Dot chat, covering context
+and a seven-day review. A local MCP test verified report replay and receipt
+lookup on disposable data. Verify in-call access and delivery after hang-up
+separately. A call summary in chat alone cannot confirm a write.
 
 Dot owns the full course outline, voice conversation and analysis. The
 optional `programme` in `talk_reports.payload` is a rolling three-session
@@ -512,8 +522,10 @@ Current learning-engine runtime behavior:
 
 ## 10. Deployment
 
-- Single Docker container on a VPS, image built from a small
-  `python:3.11-slim` base.
+- The default deployment builds the bot from `python:3.11-slim`.
+  The connected pilot runs the bridge and tunnel client separately.
+  Follow the [private deployment runbook](runbooks/talk-mcp.md) for
+  coordinated migrations, bridge upgrades and credential rotation.
 - `docker-compose.yml` mounts `./data:/app/data` (DB, sessions,
   backups, dispute logs).
 - Deploy via `scripts/deploy.sh`: rsync code and `.env`, build the Docker image,
@@ -533,10 +545,10 @@ usage`. Adding auth + hosting + framework + CSP early creates a second
 project inside the first. In-Telegram editing via inline keyboards
 covers ~90% of management needs.
 
-## Container shape (working assumption)
+## Bot container (illustrative)
 
 ```yaml
-# docker-compose.yml — concrete version comes in EPIC-01.
+# Bot only. The optional memory bridge has its own environment.
 services:
   fluentloop:
     build: .

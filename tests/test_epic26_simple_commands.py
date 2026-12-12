@@ -285,7 +285,7 @@ def test_bonus_capture_is_state_bound_and_full_practice_closes_simple_prompts(
 
 def test_simple_actions_authenticate_actual_forum_sender(db_session, settings):
     owner = ensure_user(db_session, 123456789, settings)
-    foreign = 234567890
+    foreign = 123456789 + 1
     assert _simple_sender_allowed(owner.telegram_user_id, settings) is True
     assert _simple_event_authorized(foreign, owner, settings) is True
     assert (

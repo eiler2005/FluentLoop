@@ -129,9 +129,21 @@ and existing backups have independent lifetimes.
 - Confidential deploy-only values may live in `secrets/deploy.env`
   (gitignored, mode 600). See `docs/runbooks/secrets-management.md`.
 - Pre-commit checklist:
-  - `python3 scripts/secret_scan.py` must return `secret-scan: ok`.
+  - `python3 scripts/secret_scan.py` must return `secret-scan: ok`. It checks
+    tracked and non-ignored working files and changed index blobs. This
+    catches a staged secret even if the file on disk has since been edited.
+    Keep private database sidecars, session files and environment files out
+    of Git. Avoid printing the contents of flagged lines in logs.
   - No real Telegram user IDs (numeric IDs are personally identifying).
   - No email addresses.
+- For a wider local audit, `python3 scripts/secret_scan.py --history` also
+  checks added text lines across local refs, including backup branches.
+  Review historical matches privately. They can include synthetic fixtures.
+  Use `gitleaks git --redact=100 --log-opts=--all .` for an independent scan.
+  Neither command certifies arbitrary prose, binary assets or author metadata.
+  Check screenshots and exports separately. Configure a verified GitHub
+  no-reply address before publishing if you want to hide your personal
+  commit email. Replacing a file does not erase older commits.
 - If a secret leaks: rotate immediately (BotFather `/revoke`, AI provider
   dashboard), force-push a clean history (with explicit user permission),
   audit logs.

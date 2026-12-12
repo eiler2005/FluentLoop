@@ -7,7 +7,8 @@
 
 | File | Purpose |
 |---|---|
-| [Разговорный учитель с Dot](conversation-tutor/README.md) | Личная команда `/talk`, [инструкция для звонка](conversation-tutor/dot-teacher.md), разбор видео и [обмен с FluentLoop](conversation-tutor/integration.md). |
+| [Разговорный учитель с Dot](conversation-tutor/README.md) | [Карта звонка RU / EN](diagrams/dot-lesson.html), [инструкция учителю](conversation-tutor/dot-teacher.md), [память и обмен](conversation-tutor/integration.md). |
+| [Схемы голосового режима](conversation-tutor/architecture.md) · [Voice architecture](conversation-tutor/architecture.en.md) | Dot harness, OAuth, Telegram, lesson lifecycle, SQLite, mistake confirmation and [operations](runbooks/talk-mcp.md). |
 | [Английский для ИТ‑менеджера](conversation-tutor/programme.md) · [English for IT managers](conversation-tutor/programme.en.md) | Первый звонок, собеседования и переговоры. Four weeks of speaking, listening, grammar and vocabulary with Dot. |
 | [Подключение Dot через MCP](runbooks/talk-mcp.md) | Запуск отдельного сервера, права, отзыв доступа и проверка на тестовом профиле. |
 | [`architecture.md`](architecture.md) | Tech architecture: framework, libraries, DB, scheduler, AI providers, deployment, learning-engine runtime notes. |

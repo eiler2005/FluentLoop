@@ -60,7 +60,7 @@ def test_subscribe_clones_template_plan_and_reuses_items_on_repeat(
     db_session, settings
 ) -> None:
     seed_and_publish_catalog_templates(db_session)
-    user = ensure_user(db_session, 555000111, settings)
+    user = ensure_user(db_session, 123456789, settings)
     template = library_templates(db_session, query="risk")[0]
     template_item_ids = {item.id for item in lesson_items(db_session, template)}
 
@@ -84,7 +84,7 @@ def test_subscribe_clones_template_plan_and_reuses_items_on_repeat(
 
 def test_library_handlers_and_lesson_flow_after_subscribe(db_session, settings) -> None:
     seed_and_publish_catalog_templates(db_session)
-    user = ensure_user(db_session, 555000222, settings)
+    user = ensure_user(db_session, 123456789, settings)
     library = handle_library(db_session, user, "risk")
     template = library_templates(db_session, query="risk")[0]
 
@@ -120,7 +120,7 @@ def test_library_handlers_and_lesson_flow_after_subscribe(db_session, settings) 
 
 def test_library_invalid_publish_and_private_visibility(db_session, settings) -> None:
     owner = ensure_user(db_session, 123456789, settings)
-    other = ensure_user(db_session, 555000333, settings)
+    other = ensure_user(db_session, 123456789 + 1, settings)
     private_material = store_material(
         db_session,
         owner,

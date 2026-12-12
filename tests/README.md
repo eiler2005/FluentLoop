@@ -82,7 +82,9 @@ suite makes no real network calls.
 | `test_seed_demo_data.py` | Idempotency and shape of `scripts/seed_demo_data.py`. |
 | `test_smoke_telegram.py` | Smoke message format: build/time/plan-note headers, sanitized payloads. |
 | `test_telegram_workspace_maintenance.py` | `setMyCommands` payload, Help-topic refresh, safe deletion of bot-authored stale messages. |
-| `test_secret_scan.py` | `scripts/secret_scan.py` matches token/key shapes and exits non-zero only on real-looking values. |
+| `test_talk_connected_journey.py` | Telegram pairing, signed MCP calls, two grant modes, retries, history and the next day in an isolated journal. |
+| `test_talk_plugin.py` | Teaching package, import examples, bilingual schema diagrams and README links. |
+| `test_secret_scan.py` | Credential and identifier patterns, redaction, staged content and forced private files. |
 
 ## Patterns
 

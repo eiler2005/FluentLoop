@@ -61,7 +61,7 @@ FLUENTLOOP_TALK_TUNNEL=false
 FLUENTLOOP_TALK_ISSUER=https://issuer.example.invalid/
 FLUENTLOOP_TALK_JWKS_URL=https://issuer.example.invalid/jwks
 FLUENTLOOP_TALK_RESOURCE=https://talk.example.invalid/mcp
-FLUENTLOOP_TALK_CLIENT_ID=fluentloop-pilot
+FLUENTLOOP_TALK_CLIENT_ID=example-client
 ```
 
 - The issuer and audience must match `iss` and `aud` exactly, including the

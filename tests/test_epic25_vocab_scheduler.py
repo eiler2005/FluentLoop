@@ -346,7 +346,7 @@ async def test_tick_skips_accounts_the_bot_would_reject(factory, settings) -> No
     """Seed/demo rows must not generate a Telegram call per slot per day."""
 
     _seed_user(factory, settings, settings.telegram_allowed_user_id, "Europe/Moscow")
-    _seed_user(factory, settings, 900000501, "Europe/Moscow")
+    _seed_user(factory, settings, 123456789 + 1, "Europe/Moscow")
     client = FakeClient()
 
     sent = await run_vocab_tick(client, factory, settings, now=MORNING_UTC)

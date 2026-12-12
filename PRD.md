@@ -270,10 +270,16 @@ Telegram remains the primary interface for daily practice.
 2. Speech-to-text.
 3. Pronunciation feedback.
 4. Real-time voice dialogue hosted by FluentLoop.
-5. Full AI tutor with voice.
+5. A voice tutor hosted entirely by FluentLoop. The external assistant in
+   EPIC-31 already leads calls and can exchange short reports with permission.
 6. Operational multi-tenancy (multiple bots, multiple owners, isolated tenants beyond shared content — content-level multi-user is P1, see ADR-0008).
 7. Teacher/admin mode.
 8. LMS or school integrations.
+9. Video-based speaking lessons. Choose a permitted excerpt from a talk
+   (for example a TED presentation), check comprehension, retell the
+   speaker's argument and respond to a follow-up in a new situation.
+   Practise one grammar point and a few reusable expressions. Keep the
+   learner's approved practice summary separate from any source recording.
 ```
 
 ---

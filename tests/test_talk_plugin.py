@@ -9,6 +9,7 @@ from PIL import Image
 
 from fluentloop.db.models import Base
 from fluentloop.talk_import import parse_import
+from fluentloop.talk_mcp import _TOOLS
 from fluentloop.talk_service import teacher_text
 
 ROOT = Path(__file__).parents[1]
@@ -142,15 +143,40 @@ def test_diagram_matches_conversation_tables_and_all_links_are_local_or_https():
         "erDiagram",
         "flowchart LR",
     ]
+    english = (DOCS / "architecture.en.md").read_text(encoding="utf-8")
+    translated = re.findall(r"```mermaid\n(.*?)\n```", english, re.S)
+    assert [d.splitlines()[0] for d in translated] == [
+        d.splitlines()[0] for d in diagrams
+    ]
+    assert translated[2] == diagrams[2]
+    for guide in (doc, english, (ROOT / "README.md").read_text(encoding="utf-8")):
+        assert all(name in guide for name in _TOOLS)
     tables = dict(re.findall(r"^    (\w+) \{\n(.*?)^    \}", diagrams[2], re.M | re.S))
     actual = Base.metadata.tables
     assert set(tables) == {"users"} | {n for n in actual if n.startswith("talk_")}
     for name, body in tables.items():
         fields = {line.split()[1] for line in body.splitlines() if line.strip()}
         assert fields and fields <= set(actual[name].columns.keys())
-    for path in DOCS.glob("*.md"):
+    for path in [*DOCS.glob("*.md"), ROOT / "README.md", ROOT / "README.ru.md"]:
         for target in re.findall(r"\]\(([^) ]+)\)", path.read_text(encoding="utf-8")):
             if target.startswith("https://"):
                 continue
             resolved = (path.parent / target.split("#")[0]).resolve()
             assert resolved.is_relative_to(ROOT.resolve()) and resolved.exists(), target
+
+
+def test_learner_guides_distinguish_drafts_from_saved_reports():
+    walkthrough = ROOT / "docs" / "diagrams" / "dot-lesson.html"
+    for guide in [
+        ROOT / "README.md",
+        ROOT / "README.ru.md",
+        DOCS / "programme.md",
+        DOCS / "programme.en.md",
+        walkthrough,
+    ]:
+        text = guide.read_text(encoding="utf-8")
+        for marker in ("/talk memory", "/talk import", "pending", "recorded"):
+            assert marker in text, (guide.name, marker)
+    html = walkthrough.read_text(encoding="utf-8")
+    assert not re.search(r"<(?:script|img|iframe)\b[^>]*\bsrc\s*=", html, re.I)
+    assert "fetch(" not in html and "localStorage" not in html

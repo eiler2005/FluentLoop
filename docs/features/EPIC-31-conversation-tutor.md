@@ -25,9 +25,12 @@ saved evidence even if the voice assistant has forgotten the previous call.
 
 The Telegram path and migration `0005_epic31` were deployed on 2026-12-12.
 Checks covered an integrity-verified backup, a trial migration, preservation of
-legacy row counts, startup, private history and next-day selection. The
-teaching plugin's initial release prepares a manual recap. Automatic transfer
-and in-call tool availability are separate pilot milestones.
+legacy row counts, startup, private history and next-day selection. In a
+private Dot chat pilot, reading before pairing was denied. After OAuth,
+fingerprint confirmation and a Telegram grant, both the three-session
+programme and seven-day practice review were retrieved. Automated tests
+cover delivery and replay in a temporary journal. A real mobile call,
+post-call delivery and a longitudinal follow-up remain separate checks.
 
 | Surface | Implementation | Offline checks |
 |---|---|---|
@@ -36,6 +39,7 @@ and in-call tool availability are separate pilot milestones.
 | Shared contract and next-day selection | `talk_schema.py`, `talk_import.py`, `talk_context.py`, `talk_service.py` | `tests/test_talk_service.py` |
 | Both Telegram profile modes | `bot/app.py`, `bot/talk.py` and [teacher text](../../src/fluentloop/prompts/talk_teacher.txt) | `tests/test_talk_telegram.py` |
 | Private MCP server | `talk_auth.py` and `talk_mcp.py` with the optional `talk` extra | `tests/test_talk_mcp.py` |
+| Connected journey | Telegram pairing, authenticated tools, automatic and reviewed reports, next local day | `tests/test_talk_connected_journey.py` |
 
 Run `uv run --extra dev pytest -q tests/test_talk*.py`. These checks cover
 the local application boundary. [Device pilot](../runbooks/talk-mcp.md)

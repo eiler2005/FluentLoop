@@ -52,7 +52,7 @@ def test_lesson_type_registry_covers_modes_formats_and_exercises() -> None:
 def test_plan_type_inference_uses_format_text_and_target_mix(
     db_session, settings
 ) -> None:
-    user = ensure_user(db_session, 555010001, settings)
+    user = ensure_user(db_session, 123456789, settings)
     material = store_material(
         db_session,
         user,
@@ -79,7 +79,7 @@ def test_public_catalog_export_excludes_private_and_raw_source_text(
     db_session, settings
 ) -> None:
     seed_and_publish_catalog_templates(db_session)
-    owner = ensure_user(db_session, 555010002, settings)
+    owner = ensure_user(db_session, 123456789, settings)
     private_material = store_material(
         db_session,
         owner,
@@ -179,7 +179,7 @@ def test_public_catalog_groups_library_by_series_and_lesson_type(
     db_session, settings
 ) -> None:
     seed_and_publish_catalog_templates(db_session)
-    user = ensure_user(db_session, 555010003, settings)
+    user = ensure_user(db_session, 123456789, settings)
     library = handle_library(db_session, user, "risk")
     template = library_templates(db_session, query="risk")[0]
     template_details = handle_library_callback(
