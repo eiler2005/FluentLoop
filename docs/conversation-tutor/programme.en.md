@@ -14,9 +14,11 @@ grammar pattern in each conversation.
 1. Open `/talk teacher` in a private Telegram chat with FluentLoop and copy
    the instructions into Dot. If your Dot has the [English time skill](../../plugins/fluentloop-tutor/skills/english-time/SKILL.md),
    you can use it instead. The teaching package alone has no database connection.
-2. Share the relevant parts of `/talk brief` and `/talk plan` with Dot.
-   You can ask the operator to set up a starting plan before the first
-   report. If there is no plan, just describe your goal in chat.
+2. If FluentLoop Memory is connected, check your mode with `/talk connect`.
+   Ask Dot in chat, “Show my next three sessions from FluentLoop.”
+   For manual handoff, share the relevant parts of `/talk brief` and
+   `/talk plan`. A starter plan can precede the first report.
+   If you have no plan yet, describe your goal in chat.
 3. Call Dot and say “English time. Ten minutes. Interview me for an IT
    manager role. Start with a difficult decision I had to make.”
 
@@ -26,6 +28,21 @@ is B2+. I want to handle interviews and negotiations without an interpreter.”
 Dot can clarify missing information in context, for example “Who do you
 usually negotiate with?” Feel free to skip the question. Distinguish your
 current role from the job you want. Use fictional projects, dates and people.
+
+## When Memory is already connected
+
+1. In Dot chat, send “English time. Get my FluentLoop context for a
+   ten-minute interview about a delayed release. Wait for my call.”
+   This prepares one lesson even if the mobile client cannot use tools
+   during the call.
+2. Call from the same chat and say “Let’s start the interview.” Finish
+   with “Let’s wrap up.” If all you see is a call summary, ask Dot in that
+   chat to finish the same lesson, write the recap and check the receipt.
+3. Expect `recorded` with automatic logging and reviews enabled. A `pending`
+   draft needs approval in Telegram. If the receipt is missing, ask Dot
+   to check `get_practice_receipt` with the original `session_ref` and look
+   in `/talk memory`. Confirm the report is absent before importing a manual
+   copy to avoid a duplicate.
 
 ## The first lesson
 

@@ -209,6 +209,12 @@ these. Keep the port private and use the manual flow if any step fails.
 | Rate limit | Wait a minute. Per subject and tool, one process permits five pairing attempts or 30 other calls per fixed minute. |
 | Stale Telegram button | Open `/talk connect` again and verify the current fingerprint. |
 
+If login succeeds but the connection still needs authentication, compare
+the issuer and server clocks before changing scopes. After correcting the
+cause, reopen the plugin settings and select **Reconnect** on the primary
+account, then **Refresh tools**. Creating a second account can leave an
+extra failed connection. Recheck tool access from Dot itself.
+
 Use `/talk disconnect` → **Отключить** to revoke the connection or cancel a
 pending claim. Confirm that a subsequent context read and an old receipt
 lookup fail. Pair again to change permissions. Data already recorded stays
@@ -229,3 +235,35 @@ the bridge. Downgrading below `0005_epic31` drops the journal, observations,
 patterns, profile revisions and connection grants. Only exercise that path on
 a disposable copy. The automated migration test checks preservation of
 pre-existing learner data in both directions.
+
+## 7. Operate a private deployment
+
+The private deployment uses three processes. The bot owns Telegram and its
+model configuration. The bridge shares the SQLite directory with the bot
+so both see the same WAL and shared memory files. The outbound tunnel
+shares the bridge network namespace. The tunnel has no database mount.
+No inbound ports are published. Keep bot sessions, backups and exports
+inaccessible to the bridge. Verify the allowed profile matches in both
+processes without printing its ID.
+
+- Before a migration, stop the tunnel, then both writers and make a
+  WAL-aware backup. Start the bot on the migrated database and verify the
+  revision. Build the bridge from the same release with the `talk` extra.
+  If you replace the bridge container, recreate the tunnel against its
+  new network namespace. Restarting the bot alone does not update either.
+- Check the tunnel client's loopback endpoints `/readyz`, `/health/oauth`,
+  `/health/harpoon` and `/health/control-plane` on its configured health
+  port. Verify the unauthenticated MCP POST still returns 401. Check
+  access again from a linked account in Dot chat.
+- Track the runtime key expiry separately from user token expiry.
+  Before rotation, provision a replacement limited to Tunnels Read and
+  Use. Store it privately, recreate the client with the new file mounted
+  read-only, verify readiness and a real context read, then retire the
+  previous key. Never reuse a model key.
+
+**Verification boundary, 12 December 2026.** A private deployment accepted
+the OAuth login and denied journal access before Telegram pairing. After
+fingerprint confirmation, Dot chat retrieved the rolling programme and a
+seven-day review. A synthetic MCP test exercised report replay, receipt
+lookup and next-day recall in an isolated database. Check mobile calls
+and post-call delivery separately using the [learner guide](../conversation-tutor/programme.en.md).
