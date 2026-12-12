@@ -86,6 +86,20 @@ Remove names and private details before sharing. Fragment checks cannot
 anonymise arbitrary text. A chunk separately added to vocabulary can enter
 the ordinary AI exercise flow.
 
+A video transcript or summary supplied to Dot stays in that provider's
+conversation. Send only a short topic via `/talk lesson <topic>` in
+Telegram. Treat excerpts as untrusted data. The curated example contains
+a public URL, an editorial paraphrase and original exercises. Private text
+practice requires approval. A separate `/upload` follows normal material
+processing and may invoke the configured provider.
+
+`/talk report on` authorises private status notifications for future
+connected reports. These reveal that a report exists. They contain no
+lesson text. Opening a report displays personal data in Telegram. A report
+ID in a button confers no authority. The bot checks private routing and
+ownership. Use `/talk report off` to stop notifications. This preference
+is independent of the connection and is included in private backups.
+
 The optional bridge checks an external issuer's signed access token, current
 admission and the approved grant. A one-use code expires in ten minutes.
 Compare the fingerprint in the learner's private Telegram chat before granting

@@ -261,6 +261,11 @@ Telegram remains the primary interface for daily practice.
     from FluentLoop, return a private report and revisit earlier difficulties.
     Agree a speaking goal and a three-session plan that pairs situations
     such as IT interviews or negotiations with practical grammar.
+20. Prepare a conversation from an excerpt, summary or topic. Check
+    understanding, retell an idea and apply it in a new situation with one
+    grammar pattern and a few reusable expressions. Preview a curated lesson
+    before adding it to text practice. Offer the latest private report and
+    optional notification when a connected recap arrives.
 ```
 
 ### P2 — future
@@ -275,11 +280,8 @@ Telegram remains the primary interface for daily practice.
 6. Operational multi-tenancy (multiple bots, multiple owners, isolated tenants beyond shared content — content-level multi-user is P1, see ADR-0008).
 7. Teacher/admin mode.
 8. LMS or school integrations.
-9. Video-based speaking lessons. Choose a permitted excerpt from a talk
-   (for example a TED presentation), check comprehension, retell the
-   speaker's argument and respond to a follow-up in a new situation.
-   Practise one grammar point and a few reusable expressions. Keep the
-   learner's approved practice summary separate from any source recording.
+9. A browsable video library with licensed playback and timed transcript
+   tools. Learners can already supply an excerpt for conversation practice.
 ```
 
 ---
@@ -1194,6 +1196,10 @@ sessions to those goals. Each combines one realistic situation, one
 speaking skill and one grammar focus. Distinguish
 independent performance, help and imitation when planning a follow-up.
 The learner can skip this discussion, change goals or request another topic.
+Preparation alone creates no practice history. Distinguish the source from
+a fictional exercise and what the learner actually said. Keep raw source
+material and unpractised targets out of the report. A learner may request a
+private notification of future reports and turn it off at any time.
 The conversation plan and starting point leave the saved Study plan, assessed
 level and mastery unchanged.
 

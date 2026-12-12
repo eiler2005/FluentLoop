@@ -71,6 +71,14 @@ in-process MCP client with ephemeral signing keys. No live accounts are needed.
 - `test_talk_service.py` covers bounded imports, acceptance, private context,
   receipt retries, restart, duplicate rejection and external review counts.
 - `test_talk_dot_recap.py` covers the formatted Russian recap and stress spans.
+- `test_talk_lesson.py` covers the clip preview, a custom topic, the Dot
+  prompt, personal approval, duplicate clicks, ownership, concurrent writes
+  and the authored exercises. `test_talk_plugin.py` compares the teaching
+  template with the approved seed, including the clip and grammar target.
+- `test_talk_report.py` covers the latest report, paginated detail, pending
+  reports, subscription boundaries, private delivery, retries and failure.
+  Run the [device checks](runbooks/talk-mcp.md#clip-lesson-and-private-notice-check)
+  separately from automated tests. No test places a real call.
 - `test_talk_programme.py` covers separate starting levels, course selection,
   user isolation, clear boundaries and stable receipts for older reports.
   `test_talk_journey.py` follows a learner from a manual report through

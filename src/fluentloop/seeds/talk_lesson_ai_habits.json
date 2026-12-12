@@ -1,0 +1,107 @@
+{
+  "key": "ai-habits-v1",
+  "title": "AI habits · A release decision",
+  "topic": "IT manager interview",
+  "goal": "Describe a check in progress, the failure it caught and your first decision in two sentences.",
+  "source": {
+    "url": "https://www.youtube.com/watch?v=3BFMS3Wirq8&t=346s",
+    "range": "05:46–06:24",
+    "summary": "The narrator argues that a team can delegate more work to an AI agent when the agent has an observable way to tell whether it succeeded. For example, it could show how a page renders on a phone."
+  },
+  "comprehension": "What makes a check useful when you delegate work?",
+  "interview": "Tell me about a time an automated check caught a release problem. What was happening, and what did you do first?",
+  "follow_up": "The customer needs the update today. How would you explain your decision?",
+  "grammar": {
+    "text": "Past Continuous + when + Past Simple",
+    "ru": "Фон в прошлом и событие, которое произошло на этом фоне",
+    "en": "Use was or were plus the -ing form for the activity in progress and the simple past for the event.",
+    "example": "We were testing the new build when the sign-in page froze."
+  },
+  "chunks": [
+    {
+      "text": "set clear acceptance criteria",
+      "ru": "задать чёткие критерии приёмки",
+      "en": "Agree on specific conditions that the result must meet.",
+      "stress": "criteria",
+      "example": "Before we automate a task, we set clear acceptance criteria."
+    },
+    {
+      "text": "run a final check",
+      "ru": "провести последнюю проверку",
+      "en": "Test something once more before making a decision.",
+      "stress": "check",
+      "example": "Can you run a final check on the mobile site?"
+    },
+    {
+      "text": "catch a problem early",
+      "ru": "вовремя заметить проблему",
+      "en": "Discover an issue before it causes more damage.",
+      "stress": "early",
+      "example": "A small pilot can help us catch a problem early."
+    },
+    {
+      "text": "pause the rollout",
+      "ru": "приостановить развёртывание",
+      "en": "Temporarily stop making an update available to more users.",
+      "stress": "pause",
+      "example": "We decided to pause the rollout until the fix was ready."
+    },
+    {
+      "text": "sign off on the release",
+      "ru": "одобрить выпуск версии",
+      "en": "Formally approve the release of a new version.",
+      "stress": "off",
+      "example": "Only the product lead can sign off on the release."
+    }
+  ],
+  "practice": {
+    "retell": {
+      "prompt": "Explain the narrator’s idea to a new team member in one sentence.",
+      "answer": "Give the agent a way to test the result before you leave it to work on its own.",
+      "hint": "Relate a clear test to greater independence."
+    },
+    "apply": {
+      "prompt": "A ticket says ‘Check the checkout page’. Replace it with one specific test that could fail.",
+      "answer": "On a phone, check that the Pay button stays visible when the keyboard opens.",
+      "hint": "Name one action and one visible result."
+    },
+    "revise": {
+      "prompt": "Put the words into a natural order: the release / to / who / sign off / needs / on / ?",
+      "answer": "Who needs to sign off on the release?",
+      "hint": "Keep the two particles together before the object."
+    },
+    "decide": {
+      "prompt": "Finish the sentence with an action and a reason. ‘The mobile test failed, so I decided to…’",
+      "answer": "The mobile test failed, so I decided to pause the rollout until we understood the risk.",
+      "hint": "Name the action before explaining your reason."
+    },
+    "background": {
+      "prompt": "The tests were already in progress. Complete both verbs: We ___ (run) the tests when the alert ___ (appear).",
+      "answer": "We were running the tests when the alert appeared.",
+      "hint": "Which action was already happening?"
+    },
+    "event": {
+      "prompt": "Join the facts with ‘when’. The team was reviewing the logs. A second alert came in.",
+      "answer": "The team was reviewing the logs when a second alert came in.",
+      "hint": "Keep the background in progress and show the arrival as a single event."
+    },
+    "decision": {
+      "prompt": "The alert arrived. You then stopped the rollout and called the team. Retell just your two completed actions in one sentence.",
+      "answer": "I stopped the rollout and called the team.",
+      "hint": "Use the same past tense for both completed decisions."
+    },
+    "answer": {
+      "answer": "We were testing checkout when a payment failed. I paused the rollout and asked the team to investigate.",
+      "hint": "Use two sentences. Give the background and event, then your decision."
+    },
+    "customer": {
+      "answer": "A payment failed during testing, so we held the update to protect your customers. I’ll share the next result by noon.",
+      "hint": "Explain the impact in plain English and give a next step."
+    },
+    "transfer": {
+      "prompt": "New situation. An agent missed a complaint while preparing a support summary. Tell your director what happened and what you did first, without looking back.",
+      "answer": "The agent was preparing a summary when we spotted a missing complaint. I asked support to verify the totals.",
+      "hint": "Describe the activity, the discovery and your first action."
+    }
+  }
+}

@@ -7,6 +7,7 @@
 
 | File | Purpose |
 |---|---|
+| [Урок по видео или теме](conversation-tutor/source-lessons.md) · [Clip or topic](conversation-tutor/source-lessons.en.md) | `/talk lesson` · `/talk report` · [Сервисы](conversation-tutor/stack.md) · [Software stack](conversation-tutor/stack.en.md) |
 | [Разговорный учитель с Dot](conversation-tutor/README.md) | [Карта звонка](diagrams/dot-lesson.html#ru) · [Call walkthrough](diagrams/dot-lesson.html#en) · [Инструкция учителю](conversation-tutor/dot-teacher.md) · [Память и обмен](conversation-tutor/integration.md). |
 | [Схемы голосового режима](conversation-tutor/architecture.md) · [Voice architecture](conversation-tutor/architecture.en.md) | Dot harness, OAuth, Telegram, lesson lifecycle, SQLite, mistake confirmation and [operations](runbooks/talk-mcp.md). |
 | [Английский для ИТ‑менеджера](conversation-tutor/programme.md) · [English for IT managers](conversation-tutor/programme.en.md) | Первый звонок, собеседования и переговоры. Four weeks of speaking, listening, grammar and vocabulary with Dot. |

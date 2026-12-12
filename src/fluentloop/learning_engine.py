@@ -11,6 +11,7 @@ from fluentloop.ai_exercises import enhance_staged_exercises_with_ai
 from fluentloop.db.models import (
     GrammarConcept,
     LearningItem,
+    LessonPlan,
     MistakePattern,
     ReviewState,
     User,
@@ -278,6 +279,26 @@ def compose_learning_session(
         "lesson" if plan is not None else choose_session_mode(session, user, now=now)
     )
     mode = normalize_practice_mode(mode)
+    if mode == "lesson" and isinstance(plan, LessonPlan):
+        from fluentloop import talk_lesson
+
+        if talk_lesson.matches(session, user, plan):
+            # Keep each reviewed prompt paired with its own answer. A generic
+            # grammar rewrite or a second model pass would change the task.
+            authored = talk_lesson.exercises(session, user, plan)
+            steps = [
+                _with_metadata(
+                    exercise,
+                    stage=stage,
+                    mode=mode,
+                    topic=plan.topic,
+                    lesson_goal=plan.goal,
+                    target_skill=exercise.exercise_type,
+                    why_now="Interview practice based on a short video excerpt",
+                )
+                for stage, exercise in zip(SESSION_STAGES, authored, strict=True)
+            ]
+            return _apply_lesson_plan_steps(session, plan, steps)
     scored_items = _scored_items_for_lesson_plan(session, plan)
     if not scored_items:
         scored_items = score_learning_items(session, user, now=now)
@@ -895,6 +916,7 @@ def _with_metadata(
     topic: str,
     lesson_goal: str,
     target_skill: str,
+    why_now: str = "teacher priority + due review + new material rotation",
 ) -> dict[str, Any]:
     target_ids = list(exercise.target_learning_item_ids)
     metadata: dict[str, Any] = {
@@ -904,7 +926,7 @@ def _with_metadata(
         "lesson_goal": lesson_goal,
         "target_skill": target_skill,
         "target_item_ids": target_ids,
-        "why_now": "teacher priority + due review + new material rotation",
+        "why_now": why_now,
     }
     data = {
         **exercise.as_dict(),

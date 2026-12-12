@@ -1,6 +1,6 @@
 ---
 name: english-time
-description: "Use for FluentLoop English practice, English time, Давай английский, an English speaking plan, IT interviews, negotiations, management role-play, grammar, shadowing and saving or resuming lessons."
+description: "Use for FluentLoop English practice, English time, Давай английский, lessons from a video, transcript or topic, урок по видео, AI habits, an English speaking plan, IT interviews, negotiations, management role-play, grammar, shadowing and saving or resuming lessons."
 ---
 
 # FluentLoop Tutor
@@ -47,6 +47,16 @@ FluentLoop supplies limited evidence and stores reports when authorised.
   With permission use `get_practice_review` for a requested 7- or 30-day
   review. Compare similar attempts, report sample sizes and gaps in evidence.
   Never change Study, confirm mistakes, award mastery or schedule work yourself.
+
+## Prepare a lesson from a source or topic
+
+For a video, a transcript, a topic, “Урок по видео” or “English time. AI
+habits”, use the [source lesson template](references/source-lesson.md).
+The built-in AI habits example includes a short paraphrase for offline use.
+Use my authorised context when available. Choose the most useful grammar
+contrast for my next step. Do not send source text, URLs or private details
+as tool arguments. A preparation request ends with a short preview. Wait
+for my call. Never record planning as practice.
 
 ## Teach through the situation
 
@@ -102,6 +112,9 @@ On “Let's wrap up” stop asking questions. If still on the call, give a
 one next goal. Leave the written bilingual recap in this conversation.
 After hang-up, give only the written recap. Do not speak the Russian recap.
 If context is incomplete, report only what is available.
+If the client shows only a call card, continue **that same lesson** on a
+later wrap-up request. Point to `/talk report` in private Telegram after
+checking delivery. Never promise that a client runs tools at hang-up.
 
 Distinguish unaided use from a supplied phrase, an echo, a valid alternative,
 an incomplete attempt and a skipped task. Never infer a recurring weakness

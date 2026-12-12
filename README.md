@@ -32,6 +32,8 @@ B2+ to introductory C1.
 | I have… | Start here | What carries over |
 |---|---|---|
 | 5–15 minutes and headphones | [Voice lesson with Dot](#voice-lessons-with-dot) · “English time” | A short recap, one goal and a rolling three-session plan |
+| A clip or a topic | [Try the AI habits interview](docs/conversation-tutor/source-lessons.en.md) · `/talk lesson` | A speaking task and an optional 16-exercise text lesson for this clip |
+| A call just ended | `/talk report` · `/talk report on` for future notices | The latest report, hints, corrections and next goal |
 | A minute to review a call | Private Telegram chat · `/talk memory` | Check what was heard, request another try, or dispute an example |
 | Time for a text exercise | Telegram · `/study` | Saved questions, vocabulary reviews and separately assessed writing |
 
@@ -41,6 +43,7 @@ B2+ to introductory C1.
 
 [Interactive walkthrough](docs/diagrams/dot-lesson.html#en) (download and open offline, select **EN** if needed) ·
 [Four-week course](docs/conversation-tutor/programme.en.md) ·
+[Video lesson](docs/conversation-tutor/source-lessons.en.md) ·
 [Course in Russian](docs/conversation-tutor/programme.md) ·
 [Architecture](docs/conversation-tutor/architecture.en.md)
 
@@ -49,6 +52,29 @@ plans the lesson, plays the interviewer, listens, adapts the next question
 and writes the recap. The [FluentLoop Tutor skill](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
 provides teaching instructions. **FluentLoop Memory** is a separate, optional
 connection to the journal. You can practise with the skill alone.
+
+### Turn 38 seconds of video into a ten-minute interview
+
+Watch [05:46–06:24 of the AI habits video](https://www.youtube.com/watch?v=3BFMS3Wirq8&t=346s).
+The narrator suggests giving an agent a way to verify a result. What happens
+if a check fails just before release? Practise telling a hiring manager what
+your team **was doing**, what **went wrong** and what you **decided**.
+
+1. In Dot with FluentLoop Tutor 0.4.0, say **“English time. AI habits. Use my
+   FluentLoop plan, prepare a ten-minute interview and wait for my call.”**
+   Call from that chat. Try the retelling before asking for a model.
+2. Say **“Let's wrap up. Save the lesson to FluentLoop and check the receipt.”**
+   In private Telegram, `/talk report` opens the latest result. Use
+   `/talk report on` to receive a private button for each new connected
+   report or draft. `/talk report off` stops notices.
+3. Use `/talk lesson` to preview the clip lesson or copy the instructions
+   for Dot. Approving the pack adds five expressions and a grammar pattern
+   to your own practice. `/lessons` opens the written follow-up.
+
+For another topic try `/talk lesson Negotiating a deadline`. Send a short
+excerpt or summary directly to Dot for another clip. [Lesson template and
+more clips](docs/conversation-tutor/source-lessons.en.md) ·
+[Software and services](docs/conversation-tutor/stack.en.md)
 
 ### Try a ten-minute interview
 
@@ -120,9 +146,9 @@ to active study requires separate approval.
 | After | Dot can submit a short anonymised report with observed examples, help received, corrections, a new target and a revised plan. The journal stores no call recording or full transcript |
 | On request | A permitted 7- or 30-day review gives counts and examples of practice outcomes. External reports do not certify a CEFR level or advance `/study` mastery |
 
-**Verified scope.** Pairing, context and seven-day review worked in a private
-Dot chat pilot. Automated tests cover report delivery, retries and the next
-warm-up in isolated databases. In-call tool access and automatic work after
+**Verified scope.** Pairing, context, seven-day review and a connected
+post-call report worked in a private pilot. Automated tests cover retries
+and the next warm-up in isolated databases. In-call tool access and automatic work after
 hang-up still need device checks. A written Dot recap alone does not confirm
 a save. On timeout, ask Dot to check `get_practice_receipt` for the original
 lesson and compare with `/talk memory`.
@@ -515,7 +541,7 @@ Bot          Session done — 15/15 in 14 min.
 | **Simple learning pilot** — EPIC-26 (`/study`, `/progress`, manual phrase/grammar stream, optional writing, reviewed lang-lessons pack) | Implemented; per-profile opt-in |
 | **Adaptive learning and personal programme** — EPIC-27..29 (B2–C1 language evidence, editable general/workplace plan, module questions and independent writing inside `/study`) | Implemented; saved plan activates module selection |
 | **Plan-driven lexical learning** — EPIC-30 (three-part allocation, 240 senses, spaced recognition and independently authored guided writing) | Done; 771-test local gate and release checks documented |
-| **[Conversation tutor](docs/features/EPIC-31-conversation-tutor.md)** — EPIC-31 | Private Telegram journal and Dot chat pilot available. Mobile call delivery needs a device check |
+| **[Conversation tutor](docs/features/EPIC-31-conversation-tutor.md)** — EPIC-31 | Clip lessons, private reports and opt-in notices. Automatic execution on hang-up needs a device check |
 | **EPIC-15** Web UI | ⏸ Deferred (re-evaluate after 4–6 weeks) |
 
 Full per-epic table with dependency graph:
@@ -622,12 +648,10 @@ Full breakdown: [`tests/README.md`](tests/README.md).
 
 ## Roadmap and non-goals
 
-**Planned · video discussions.** A future lesson could use a short permitted
-excerpt from a TED talk or conference presentation. Listen for a claim,
-retell it in your own words, then defend or challenge it with Dot. In a
-later call, reuse one expression and a grammar structure in a new meeting.
-This is a [future learning format](PRD.md#6-mvp-scope). The existing call
-workflow does not fetch or transcribe videos.
+**Planned · video library.** A catalogue with licensed playback and timed
+transcripts is [on the roadmap](PRD.md#6-mvp-scope). You can already
+bring a permitted TED or conference excerpt to Dot. FluentLoop itself
+does not download or transcribe videos.
 
 **Likely next** — flagged as P1 in the PRD or in epic "Open questions":
 

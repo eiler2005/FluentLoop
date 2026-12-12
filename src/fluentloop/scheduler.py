@@ -7,12 +7,12 @@ from typing import Any
 
 import pytz
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from fluentloop.config import Settings
-from fluentloop.db.models import PracticeSession, User, VocabDelivery
+from fluentloop.db.models import PracticeSession, TalkReport, User, VocabDelivery
 from fluentloop.db.session import session_scope
 from fluentloop.learning_prefs import is_simple_mode
 from fluentloop.practice import backup_sqlite, cache_session
@@ -330,6 +330,63 @@ def _message_id(message: Any) -> int | None:
     return None
 
 
+async def send_report_notices(
+    client: Any, session_factory: sessionmaker, settings: Settings
+) -> int:
+    """Deliver explicitly requested private receipts, including in simple mode."""
+    from fluentloop.bot.app import send_reply
+    from fluentloop.bot.talk import REPORT_AFTER_ID, report_notice
+    from fluentloop.talk_memory import atomic
+
+    # No writer lock on idle ticks. Recheck the subscription and report under
+    # the lock before claiming. Do not hold the transaction across Telegram I/O.
+    cursor = User.preferences_json[REPORT_AFTER_ID].as_integer()
+    query = (
+        select(User.id, TalkReport.id)
+        .join(TalkReport, TalkReport.user_id == User.id)
+        .where(
+            User.telegram_user_id > 0,
+            func.json_type(User.preferences_json, f"$.{REPORT_AFTER_ID}") == "integer",
+            cursor >= 0,
+            TalkReport.id > cursor,
+            TalkReport.connection != "",
+            TalkReport.status.in_(("recorded", "pending")),
+        )
+        .order_by(TalkReport.id)
+    )
+    if settings.telegram_allowed_user_id is not None:
+        query = query.where(User.telegram_user_id == settings.telegram_allowed_user_id)
+    if settings.telegram_forum_group_id is not None:
+        query = query.where(User.telegram_user_id != settings.telegram_forum_group_id)
+    with session_scope(session_factory) as session:
+        candidates = session.execute(query.limit(20)).all()
+    sent = 0
+    for user_id, report_id in candidates:
+        try:
+            with session_scope(session_factory) as session, atomic(session):
+                user = session.get(User, user_id)
+                if user is None:
+                    continue
+                after = user.preferences_json.get(REPORT_AFTER_ID)
+                if type(after) is not int or report_id <= after:
+                    continue
+                if not session.execute(
+                    query.where(User.id == user_id, TalkReport.id == report_id)
+                ).first():
+                    continue
+                reply = report_notice(session, user, report_id)
+                user.preferences_json = {
+                    **user.preferences_json,
+                    REPORT_AFTER_ID: report_id,
+                }
+            await send_reply(client, reply.target_chat_id, reply, settings)
+            sent += 1
+        except Exception as exc:
+            # A send timeout is ambiguous. Do not replay a claimed notice.
+            LOG.warning("Private lesson notice failed (%s)", type(exc).__name__)
+    return sent
+
+
 def build_scheduler(
     settings: Settings,
     session_factory: sessionmaker,
@@ -372,6 +429,17 @@ def build_scheduler(
         misfire_grace_time=3600,
     )
     if client is not None:
+        scheduler.add_job(
+            send_report_notices,
+            "cron",
+            minute="*",
+            args=[client, session_factory, settings],
+            id="talk_report_tick",
+            replace_existing=True,
+            misfire_grace_time=120,
+            coalesce=True,
+            max_instances=1,
+        )
         hour, minute = [int(part) for part in settings.reminder_time_default.split(":")]
         # APScheduler awaits coroutine functions directly. Wrapping them in
         # asyncio.create_task would drop the task reference and swallow errors.

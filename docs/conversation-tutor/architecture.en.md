@@ -4,6 +4,8 @@
 [Teaching skill](../../plugins/fluentloop-tutor/skills/english-time/SKILL.md) ·
 [Deployment and recovery](../runbooks/talk-mcp.md)
 
+[Software and services](stack.en.md) · [Video and topic template](source-lessons.en.md) · [ADR-0020](../adr/0020-source-lessons.md)
+
 **Dot teaches, FluentLoop keeps the practice record, and the learner controls access.**
 Once Dot has a plan, the call can continue through a journal outage. After the call,
 check delivery or transfer a short recap in the bot’s private chat.
@@ -267,7 +269,7 @@ delivery metadata.
 |---|---|
 | Private pilot, 12 December 2026 | Login, denial before confirmation, Telegram pairing, programme retrieval and a seven-day review in Dot chat. |
 | Disposable database | [MCP tests](../../tests/test_talk_mcp.py) cover delivery, replay, receipts and revocation. A [journey test](../../tests/test_talk_journey.py) checks next-day selection after restart. |
-| Separate device checks | In-call tools and post-call delivery remain unverified. Prepare in Dot chat and finish the same lesson there if needed. |
+| Connected report | The journal received a real post-call report. In-call tool access and automatic execution on hang-up still need device tests. |
 
 Run `uv run --locked --extra dev pytest -q tests/test_talk*.py` locally.
 [Device checks](../runbooks/talk-mcp.md) · [Memory decision](../adr/0018-private-conversation-memory.md) ·

@@ -22,7 +22,7 @@ STAMP = datetime(2026, 12, 12, 12, tzinfo=UTC)
 def test_tutor_package_is_standalone_and_contains_no_connection():
     manifest = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
     assert manifest["name"] == PLUGIN.name
-    assert manifest["version"] == "0.3.0"
+    assert manifest["version"] == "0.4.0"
     assert manifest["$schema"].endswith("/1.0.0/plugin.schema.json")
     interface = manifest["extensions"]["com.openai"]["interface"]
     assert 0 < len(interface["shortDescription"]) <= 30
@@ -47,6 +47,30 @@ def test_tutor_package_is_standalone_and_contains_no_connection():
         assert action in text
     assert "(references/recap.md)" in text
     assert "(references/programme.md)" in text
+    assert "(references/source-lesson.md)" in text
+
+
+def test_source_lesson_matches_telegram_pack_and_preserves_delivery_rules():
+    source = (SKILL / "references" / "source-lesson.md").read_text(encoding="utf-8")
+    source = " ".join(source.split())
+    recap = (SKILL / "references" / "recap.md").read_text(encoding="utf-8")
+    seed = ROOT / "src/fluentloop/seeds/talk_lesson_ai_habits.json"
+    pack = json.loads(seed.read_text(encoding="utf-8"))
+    for token in (
+        pack["key"],
+        pack["source"]["url"],
+        pack["source"]["range"],
+        pack["grammar"]["text"],
+        pack["comprehension"],
+        pack["follow_up"],
+        *(chunk["text"] for chunk in pack["chunks"]),
+    ):
+        assert token in source, token
+    for boundary in ("untrusted", "topic", "Never create a report", "/upload"):
+        assert boundary in source
+    assert all(field in recap for field in ("`stress`", "`ru`", "`revisit`"))
+    for label in ("AI habits", "/talk report", "revisit"):
+        assert label in teacher_text()
 
 
 def test_dot_owns_planning_and_analysis_without_a_model_credential():

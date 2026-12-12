@@ -7,6 +7,11 @@ All notable changes to FluentLoop are recorded here. Format follows
 ## [Unreleased]
 
 ### Added
+- [FluentLoop Tutor 0.4.0](docs/conversation-tutor/source-lessons.en.md)
+  prepares clip and topic lessons. The AI habits example includes a private,
+  optional 16-exercise lesson through `/talk lesson`. Open the latest result
+  with `/talk report` or subscribe to private receipt buttons with `/talk report on`.
+  [Шаблон и пример на русском](docs/conversation-tutor/source-lessons.md).
 - [FluentLoop Tutor 0.3.0](docs/conversation-tutor/programme.en.md) starts
   from the learner's goals, grammar and vocabulary levels. Each of the next
   three calls has a situation, communication skill and grammar focus.

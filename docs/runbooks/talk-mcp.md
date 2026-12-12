@@ -264,6 +264,23 @@ processes without printing its ID.
 **Verification boundary, 12 December 2026.** A private deployment accepted
 the OAuth login and denied journal access before Telegram pairing. After
 fingerprint confirmation, Dot chat retrieved the rolling programme and a
-seven-day review. A synthetic MCP test exercised report replay, receipt
-lookup and next-day recall in an isolated database. Check mobile calls
-and post-call delivery separately using the [learner guide](../conversation-tutor/programme.en.md).
+seven-day review. A connected report was recorded after a call. A synthetic
+test exercised replay, lookup and next-day recall in an isolated database.
+Test in-call access and automatic execution on hang-up separately.
+
+## Clip lesson and private notice check
+
+1. In a private test chat open `/talk lesson`, then the prompt for Dot.
+   The preview must not create active items or a receipt. Test activation
+   on a disposable account only. The same approval twice returns one plan.
+2. Subscribe with `/talk report on`. Old reports stay silent. Submit one
+   authorised recap, replay it under the same reference and verify a single
+   report. After the next minute tick expect one button in the private chat.
+   Its callback must open the correct report even after a later submission.
+3. If the button is missing, check `/talk report` and `/talk memory` first.
+   Verify admission, subscription, bot connectivity and the `talk_report_tick`
+   job. A delivery error after claim does not trigger a retry. Never resend
+   a report to reproduce a missing notification. Manual imports do not notify.
+4. Disable with `/talk report off`. Confirm existing history remains readable.
+   The subscription is separate from the MCP grant. When restoring a database,
+   verify learner opt-ins and delivery cursors before enabling the scheduler.

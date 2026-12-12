@@ -3,7 +3,7 @@
 > **Status:** v0.3 — MVP foundation (EPIC-01..14), learning-engine roadmap
 > (EPIC-16..21), and EPIC-22..29 extensions are implemented; EPIC-30 lexical
 > integration is undergoing release verification. EPIC-31 supports private
-> Telegram reports and an optional Dot pilot. ADRs 0002-0019 are
+> Telegram reports and an optional Dot pilot. ADRs 0002-0020 are
 > Accepted (0009 reserved). Schema specifics
 > for individual epics live in those epic files.
 
@@ -11,20 +11,24 @@ The PRD deliberately keeps tech choices out of itself. This document is the
 single place where those choices are recorded, with the underlying
 decisions as ADRs in [`adr/`](adr/).
 
+[Software and data flow](conversation-tutor/stack.en.md) ·
+[Программные компоненты и обмен данными](conversation-tutor/stack.md) ·
+[Voice lesson diagrams](conversation-tutor/architecture.en.md)
+
 ## TL;DR
 
 - **One Python 3.11 bot container** by default. The private Dot pilot adds
   a memory service and an outbound tunnel client on the same host.
 - **Telethon 1.36+ in bot mode** as the Telegram client (ADR-0002).
-- **AI provider:** OpenAI two-tier for the original MVP (ADR-0003); DeepSeek
-  gateway for the learning-engine roadmap (ADR-0007). Provider abstraction
-  picks one based on `AI_PROVIDER`; deterministic fallback exists for offline
-  dev and degraded-AI failure modes.
+- **Text exercises** use the provider selected by `AI_PROVIDER`. The bot
+  supports OpenAI, DeepSeek and Qwen (DashScope) plus a local stub.
+  Dot plans and leads calls in ChatGPT independently of this setting.
 - **SQLite** via SQLAlchemy 2.x, single-file DB, mounted from host.
 - **APScheduler** in-process for daily reminders, overnight pre-gen
   (ADR-0004), daily SQLite backups, the weekly digest, and the per-user
   vocabulary tick (ADR-0012).
-- **Long polling** against Telegram (no webhook, no public ports).
+- **Telegram updates** arrive over Telethon's outbound MTProto connection.
+  The bot needs no webhook or published ports.
 - **Private conversation practice** in Dot voice and chat. Telegram DMs hold
   learner controls and history. The [MCP connection](runbooks/talk-mcp.md)
   defaults to off. Manual handoff works without it.
@@ -108,7 +112,7 @@ has a separate deployment diagram.
               │ Telegram (forum + DM, admitted users)               │
               │   /today  /upload  /library  /lessons  /skip  ...    │
               └─────────────────────────┬───────────────────────────┘
-                                        │ MTProto long-poll + Bot API
+                                        │ MTProto events + Bot API sends
                                         ▼
    ┌────────────────────────────────────────────────────────────────────────┐
    │ src/fluentloop/                                                        │
@@ -123,17 +127,18 @@ has a separate deployment diagram.
    │                   │       db/  (SQLAlchemy 2.x, Alembic, SQLite)       │
    │                   │                      │                             │
    │                   ▼                      ▼                             │
-   │              ai/ provider     llm/ DeepSeek gateway                    │
+   │              ai/ provider     llm/ DeepSeek and Qwen gateway           │
    │              (OpenAI tiered)  (task-aware, JSON, fallback)             │
    └────────────────────────────────────────────────────────────────────────┘
                                         │
                                         ▼
-                   APScheduler (in-process, six jobs)
+                   APScheduler (in-process, seven jobs)
                    ├─ Daily reminder (User.reminder_time)
                    ├─ Overnight pre-gen (PRE_GEN_HOUR=3)
                    ├─ Daily SQLite backup (BACKUP_HOUR=4, 14d retention)
                    ├─ Weekly summary (Sun 18:00)
                    ├─ vocab_loop_tick (every minute, per-user local slots)
+                   ├─ talk_report_tick (every minute, private notices by request)
                    └─ adaptive_question_bank (hourly :17, opted-in daily budget)
 ```
 
@@ -157,7 +162,7 @@ Full-mode daily-loop data flow — what happens between bedtime and the morning'
   practice_session_cached                     learner answers ─┐
   (target_date_local, user_id)                                 │
                                                        answer-check  ──► AI
-                                                       (DeepSeek Flash)   gateway
+                                                       (configured)      gateway
                                                               │
                                                               ▼
                                                        feedback + SRS update
@@ -169,8 +174,8 @@ Full-mode daily-loop data flow — what happens between bedtime and the morning'
 
 The default bot container (`python:3.11-slim`) contains the following components.
 
-- the Telethon long-poll loop,
-- APScheduler with five cron-style jobs,
+- the Telethon event loop,
+- APScheduler jobs for learning, maintenance and requested private notices,
 - the SQLite database on `/app/data` (host-mounted),
 - session files on `/app/data/sessions/`,
 - daily backups on `/app/data/backups/` (14-day rotation),
@@ -329,10 +334,34 @@ has no server binding or credentials. Direct reads and writes depend on the
 separately authorised MCP connection.
 
 Dot's harness coordinates planning, voice, chat and tool calls. The private
-pilot verified Telegram pairing and two reads from Dot chat, covering context
-and a seven-day review. A local MCP test verified report replay and receipt
-lookup on disposable data. Verify in-call access and delivery after hang-up
-separately. A call summary in chat alone cannot confirm a write.
+pilot verified Telegram pairing, a context read, a seven-day review and one
+connected report recorded after a call. A local MCP test verified report
+replay and receipt lookup on disposable data. Whether a client can invoke
+tools during a call or trigger delivery automatically at hang-up requires
+separate device checks. A chat summary alone cannot confirm a write.
+
+### Source material and Telegram reports
+
+[ADR-0020](adr/0020-source-lessons.md) reuses the five existing MCP tools.
+The bot previews a [versioned lesson](../src/fluentloop/seeds/talk_lesson_ai_habits.json)
+via `/talk lesson` or builds a prompt
+from `/talk lesson <topic>`. Dot combines the learner's excerpt or topic with
+the permitted brief and designs the conversation. The bridge receives a
+bounded recap. It does not retrieve the video or archive the transcript.
+Activating the example as a text lesson needs separate learner approval.
+For other topics, a [regular material submission](material-upload-guide.md)
+follows the bot's own review and provider rules.
+
+The private chat shows the latest visible report with `/talk report` and
+the full history with `/talk memory`. The bot alone can send an optional
+notice. With `/talk report on` it starts from the learner's current highest
+report ID. The cursor in `User.preferences_json["talk_report_after_id"]`
+advances before delivery for each new connected report. A failure after
+the claim can lose the notice. The journal and receipt remain available.
+`/talk report off` removes the cursor. The message has a button to open the
+report privately and omits the topic, phrases and corrections.
+
+### Plan selection and evidence
 
 Dot owns the full course outline, voice conversation and analysis. The
 optional `programme` in `talk_reports.payload` is a rolling three-session
@@ -381,9 +410,9 @@ chunk to vocabulary takes a separate action
 
 | Value | Provider | Env prefix | Notes |
 |---|---|---|---|
-| `stub` | none | — | Deterministic. Test and offline default. |
+| `stub` | none | — | Local rules. Default when `AI_PROVIDER` is unset. |
 | `openai` | OpenAI | `OPENAI_` | Original MVP path, two-tier (below). |
-| `deepseek` | DeepSeek | `DEEPSEEK_` | Learning-engine default since EPIC-18. |
+| `deepseek` | DeepSeek | `DEEPSEEK_` | Learning-engine gateway from EPIC-18. |
 | `qwen` | Qwen (DashScope) | `QWEN_` | Added in EPIC-25. Ignores `reasoning_effort`. |
 
 `deepseek` and `qwen` share one gateway: it speaks the OpenAI-compatible chat
@@ -396,13 +425,14 @@ picks the endpoint, models, and usage-log attribution.
 | Heavy | `gpt-4o` | Material extraction, grammar feedback, "more natural" rewrites, weekly report, mistake-pattern detection. |
 
 - SDK: `openai>=1.40.0`.
-- Structured outputs: `response_format=json_schema` with Pydantic
-  models — see `src/fluentloop/ai/schemas.py`.
+- The [OpenAI provider](../src/fluentloop/ai/provider.py) requests
+  `json_object` and validates results locally with
+  [Pydantic models](../src/fluentloop/ai/schemas.py).
 - Abstraction: `src/fluentloop/ai/provider.py` exposes `light_call()`
   and `heavy_call()`, both returning Pydantic-validated results. Tier
   choice is per *task type*, not per call site.
-- Cost telemetry: `usage_log` table (or JSONL) with token counts per
-  call, summed weekly.
+- The bot tracks per-call model usage in `data/usage_log.jsonl`. This log
+  covers the bot's provider calls and excludes conversations in Dot.
 - Privacy: lesson notes, mistakes, and answers go to the configured AI
   provider. See
   [`../SECURITY.md`](../SECURITY.md) for the disclosure and the
@@ -448,7 +478,7 @@ Current learning-engine runtime behavior:
 ## 5. Scheduler — APScheduler in-process
 
 - `apscheduler==3.10.4` (matches `openclaw_firststeps`).
-- Five jobs:
+- [Scheduled jobs](../src/fluentloop/scheduler.py) include the following.
   1. **Daily reminder** — sends the "ready for today's English?" message.
   2. **Overnight pre-gen** — see §4.
   3. **Daily SQLite backup** — snapshot
@@ -457,7 +487,10 @@ Current learning-engine runtime behavior:
   4. **Weekly summary** — Sunday digest (EPIC-13).
   5. **`vocab_loop_tick`** — fires every minute and delivers any daily-loop
      slot that is due in the learner's own timezone (EPIC-25).
-- Jobs are registered as coroutine functions with `args=[...]`. They must never
+  6. **Adaptive question bank** — runs bounded maintenance when enabled.
+  7. **`talk_report_tick`** — checks every minute for new connected
+     reports for opted-in learners in either profile mode (ADR-0020).
+- Async jobs are registered as coroutine functions with `args=[...]`. They must never
   be wrapped in `lambda: asyncio.create_task(...)`: that drops the task
   reference, swallows exceptions, and makes `misfire_grace_time` and
   `max_instances` measure the wrapper rather than the work.
@@ -470,7 +503,7 @@ Current learning-engine runtime behavior:
 - Date arithmetic for a user is always local, never UTC, so it agrees with
   `PracticeSession.target_date_local`.
 - Misfire grace handles container restarts.
-- All five run in the same process as the bot (one container).
+- These jobs run in the same process as the bot.
 - Simple profiles are excluded before pre-generation, reminder, vocabulary
   delivery claims, and weekly summaries. The global backup job still runs.
 
@@ -509,10 +542,15 @@ Current learning-engine runtime behavior:
 
 ## 9. Logging & observability
 
-- `LOG_LEVEL=INFO` to stdout; Docker's json-file driver captures.
+- [Bot logging](../src/fluentloop/logging.py) defaults to `INFO` on the
+  standard error stream. Docker handles collection.
 - Mask any string matching the bot-token / OpenAI-key shape.
 - Optional `/health` HTTP endpoint inside the container (not exposed
   publicly) for VPS-side monitoring — defer to a deployment epic.
+- The [Compose health check](../docker-compose.yml) checks the mounted
+  data directory. Verify the [tunnel, OAuth and a scoped journal read](runbooks/talk-mcp.md)
+  independently. The MCP process disables Uvicorn access logs. Keep request
+  bodies, journal excerpts, pairing codes and credentials out of diagnostics.
 - AI feedback disputes (EPIC-10): user thumbs-down writes to
   `feedback_disputes/YYYY-MM-DD.jsonl` for later audit.
 - Telegram callback acknowledgements can expire during slower live operations

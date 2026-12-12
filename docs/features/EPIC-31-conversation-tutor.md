@@ -19,6 +19,13 @@ saved evidence even if the voice assistant has forgotten the previous call.
 [Teacher instructions](../conversation-tutor/dot-teacher.md) ·
 [Integration and pilot](../conversation-tutor/integration.md)
 
+## Material and topic lessons
+
+[ADR-0020](../adr/0020-source-lessons.md) covers a private `/talk lesson`
+preview, explicit approval for personal text practice, user-supplied topics
+and a separate private receipt. Test ownership, duplicate approval, the
+absence of writes during preview, opt-in and delivery after retry.
+
 ## Implementation and verification
 
 [Teacher behaviour](../conversation-tutor/agent.md) · [Architecture diagrams](../conversation-tutor/architecture.md)
@@ -28,12 +35,14 @@ Checks covered an integrity-verified backup, a trial migration, preservation of
 legacy row counts, startup, private history and next-day selection. In a
 private Dot chat pilot, reading before pairing was denied. After OAuth,
 fingerprint confirmation and a Telegram grant, both the three-session
-programme and seven-day practice review were retrieved. Automated tests
-cover delivery and replay in a temporary journal. A real mobile call,
-post-call delivery and a longitudinal follow-up remain separate checks.
+programme and seven-day practice review were retrieved. The connected
+journal received a post-call report. In-call tool use, automatic execution
+on hang-up and longitudinal follow-up remain separate checks.
 
 | Surface | Implementation | Offline checks |
 |---|---|---|
+| [Clip or topic](../conversation-tutor/source-lessons.en.md) | Tutor 0.4.0, `talk_lesson.py`, `ai-habits-v1`, personal lesson exercises | `tests/test_talk_lesson.py`, `tests/test_talk_plugin.py` |
+| Private result and optional notifications | `bot/talk.py`, `scheduler.send_report_notices` | `tests/test_talk_report.py` |
 | Personal history | Migration `0005_epic31`, `db/models.py`, `talk_memory.py` | `tests/test_talk_memory.py` |
 | Speaking goals and three-session plan | `talk_programme.py`, `Report.programme` and the existing context and report tools | `tests/test_talk_programme.py`, `tests/test_talk_mcp.py` |
 | Shared contract and next-day selection | `talk_schema.py`, `talk_import.py`, `talk_context.py`, `talk_service.py` | `tests/test_talk_service.py` |

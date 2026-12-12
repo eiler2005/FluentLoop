@@ -48,6 +48,15 @@ only for the server's reviewed targets. Omit unknown checks. Use `other`
 for an unmapped correction, `style` or `unclear` when applicable.
 Do not promote mistakes or add vocabulary for the learner.
 
+Before delivery, check each attested English chunk has its Russian meaning
+in `ru` and a short stress cue in `stress` copied from that exact phrase.
+Give a stress model, never a pronunciation rating from text. Mark the
+speaker, result and help for each item. Use `revisit` for up to three
+exact chunk texts worth eliciting without a cue next time, prioritising
+assisted attempts. An example in preparation is not evidence. Keep one
+short grammar contrast in the written recap and use the programme's
+actual grammar code for the session. Do not make up extra report fields.
+
 On a lost response check `get_practice_receipt` with the same reference.
 Retry the identical submission once only for `missing`. Say “recorded”
 only on a matching receipt. For `pending` ask the learner to review the draft.
