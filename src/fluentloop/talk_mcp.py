@@ -45,6 +45,7 @@ from fluentloop.talk_schema import MAX_BYTES, RULES, Fragment, Report
 
 _HOST = "127.0.0.1"
 _PORT = 8767
+_CLOCK_SKEW_SECONDS = 5
 
 
 def _url(name: str) -> str:
@@ -92,10 +93,13 @@ class _Verifier:
                 algorithms=["RS256"],
                 issuer=self.issuer,
                 audience=self.resource,
+                leeway=_CLOCK_SKEW_SECONDS,
                 options={"require": ["exp", "iat", "sub", "scope", "client_id"]},
             )
             if (
-                claims["client_id"] != self.client_id
+                # PyJWT applies leeway to exp too. Never extend token lifetime.
+                int(claims["exp"]) <= time.time()
+                or claims["client_id"] != self.client_id
                 or not isinstance(claims["scope"], str)
                 or not claims["sub"].strip()
             ):

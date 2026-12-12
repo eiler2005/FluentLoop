@@ -137,12 +137,20 @@ For [OpenAI's OAuth tunnel](https://github.com/openai/tunnel-client/blob/master/
 set `FLUENTLOOP_TALK_TUNNEL=true` on the bridge and restart it. The local
 challenge must point to `http://127.0.0.1:8767/.well-known/oauth-protected-resource/mcp`
 and the local metadata must return `resource` equal to `http://127.0.0.1:8767/mcp`.
-The tunnel rewrites both URLs. Check the connector-facing `resource` before
-sign-in. Copy that exact HTTPS URL into `FLUENTLOOP_TALK_RESOURCE` and the
-issuer's API identifier, then restart the bridge if changed. For example,
+Check the connector-facing `resource` in Advanced OAuth settings before
+sign-in. Some clients still show the loopback address. In that case set
+Resource to the unique HTTPS identifier of your private API. Use the same
+HTTPS value in `FLUENTLOOP_TALK_RESOURCE` and the issuer's API identifier.
+Keep Connection set to Tunnel. Restart the bridge if changed. For example,
 `https://example.invalid/v1/mcp/tunnel_example` needs no extra `/mcp`.
 Only the external HTTPS audience passes authentication. Keep the same issuer,
 JWKS and client ID checks in both modes.
+
+If sign-in succeeds but the connector asks to reconnect, check the issuer
+and VPS clocks before repeating the login. Tokens issued more than five
+seconds ahead of the server clock are rejected. Expired tokens always fail.
+Inspect only status codes and timings. Do not copy tokens or refresh codes
+into support messages. Retry the same account to avoid duplicate connections.
 
 For an authorised workspace, check [Platform → Tunnels](https://platform.openai.com/settings/organization/tunnels)
 and follow the [Secure MCP Tunnel guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels).

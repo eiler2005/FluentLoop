@@ -30,11 +30,14 @@ no per-turn network access to FluentLoop and no call-end webhook. See the
   with resource-bound tokens, issuer, audience, expiry and scope validation on
   every request. Verify the authorisation flow is reachable independently of
   the MCP transport. Fail closed if authenticated account binding is unavailable.
+  Allow up to five seconds of clock skew for issued-at and not-before checks.
+  Enforce expiration against the current clock without any grace period.
 - With `FLUENTLOOP_TALK_TUNNEL=true`, advertise the fixed loopback endpoint
   `http://127.0.0.1:8767/mcp` and its local metadata URL for discovery.
   [OpenAI's tunnel client](https://github.com/openai/tunnel-client/blob/master/docs/architecture.md#oauth-protected-mcp)
-  rewrites the challenge and resource for the connector. Pin the resulting
-  external HTTPS resource in `FLUENTLOOP_TALK_RESOURCE` for both JWT audience
+  can rewrite the challenge and resource. When the client displays loopback,
+  set an explicit HTTPS resource in the connector and at the issuer. Pin this
+  same resource in `FLUENTLOOP_TALK_RESOURCE` for both JWT audience
   validation and the MCP bearer middleware. Never derive it from request headers.
   Direct mode remains the default and advertises the pinned HTTPS resource.
 - Bind the authenticated subject to one admitted profile through a short-lived,

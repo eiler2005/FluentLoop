@@ -169,6 +169,26 @@ async def test_resource_discovery_and_jwt_validation(factory, settings, sign):
         assert response.status_code == 403
 
 
+async def test_clock_skew_never_extends_access(factory, settings, sign):
+    now = int(time.time())
+    for token in (sign(iat=now + 3, nbf=now + 3), sign(iat=now)):
+        async with _client(factory, settings, token) as client:
+            assert len((await client.list_tools()).tools) == 5
+
+    async with _http(factory, settings) as http:
+        for token in (
+            sign(iat=now + 30),
+            sign(nbf=now + 30),
+            sign(iat=now - 100, exp=now - 1),
+            sign(iat=now - 100, exp=now),
+            sign(iat=now + 3, aud="https://another.example.invalid/mcp"),
+        ):
+            result = await http.post(
+                "/mcp", headers={"Authorization": "Bearer " + token}
+            )
+            assert result.status_code == 401
+
+
 async def test_tunnel_rewrites_discovery_only(factory, settings, sign, monkeypatch):
     external = "https://example.invalid/v1/mcp/tunnel_example"
     monkeypatch.setenv("FLUENTLOOP_TALK_TUNNEL", "true")
@@ -437,7 +457,9 @@ async def test_pairing_expiry_rotated_buttons_and_scope_limits(factory, settings
 
 
 async def test_ownership_admission_and_rate_limit(factory, settings, sign, monkeypatch):
-    monkeypatch.setattr(talk_mcp, "time", SimpleNamespace(monotonic=lambda: 60))
+    monkeypatch.setattr(
+        talk_mcp, "time", SimpleNamespace(monotonic=lambda: 60, time=time.time)
+    )
     code = _begin(factory)
     restricted = replace(settings, telegram_allowed_user_id=1)
     async with _client(factory, restricted, sign()) as client:
