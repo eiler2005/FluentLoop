@@ -31,6 +31,11 @@ catalogue and self-check before the call. Verify explicit selection, grant
 isolation, expiry, manual handoff and unchanged journal and written progress
 while revealing sample answers.
 
+Expose `/task` as a private shortcut to `/talk lessons`. Verify both the
+default and owner-specific command lists, the private route in both learning
+modes, `/start`, `/help` and `/howto`. A shared guide can redirect learners to
+the bot DM. It must not include private data or a working journal button.
+
 ## Implementation and verification
 
 [Teacher behaviour](../conversation-tutor/agent.md) · [Architecture diagrams](../conversation-tutor/architecture.md)

@@ -270,6 +270,28 @@ Test in-call access and automatic execution on hang-up separately.
 
 ## Clip lesson and private notice check
 
+### Telegram command menu and Help
+
+After a bot release, run the following in the configured deployment directory.
+
+```bash
+docker compose exec -T fluentloop python scripts/telegram_workspace_maintenance.py --update-pinned-help --dry-run
+docker compose exec -T fluentloop python scripts/telegram_workspace_maintenance.py --update-pinned-help
+```
+
+Use `--skip-help-refresh` instead of `--update-pinned-help` for a menu-only
+update. The legacy command without either flag can unpin messages and post a
+new guide. In-place mode checks the latest pin's topic, bot author and title
+and never falls back to posting. A skip leaves existing posts alone.
+
+Check `getMyCommands` for both the default and the owner's chat. A compact
+override should keep its other commands. If a client still differs, inspect
+the [language-specific command scopes](https://core.telegram.org/bots/api#determining-list-of-commands)
+before making changes. Never log the token, chat ID or message contents.
+In a DM verify that `/task` opens the same three lessons as `/talk lessons`
+and `/help` opens a guide with direct navigation. In a group, `/task`
+must direct the learner to their DM.
+
 ### Reading before a call
 
 1. Ship identical `talk_preparation.py`, `talk_context.py` and both

@@ -10,9 +10,12 @@ was happening and what you decided to do first.
 
 ## Read and rehearse first
 
-Send `/talk lessons` in a private chat with the bot. The catalogue has
-three situations from the same video. Choose any one, or start with
-**AI habits**. Button labels here are translated from Russian.
+Type **`/task`** in the bot’s private chat even if it is missing from the
+menu. It opens the same three video-based situations as `/talk lessons`.
+Use `/talk read` to open the first lesson, **AI habits**, directly.
+For conversation practice and reports use `/talk`, for personal lessons
+use `/lessons` and for help use `/help` or `/howto`. Button labels here
+are translated from Russian.
 
 | Step | What to try |
 |---|---|

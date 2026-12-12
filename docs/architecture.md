@@ -589,10 +589,14 @@ Current learning-engine runtime behavior:
   playbooks may replace this, but they are not the active deploy path.
 - `scripts/smoke_telegram.py` confirms the bot token is reachable and sends a
   Telegram smoke message after deploy.
-- `scripts/telegram_workspace_maintenance.py` is the post-deploy workspace
-  refresh path: it calls Bot API `setMyCommands`, clears Help-topic pins,
-  optionally deletes only bot-authored stale help/smoke messages, and pins the
-  current guide.
+- `scripts/telegram_workspace_maintenance.py --update-pinned-help` updates
+  the default menu and checks the owner’s private command list. An existing
+  chat-specific list takes precedence over the default. Keep its other entries
+  and insert `/task`, `/talk` and `/lessons` together. A DM with no override
+  continues to inherit the default. No language-specific overrides are created.
+  The script also edits a matching pinned guide from this bot in the configured
+  Help topic. If the latest pin does not match, it leaves the forum untouched.
+  See the [operator checks](runbooks/talk-mcp.md#telegram-command-menu-and-help).
 
 ## 11. Web UI — deferred
 

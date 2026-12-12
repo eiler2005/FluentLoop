@@ -1435,6 +1435,10 @@ Show active mistake patterns.
 Open private conversation practice. Get teacher instructions or a short brief,
 import a recap, review personal examples and manage assistant access.
 
+/task
+Open the private /talk lessons catalogue for reading, rehearsal and choosing
+a lesson for Dot. Reading does not start a writing task or a voice call.
+
 /rules
 Show grammar rules and weak rules.
 
@@ -1478,7 +1482,9 @@ The Help guide should also be pinned in the Telegram Help topic. The Telegram
 command menu should list the current core commands so the user can discover
 `/today`, `/topics`, `/lessons`, `/lesson`, `/practice`, `/upload`, `/skip`,
 `/feedback`, `/reflect`, `/brief`, `/scene`, `/help`, and `/howto` without
-reading repository docs.
+reading repository docs. The compact private menu must also offer `/task`,
+`/talk` and `/lessons`. The private guide should show how to read a lesson,
+choose it for Dot, start the call and find the report.
 
 ---
 

@@ -499,7 +499,7 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
         sender_id = int(sender.id)
         parts = event.raw_text.split(maxsplit=2)
         command = parts[0]
-        if command == "/talk" and not _private_talk(event, sender, settings):
+        if command in {"/talk", "/task"} and not _private_talk(event, sender, settings):
             await event.reply("Разговоры доступны только в личном чате с ботом.")
             return
         telegram_user_id = _effective_user_id(sender_id, event.chat_id, settings)
@@ -517,8 +517,10 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
             if not _simple_event_authorized(sender_id, user, settings, action=command):
                 await _reject_or_ignore(event, settings)
                 return
-            if command == "/talk":
-                reply = talk.handle_talk(session, user, _argument(event.raw_text))
+            if command in {"/talk", "/task"}:
+                # The menu shortcut can only open the read-only catalogue.
+                action = "lessons" if command == "/task" else _argument(event.raw_text)
+                reply = talk.handle_talk(session, user, action)
             elif command == "/setup":
                 reply = handle_onboarding_start(session, user, chat_id=event.chat_id)
             elif command == "/start":
@@ -561,8 +563,9 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                         settings,
                     )
             elif command in {"/help", "/howto"}:
-                reply = handle_help(user)
-                if workspace_enabled(settings):
+                private = _private_talk(event, sender, settings)
+                reply = handle_help(user, private=private)
+                if not private and workspace_enabled(settings):
                     help_target = workspace_destination(settings, "help")
                     await pin_reply(
                         settings,
@@ -1009,7 +1012,9 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
             elif command == "/rules":
                 reply = handle_rules(session)
             else:
-                reply = handle_help(user)
+                reply = handle_help(
+                    user, private=_private_talk(event, sender, settings)
+                )
             message = await send_reply(client, event.chat_id, reply, settings)
             if reply.force_reply:
                 talk.bind_prompt(session, user, message.id)

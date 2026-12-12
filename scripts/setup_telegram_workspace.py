@@ -22,6 +22,8 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from fluentloop.bot.handlers import handle_channel_help
+from fluentloop.telegram_bot_api import inline_keyboard
 from fluentloop.telegram_workspace import TOPIC_ENV_VARS, TOPIC_NAMES
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -355,22 +357,16 @@ def post_and_pin_workspace_help(
     help_thread = env_values.get("TELEGRAM_TOPIC_HELP_ID")
     if not help_thread:
         return
-    text = (
-        "#help\n"
-        "How to use FluentLoop\n\n"
-        "Start with /today for the automatic 15-minute lesson, or choose a "
-        "lesson with /lessons and /lesson.\n"
-        "Upload lesson notes in Materials Upload with /upload; approve "
-        "candidates before they become active.\n"
-        "Use /skip to reveal the answer, and /feedback explain <attempt_id> "
-        "for teacher details.\n\n"
-        "Useful commands: /help, /howto, /topics, /lessons, /lesson random, "
-        "/lesson topic <query>, /practice, /upload."
-    )
+    guide = handle_channel_help(chat_id, message_thread_id=int(help_thread))
     sent = call_json(
         token,
         "sendMessage",
-        {"chat_id": chat_id, "message_thread_id": int(help_thread), "text": text},
+        {
+            "chat_id": chat_id,
+            "message_thread_id": int(help_thread),
+            "text": guide.text,
+            "reply_markup": inline_keyboard(guide),
+        },
     )
     call_json(
         token,

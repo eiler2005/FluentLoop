@@ -7,6 +7,10 @@ All notable changes to FluentLoop are recorded here. Format follows
 ## [Unreleased]
 
 ### Added
+- Telegram now offers `/task` for pre-call reading and rehearsal, alongside
+  `/talk` and `/lessons` in the compact menu. Both learning modes include
+  the voice lesson steps in `/start`, `/help` and `/howto`. The operator can
+  [refresh the pinned guide in place](docs/runbooks/talk-mcp.md#telegram-command-menu-and-help).
 - [FluentLoop Tutor 0.5.0](docs/conversation-tutor/source-lessons.en.md)
   connects Telegram preparation to a Dot call. Browse `/talk lessons`,
   read a case, study five expressions and a grammar point, try three questions

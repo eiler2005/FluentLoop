@@ -29,10 +29,15 @@ B2+ to introductory C1.
 
 ## Choose how to practise
 
+**In the bot’s private Telegram chat, type `/task`** even if it is missing
+from the menu. It opens the same catalogue as `/talk lessons`. Use `/talk`
+for conversation practice and reports, `/lessons` for personal lessons and
+`/help` or `/howto` for the guide.
+
 | I have… | Start here | What carries over |
 |---|---|---|
 | 5–15 minutes and headphones | [Voice lesson with Dot](#voice-lessons-with-dot) · “English time” | A short recap, one goal and a rolling three-session plan |
-| A few minutes before a call | [Read and rehearse](docs/conversation-tutor/source-lessons.en.md) · `/talk lessons` | Three video-based situations with grammar, useful phrases and sample answers |
+| A few minutes before a call | [Read and rehearse](docs/conversation-tutor/source-lessons.en.md) · `/task` | Three video-based situations with grammar, useful phrases and sample answers |
 | A topic of my own | `/talk lesson Negotiating a deadline` | A prompt to take into Dot |
 | A call just ended | `/talk report` · `/talk report on` for future notices | The latest report, hints, corrections and next goal |
 | A minute to review a call | Private Telegram chat · `/talk memory` | Check what was heard, request another try, or dispute an example |
@@ -61,9 +66,9 @@ The narrator suggests giving an agent a way to verify a result. What happens
 if a check fails just before release? Practise telling a hiring manager what
 your team **was doing**, what **went wrong** and what you **decided**.
 
-1. **Read in Telegram.** In the bot’s private chat open `/talk lessons` →
-   **AI habits** → **Read**. You can also choose a project update or a
-   vendor negotiation. Open **Phrases and grammar** for five expressions,
+1. **Read in Telegram.** Send `/talk read` to open **AI habits** directly.
+   The catalogue also offers a project update and a vendor negotiation.
+   Open **Phrases and grammar** for five expressions,
    stress cues and a worked example. Button names here are translations.
 2. **Rehearse.** Try each question out loud or in your notes. Use **Hint**
    if needed, then **Show answer** and **Next question**. **Sample answers**

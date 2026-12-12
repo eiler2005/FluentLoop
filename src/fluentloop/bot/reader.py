@@ -7,10 +7,10 @@ from sqlalchemy.orm import Session
 from fluentloop import talk_lesson as lesson
 from fluentloop import talk_preparation as prep
 from fluentloop.bot.handlers import BotReply, InlineButton
+from fluentloop.bot.messages import DOT_START
 from fluentloop.db.models import User, utc_now
 
 _STALE = "Урок или подключение изменились. Открой /talk lessons заново."
-_START = "English time. Use my prepared lesson from FluentLoop. Wait for my call."
 
 
 def _button(text: str, action: str) -> InlineButton:
@@ -187,7 +187,7 @@ def handoff(
     return BotReply(
         f"Выбрано для Dot · {prep.CARDS[key]['title']}\n\n"
         "Перед звонком отправь в чат Dot\n\n"
-        + _START
+        + DOT_START
         + "\n\nДождись названия темы и позвони. "
         "Если Dot не видит урок, скопируй «Текст для Dot»."
         "\n\nПри следующем запросе Dot получит тему, идею, фразы, грамматику и вопрос. "

@@ -8,10 +8,13 @@ from pathlib import Path
 from fluentloop.bot.handlers import handle_channel_help
 from fluentloop.config import Settings, get_settings, load_env
 from fluentloop.telegram_bot_api import (
+    call_bot_api,
     delete_bot_api_message,
+    inline_keyboard,
     pin_bot_api_message,
     send_bot_api_reply,
     set_bot_commands,
+    sync_private_lesson_commands,
     unpin_all_forum_topic_messages,
 )
 
@@ -80,12 +83,44 @@ async def cleanup_old_help_messages(
             deleted += 1
         except Exception as exc:  # noqa: BLE001 - deletion limits vary by chat.
             failed.append(message_id)
-            print(
-                "WARN: recorded Help message cleanup failed: "
-                f"{type(exc).__name__}"
-            )
+            print(f"WARN: recorded Help message cleanup failed: {type(exc).__name__}")
     save_help_message_ids(failed)
     return deleted
+
+
+def update_pinned_help(settings: Settings) -> bool:
+    """Edit only our existing guide in the configured Help topic, in place."""
+    chat_id = settings.telegram_forum_group_id
+    thread_id = settings.telegram_topic_help_id
+    if not chat_id or not thread_id:
+        return False
+    token = settings.telegram_bot_token
+    chat = call_bot_api(token, "getChat", {"chat_id": chat_id})["result"]
+    pin = chat.get("pinned_message") or {}
+    if (
+        pin.get("message_thread_id") != thread_id
+        or not pin.get("text", "").startswith("#help\nHow to use FluentLoop\n")
+        or pin.get("from", {}).get("id")
+        != call_bot_api(token, "getMe", {})["result"]["id"]
+    ):
+        return False
+    guide = handle_channel_help(str(chat_id), message_thread_id=thread_id)
+    markup = inline_keyboard(guide)
+    if pin["text"] == guide.text and pin.get("reply_markup") == markup:
+        return True
+    updated = call_bot_api(
+        token,
+        "editMessageText",
+        {
+            "chat_id": chat_id,
+            "message_id": pin["message_id"],
+            "text": guide.text,
+            "reply_markup": markup,
+        },
+    )["result"]
+    if updated["message_id"] != pin["message_id"] or updated["text"] != guide.text:
+        raise RuntimeError("Could not verify the edited guide")
+    return True
 
 
 async def refresh_help_topic(
@@ -147,12 +182,26 @@ async def run(args: argparse.Namespace) -> int:
 
     if not args.skip_command_menu:
         if args.dry_run:
-            print("DRY: would sync Telegram command menu")
+            print("DRY: would sync default commands and an existing owner DM menu")
         else:
             set_bot_commands(settings.telegram_bot_token)
-            print("OK: synced Telegram command menu")
+            print("OK: synced default Telegram command menu")
+            if settings.telegram_allowed_user_id:
+                changed = sync_private_lesson_commands(
+                    settings.telegram_bot_token, settings.telegram_allowed_user_id
+                )
+                print(
+                    "OK: owner menu updated" if changed else "OK: owner menu unchanged"
+                )
 
-    if not args.skip_help_refresh:
+    if args.update_pinned_help:
+        if args.dry_run:
+            print("DRY: would update an existing pinned Help guide in place")
+        elif update_pinned_help(settings):
+            print("OK: pinned Help guide is current")
+        else:
+            print("SKIP: no matching pinned Help guide")
+    elif not args.skip_help_refresh:
         await refresh_help_topic(
             settings,
             cleanup_limit=args.cleanup_limit,
@@ -166,7 +215,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--skip-command-menu", action="store_true")
-    parser.add_argument("--skip-help-refresh", action="store_true")
+    help_mode = parser.add_mutually_exclusive_group()
+    help_mode.add_argument("--skip-help-refresh", action="store_true")
+    help_mode.add_argument(
+        "--update-pinned-help",
+        action="store_true",
+        help="Edit a matching pinned guide without posting, unpinning or deleting.",
+    )
     parser.add_argument("--skip-cleanup", action="store_true")
     parser.add_argument("--cleanup-limit", type=int, default=80)
     args = parser.parse_args()

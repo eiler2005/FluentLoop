@@ -5,168 +5,135 @@ from collections.abc import Iterable
 from fluentloop.db.models import ExtractedCandidate, MistakePattern
 from fluentloop.lesson_overview import infer_lesson_overview
 
-HELP = """How to use FluentLoop
-
-FluentLoop helps you train B2+/C1 business/IT English from real material:
-lesson notes, phrase lists, Slack/email drafts, articles, meeting notes, or
-shared seed lessons.
-
-Start here:
-1. No material yet: /library -> /subscribe <template_id>
-2. Have material: /upload -> /approve <material_id>
-3. Measure start: /baseline <answer>
-4. Train daily: /today
-5. Check progress: /outcomes or /outcomes full
-6. Prepare a voice conversation or review its report: /talk (private chat)
-
-What happens in practice:
-- Your lesson base lives in /topics, /lessons, and /lesson.
-- /lesson shows lesson type, what you train, and target mix.
-- /today asks whether you want words or a lesson.
-- Feedback has layers: Errors, Native, Why.
-- SRS, confidence, L1 traps, and mistake patterns decide what comes back.
-- /stats shows activity; /outcomes shows learning evidence.
-
-Your day - the bot writes to you three times, each under a minute:
-
-  Morning 08:00   Your words for today. Each one shows an example sentence
-                  and a short definition.
-  Midday  13:00   One quick drill. Tap "Answer" and reply with a message.
-                  Roughly every third day it asks you to write 2-3 sentences
-                  of your own; otherwise it is a gap-fill or a translation.
-  Evening 19:00   A quiz of your size (5-20 questions, see /settings). The
-                  intro says how many questions and minutes; every answer is
-                  followed by the next question, with a wrap-up at the end.
-                  Tap an option. You then see whether it was right, what the
-                  answer means, and what the other three options meant, so
-                  the ones you rejected stick too. /quiz starts one any time.
-
-Prompts are in English. Russian appears only after you answer.
-Right answers push a word further out: 5 seconds, then minutes, hours, days.
-Once a word survives a 120-day gap it graduates and leaves the rotation.
-
-Adding your own words - just send them, no command needed:
-  cut corners, push back on, roll out
-Commas or new lines for several at once. Your own words always come first.
-
-The buttons under the input field start practice from anywhere:
-  🃏 Cards   read today's words        📚 Lesson    the 15-minute session
-  🔁 Review  2-3 min over what is due  📖 My words  your list and counts
-  🎯 Quiz    today's quiz on demand    ⏹ Stop     exit whatever is running
-They collapse after each tap; the keyboard icon in the input field brings
-them back. /keyboard hides the panel for good, /keyboard again restores it.
-Send /start if they are not showing at all.
-
-Not sure what to start? Send /today - it asks which of the two you want:
-
-  Words   ~2 min   the vocabulary track, below
-  Lesson  ~15 min  a structured session from your lesson plans
-
-The cards and the vocabulary lessons train the SAME words - they differ only
-in how hard they make you work:
-
-  /cards            0 min   shows cards. You read; nothing is asked.
-  /review           2-3 min a short pass over what is due: 5 recall drills
-                            and a cold-recall closer. Start here.
-  /practice vocab   15 min  the full vocabulary lesson: field/register/
-                            function grouping, collocations, paraphrase,
-                            cloze, reverse translation, free writing.
-
-Daily-loop commands:
-  /cards 5          show 5 cards right now, without waiting for the morning
-  /words            your list, what is coming up, how many graduated
-  /more <word>      full card: meaning, synonyms, collocations, examples
-  /learned <word>   mark as mastered (with an Undo button)
-  /delete <word>    remove a word (also undoable)
-  /quiz             start or resume today's vocabulary quiz
-  /stop             cancel pending prompts and close the active session
-  /keyboard         show or hide the button panel
-  /pause /resume    stop and restart the three daily messages
-  /setup            redo the wizard: topics, vocabulary kinds, pace
-  /settings         change slot times and words per day
-
-/today 5 still works as a shortcut for /cards 5.
-
-If you want focused practice:
-- /practice notebook - free writing + native diff
-- /practice diplomatic - softer workplace tone
-- /translate_lab <topic> - RU->EN transfer repair
-- /article <text> - critical reading and executive summary
-- /scene <topic or number> - one of 40 business/IT scenario cards
-- /practice mistakes - recurring mistakes
-- /practice vocab - active chunks
-
-If you upload material:
-- Use #materials_upload / Materials Upload.
-- Best paste: Context, Vocabulary/chunks, Grammar/patterns,
-  Mistakes/teacher feedback, My examples.
-- New learning items become active only after approval.
-
-Seed library topics: B2/B2+ business/IT, English for Tech, pushback, incidents,
-trade-offs, risks, tech debt, reports, reliability, postmortems, async updates,
-exec summaries, alignment.
-
-Useful commands:
-/roadmap - general English plan with client/IT supplements; edit track and time
-/today - choose: word cards or the full lesson
-/cards [n] - show word cards right now
-/words - your list and what is coming up
-/more <word> - detailed card: meaning, synonyms, collocations
-/learned <word> - mark as mastered
-/delete <word> - remove a word
-/quiz - start or resume today's vocabulary quiz
-/stop - cancel pending prompts and close the active session
-/pause and /resume - daily messages off and on
-/baseline [answer] - show or save monthly baseline
-/outcomes [full] - show 30-day learning outcomes
-/library [query] - browse shared seed lessons
-/subscribe <template_id> - copy a seed lesson into your base
-/topics - browse knowledge areas
-/lessons [query] - list your lessons
-/lesson <id>|random|topic <query> - inspect or start lessons
-/upload - upload lesson material
-/approve <material_id> - approve extracted targets
-/review - review due items
-/feedback explain <attempt_id> - full teacher feedback
-/reflect <text> - save a reflection note
-/mentor - teacher question + Coach Journal
-/brief <agenda> - meeting language
-/scene <topic> - roleplay card
-/stats - operational progress
-/help or /howto - show this guide
-
-Full docs:
-- docs/user-guide.md: what the system can do and how lessons work
-- docs/learning-methodology.md: learning loop and lesson types
-- docs/lesson-catalog/index.md: public lesson catalog
-- docs/learning-plans.md: first week, 30-day, and 12-week plans
-- docs/material-upload-guide.md: simple upload examples"""
-
-SIMPLE_HELP = (
-    "FluentLoop в простом режиме\n\n"
-    "Учиться — короткий вопрос, один ответ и краткое объяснение. "
-    "Следующий вопрос появляется автоматически.\n"
-    "Не знаю — покажет правильный ответ. Хватит или /stop — завершит поток.\n"
-    "Прогресс — узнавание, письмо и шаги по темам.\n"
-    "/talk — подготовка к звонку с Dot и личные итоги бесед.\n"
-    "Ещё — план, карточки, повтор, полный урок, библиотека, загрузка и настройки.\n"
-    "/roadmap — общий английский и дополнения для работы; "
-    "настрой направление и время.\n"
-    "Ошибка в вопросе — отметь неточный вопрос после ответа.\n\n"
-    "/study продолжает или возобновляет вопросы; "
-    "/today делает то же в простом режиме.\n"
-    "/settings переключает простой и расширенный режимы."
+DOT_START = "English time. Use my prepared lesson from FluentLoop. Wait for my call."
+FORUM_DOT = (
+    "Уроки с Dot и отчёты доступны в личном чате с ботом. Открой там /task или /talk."
 )
 
 
-def start_message(channel_enabled: bool = False, *, simple: bool = False) -> str:
+def voice_guide(*, simple: bool = False, private: bool = True) -> str:
+    """Use the actual Telegram button labels alongside the message for Dot."""
+    if not private:
+        return FORUM_DOT
+    if simple:
+        return (
+            "Звонок с Dot · 5–15 минут\n"
+            "1. Открой /task или /talk lessons и выбери тему. "
+            "«Читать» → «Фразы и грамматика» → «Примеры ответов» или «Репетиция».\n"
+            "2. Вернись к уроку и нажми «Выбрать для Dot». Отправь в чат Dot\n\n"
+            f"{DOT_START}\n\n"
+            "3. Дождись названия темы и позвони. В конце скажи «Let's wrap up». "
+            "Проверь итог в Telegram через /talk report.\n"
+            "Без подключения скопируй «Текст для Dot» вместо сообщения выше. "
+            "Итог можно перенести через /talk import.\n"
+            "«Ещё» → «Уроки с Dot» — каталог. Меню — /talk. "
+            "Личные уроки — /lessons."
+        )
+    return (
+        "Voice lessons with Dot · 5–15 min\n"
+        "1. Open /task or /talk lessons and pick a topic. "
+        "Tap «Читать» → «Фразы и грамматика» → «Примеры ответов» or «Репетиция».\n"
+        "2. Return to the lesson, tap «Выбрать для Dot» and send this in Dot chat\n\n"
+        f"{DOT_START}\n\n"
+        "3. Wait for Dot to name the topic, then call. Say “Let's wrap up” at the end. "
+        "Check /talk report in Telegram.\n"
+        "Without a connection, copy «Текст для Dot» instead. "
+        "Bring the recap back via /talk import.\n"
+        "Voice menu — /talk. Personal lessons — /lessons."
+    )
+
+
+_ADVANCED_HELP = """How to use FluentLoop
+
+{voice}
+
+Daily practice
+/today lets you choose words or a full lesson. These options train the SAME words
+with different amounts of practice.
+• /cards 5 or /today 5 — read five cards with examples.
+• /review — 2-3 min of recall on due words. Start here.
+• /practice vocab — 15 min of collocations, paraphrase, translation and writing.
+/quiz starts or resumes a quiz. /stop closes the current activity.
+
+Scheduled vocabulary
+Morning 08:00 — read the words and examples.
+Midday  13:00 — tap Answer and reply with a message.
+Evening 19:00 — quiz. Tap an option to see the answer and explanation.
+Russian appears only after you answer in drills and quizzes. Correct answers
+increase the review interval. A word graduates after a 120-day gap.
+/settings changes times and pace. /pause and /resume control reminders.
+/setup changes topics and vocabulary. /keyboard toggles the button panel.
+
+Your words
+Send phrases on separate lines or separated by commas, for example
+cut corners, push back on, roll out
+/words shows your list. /more <word> opens a full card with examples.
+/learned <word> marks it mastered. /delete <word> removes it.
+
+Lessons and writing
+• /roadmap — plan general English and work practice.
+• /topics and /lessons [query] — browse your lessons. Try /lessons risk.
+• /lesson <id> — view the focus and examples. /lesson start <id> starts
+  writing or resumes today's unfinished lesson.
+• /lesson random or /lesson topic <query> — start by chance or by topic.
+• /library [query] → /subscribe <template_id> — copy a shared lesson.
+  Seed library topics include interviews, incidents, risks and trade-offs.
+• /upload in #materials_upload — send notes, phrases, grammar and examples.
+  Review the candidates before /approve <material_id> activates them.
+• Answer in text. /skip reveals a model answer. /feedback explain <attempt_id>
+  shows the teacher's full breakdown. /reflect <text> saves a note.
+
+More practice
+/practice notebook — writing and feedback
+/practice diplomatic — workplace tone
+/practice mistakes — recurring mistakes
+/translate_lab <topic> — RU to EN practice
+/article <text> — critical reading and an executive summary
+/scene <topic> — role-play · /brief <agenda> — meeting preparation
+/mentor — weekly question and Coach Journal
+
+Progress
+/baseline [answer] — monthly sample · /outcomes [full] — 30-day evidence
+/stats — activity · /help or /howto — this guide"""
+
+
+_SIMPLE_HELP = """FluentLoop в простом режиме
+
+{voice}
+
+«Учиться», /study или /today — короткие вопросы по фразам и грамматике.
+Выбери ответ или «Не знаю». После объяснения появится следующий вопрос.
+«Ошибка в вопросе» — сообщить о неточности. «Хватит» или /stop — закончить.
+«Прогресс» или /progress — узнавание, письмо и шаги по темам.
+
+«Ещё» → «Мои уроки» — личные занятия. Для поиска попробуй /lessons risk.
+Открой карточку и нажми Start для письменной практики.
+В «Ещё» также есть план, карточки, повтор, полный урок, библиотека и загрузка.
+/roadmap — общий английский и дополнения для работы.
+/settings — смена режима. /help и /howto — эта справка."""
+
+
+def help_message(*, simple: bool = False, private: bool = True) -> str:
+    template = _SIMPLE_HELP if simple else _ADVANCED_HELP
+    return template.format(voice=voice_guide(simple=simple, private=private))
+
+
+HELP = help_message()
+SIMPLE_HELP = help_message(simple=True)
+
+
+def start_message(
+    channel_enabled: bool = False, *, simple: bool = False, private: bool = True
+) -> str:
+    guide = voice_guide(simple=simple, private=private)
     if simple:
         return (
             "FluentLoop готов.\n"
-            "Нажми «Учиться»: будут короткие вопросы по фразам и грамматике. "
-            "Выбери ответ или «Не знаю» — следующий вопрос появится сам.\n\n"
-            "«Прогресс» показывает отдельно узнавание и письменную практику. "
-            "«Ещё» открывает остальные возможности. Команды: /study, /progress, /stop."
+            "Нажми «Учиться» или /study для вопросов по фразам и грамматике. "
+            "Выбери ответ или «Не знаю». /stop завершит занятие.\n"
+            "«Прогресс» или /progress покажет результаты. "
+            "В «Ещё» есть личные уроки и настройки. Справка — /help.\n\n"
+            f"{guide}"
         )
     where = (
         "Channel mode is enabled for practice posts."
@@ -175,14 +142,12 @@ def start_message(channel_enabled: bool = False, *, simple: bool = False) -> str
     )
     return (
         f"FluentLoop is ready.\n{where}\n\n"
-        "Three short messages a day: words at 08:00, a drill at 13:00, "
-        "a quiz at 19:00. /pause stops them.\n"
-        "Send me any word or phrase to add it.\n\n"
-        "To practise now: /review for the words that are due, "
-        "/practice vocab for a vocabulary lesson, /today for the full "
-        "15-minute session, /quiz for a vocabulary quiz.\n"
-        "/stop exits whatever is waiting for your input.\n"
-        "/help explains everything."
+        f"{guide}\n\n"
+        "Use /today to choose a lesson or cards, /review for due words, "
+        "/practice vocab for a vocabulary lesson or /quiz for a quiz.\n"
+        "Send any word or phrase to add it. Daily defaults are words at 08:00, "
+        "a drill at 13:00 and a quiz at 19:00. /pause stops reminders.\n"
+        "/stop closes practice. /help explains the options."
     )
 
 

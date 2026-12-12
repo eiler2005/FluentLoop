@@ -16,6 +16,7 @@ from fluentloop import talk_memory as memory
 from fluentloop import talk_service as service
 from fluentloop.bot import personal_reader, reader
 from fluentloop.bot.handlers import BotReply, InlineButton, handle_add
+from fluentloop.bot.messages import voice_guide
 from fluentloop.bot.state import StateStore
 from fluentloop.db.models import (
     BotState,
@@ -126,18 +127,17 @@ def _card(text: str, *rows: list[InlineButton]) -> BotReply:
 
 def _menu() -> BotReply:
     return BotReply(
-        "Разговорная практика · 5–15 минут\n\n"
-        "Перед первым звонком скопируй «Инструкцию для Dot» в чат ChatGPT. "
-        "Подготовь разминку и позвони своему Dot. "
-        "Скажи «English time», в конце — «Let's wrap up». "
-        "Без подключения пришли итог через /talk import.\n\n"
+        voice_guide(simple=True)
+        + "\n\n«Связать Dot» — подключение к FluentLoop. Для своей темы "
+        "напиши /talk lesson Переговоры о сроках. Для свободного разговора "
+        "открой «Инструкция для Dot» и «Разминка».\n\n"
         "Здесь хранятся внешние отчёты. Подтверждай ошибки отдельно. "
         "Зачёты «Учиться» не меняются.",
         buttons=[
+            [_button("Видео или тема", "lesson"), _button("Уроки с Dot", "lessons")],
             [_button("Разминка", "brief"), _button("Вставить итог", "import")],
-            [_button("Моя программа", "plan"), _button("Видео или тема", "lesson")],
+            [_button("Моя программа", "plan"), _button("Обзор недели", "review")],
             [_button("Итог урока", "report"), _button("Моя память", "memory")],
-            [_button("Уроки с Dot", "lessons"), _button("Обзор недели", "review")],
             [
                 _button("Инструкция для Dot", "teacher"),
                 _button("Связать Dot", "connect"),
@@ -937,6 +937,9 @@ def handle_talk(session: Session, user: User, argument: str = "") -> BotReply:
                     service.review_text(session, user, days),
                     [_button("7 дней", "review:7"), _button("30 дней", "review:30")],
                 )
+            case [action, *_] if ":" in action:
+                # A pasted callback cannot select a lesson or prompt a handoff.
+                return _card(STALE_PROMPT)
             case _:
                 return _menu()
     except ValueError as exc:

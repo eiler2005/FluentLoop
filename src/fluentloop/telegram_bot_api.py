@@ -14,6 +14,9 @@ BOT_COMMANDS: tuple[tuple[str, str], ...] = (
     ("setup", "Run the setup wizard: topics, vocabulary, daily pace"),
     ("today", "Start today's practice"),
     ("study", "Continue simple practice questions"),
+    ("task", "Read a lesson and rehearse before calling Dot"),
+    ("talk", "Private conversation practice and Dot reports"),
+    ("lessons", "List active lessons, optionally filtered"),
     ("progress", "Show recognition and writing progress"),
     ("plan", "Show your next topic and learning roadmap"),
     ("roadmap", "General English plan with client and IT supplements"),
@@ -25,7 +28,6 @@ BOT_COMMANDS: tuple[tuple[str, str], ...] = (
     ("library", "Browse shared seed lessons"),
     ("subscribe", "Copy a shared lesson into your lesson base"),
     ("topics", "Browse lesson topics and knowledge areas"),
-    ("lessons", "List active lessons, optionally filtered"),
     ("lesson", "Show or start a lesson by id, random, or topic"),
     ("skip", "Skip the current prompt and show the answer"),
     ("feedback", "Show detailed teacher feedback for an attempt"),
@@ -40,7 +42,6 @@ BOT_COMMANDS: tuple[tuple[str, str], ...] = (
     ("upload", "Upload lesson material"),
     ("approve", "Approve pending extracted candidates"),
     ("mistakes", "Show recurring mistake patterns"),
-    ("talk", "Private conversation practice and Dot reports"),
     ("rules", "Show grammar concepts"),
     ("stats", "Show progress stats"),
     ("words", "Show your word list and what is coming up"),
@@ -54,6 +55,13 @@ BOT_COMMANDS: tuple[tuple[str, str], ...] = (
     ("resume", "Resume the daily messages"),
     ("help", "Show the FluentLoop guide"),
     ("howto", "Show how to use FluentLoop"),
+)
+
+
+_PRIVATE_LESSONS = (
+    ("task", "Уроки с Dot · чтение, фразы и репетиция"),
+    ("talk", "Разговорная практика · программа и итоги"),
+    ("lessons", "Мои уроки · чтение и письменная практика"),
 )
 
 
@@ -145,6 +153,29 @@ async def send_bot_api_reply(token: str, reply: BotReply) -> SentBotApiMessage:
 
 def set_bot_commands(token: str) -> dict[str, Any]:
     return call_bot_api(token, "setMyCommands", {"commands": bot_commands_payload()})
+
+
+def sync_private_lesson_commands(token: str, chat_id: int) -> bool:
+    """Keep an existing compact DM menu, including unrelated custom entries."""
+    if chat_id <= 0:
+        raise ValueError("A private chat is required")
+    scope = {"type": "chat", "chat_id": chat_id}
+    old = call_bot_api(token, "getMyCommands", {"scope": scope})["result"]
+    if not old:
+        return False  # Inherit the default menu. Do not create a new override.
+    commands = [c for c in old if c["command"] not in dict(_PRIVATE_LESSONS)]
+    index = next((i + 1 for i, c in enumerate(commands) if c["command"] == "study"), 0)
+    commands[index:index] = [
+        {"command": name, "description": label} for name, label in _PRIVATE_LESSONS
+    ]
+    if commands == old:
+        return False
+    if len(commands) > 100:
+        raise TelegramBotApiError("Private menu is full. Existing entries preserved.")
+    call_bot_api(token, "setMyCommands", {"scope": scope, "commands": commands})
+    if call_bot_api(token, "getMyCommands", {"scope": scope})["result"] != commands:
+        raise TelegramBotApiError("Private menu verification failed")
+    return True
 
 
 def delete_bot_api_message(token: str, chat_id: int | str, message_id: int) -> None:

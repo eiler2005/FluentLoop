@@ -4,6 +4,11 @@ This page explains the checks used before deploy, commit, and push.
 
 ## Telegram reading and Dot
 
+The menu tests in `test_telegram_lesson_menu.py` and `test_talk_help.py`
+exercise the actual command router, both learning modes, compact overrides,
+inherited defaults and repeat updates. The pinned guide tests reject an
+unrelated author, title or forum topic and verify an idempotent edit.
+
 Run `uv run --extra dev pytest -q tests/test_talk*.py tests/test_lesson_reader_entry.py`.
 The tests follow actual Telegram callbacks from the catalogue through a
 question, hint, answer, retry and handoff. They check all three packs,

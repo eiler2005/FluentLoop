@@ -17,11 +17,12 @@ from fluentloop.bot.formatting import (
     labeled,
 )
 from fluentloop.bot.messages import (
-    HELP,
-    SIMPLE_HELP,
+    FORUM_DOT,
     candidate_summary,
+    help_message,
     mistake_patterns,
     start_message,
+    voice_guide,
 )
 from fluentloop.bot.state import StateStore
 from fluentloop.coach_journal import write_coach_journal
@@ -363,6 +364,7 @@ def handle_channel_help(
     return BotReply(
         "#help\n"
         "How to use FluentLoop\n\n"
+        f"{FORUM_DOT}\n\n"
         "Your day: words at 08:00, a drill at 13:00, a quiz at 19:00, in your "
         "own timezone. /pause and /resume control them, /settings changes the "
         "times. Send any word or phrase to add it - commas for several.\n\n"
@@ -445,23 +447,27 @@ def handle_start(
 
     user = ensure_user(session, telegram_user_id, settings)
     seed_concepts(session)
+    private = chat_id is None or chat_id == user.telegram_user_id
     if is_simple_mode(user):
         return BotReply(
             start_message(
                 bool(settings.telegram_forum_group_id or settings.telegram_channel_id),
                 simple=True,
+                private=private,
             ),
             user.telegram_user_id,
             persistent_keyboard=get_prefs(user).keyboard,
             simple_keyboard=True,
         )
     if get_prefs(user).onboarded_at is None:
-        return handle_onboarding_start(
+        wizard = handle_onboarding_start(
             session, user, chat_id=chat_id if chat_id is not None else telegram_user_id
         )
+        return replace(wizard, text=f"{wizard.text}\n\n{voice_guide(private=private)}")
     return BotReply(
         start_message(
-            bool(settings.telegram_forum_group_id or settings.telegram_channel_id)
+            bool(settings.telegram_forum_group_id or settings.telegram_channel_id),
+            private=private,
         )
         + "\n\nRun /setup to redo the setup wizard."
         + ("" if get_prefs(user).keyboard else "\n/keyboard brings the buttons back."),
@@ -470,13 +476,24 @@ def handle_start(
     )
 
 
-def handle_help(user: User | None = None) -> BotReply:
-    if user is not None:
-        from fluentloop.learning_prefs import is_simple_mode
+def handle_help(user: User | None = None, *, private: bool = True) -> BotReply:
+    from fluentloop.learning_prefs import is_simple_mode
 
-        if is_simple_mode(user):
-            return BotReply(SIMPLE_HELP)
-    return BotReply(HELP)
+    text = help_message(
+        simple=user is not None and is_simple_mode(user), private=private
+    )
+    if not private:
+        return BotReply(text)
+    return BotReply(
+        text,
+        buttons=[
+            [
+                _button("Уроки с Dot", "talk:lessons"),
+                _button("Мои уроки", "lessons:list"),
+            ],
+            [_button("Меню Dot", "talk:home"), _button("Итог урока", "talk:report")],
+        ],
+    )
 
 
 def handle_settings(
@@ -4154,6 +4171,7 @@ def command_catalog() -> list[str]:
         "/feedback",
         "/dispute",
         "/mistakes",
+        "/task",
         "/talk",
         "/rules",
         "/stats",
