@@ -9,6 +9,7 @@ layer; EPIC-25 adds the daily vocabulary loop; EPIC-26 adds the manual simple
 phrase/grammar stream and reviewed reference bank. EPIC-27..29 add adaptive
 evidence and the editable programme that drives Study; EPIC-30 adds new lexical
 senses and spaced retrieval as a separate allocation bucket.
+EPIC-31 adds private conversation reports and an optional Dot connection.
 
 ## Epic index
 
@@ -44,6 +45,7 @@ senses and spaced retrieval as a separate allocation bucket.
 | 28 | [workplace-roadmap](EPIC-28-workplace-roadmap.md) | Done | General-English foundation with client/business/Big Tech supplements, sourced research, editable offline and Telegram plan. |
 | 29 | [roadmap-driven-study](EPIC-29-roadmap-driven-study.md) | Done | Actual module practice under Учиться, weighted general/work selection, independent written evidence and external self-reports. |
 | 30 | [plan-driven-lexical-learning](EPIC-30-plan-driven-lexical-learning.md) | Done | Three-part general/work/lexical allocation, 240 reviewed senses, new/review balance, spaced recognition and guided independent use. |
+| 31 | [conversation-tutor](EPIC-31-conversation-tutor.md) | In progress | Private reports, verified mistake memory and next-day practice available. Connected Dot pilot pending. |
 
 ## Dependency graph
 

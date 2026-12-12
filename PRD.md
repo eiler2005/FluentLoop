@@ -256,6 +256,11 @@ Telegram remains the primary interface for daily practice.
     words, collocations and expressions plus their spaced retrieval; retain the
     30% general / 40% workplace / 30% lexical allocation, teach form and register, and
     report recognition separately from independently checked use (EPIC-30).
+19. Private conversation tutor with personal mistake memory (EPIC-31).
+    Let a preferred voice assistant lead the lesson using selected context
+    from FluentLoop, return a private report and revisit earlier difficulties.
+    Agree a speaking goal and a three-session plan that pairs situations
+    such as IT interviews or negotiations with practical grammar.
 ```
 
 ### P2 — future
@@ -264,7 +269,7 @@ Telegram remains the primary interface for daily practice.
 1. Voice messages.
 2. Speech-to-text.
 3. Pronunciation feedback.
-4. Real-time voice dialogue.
+4. Real-time voice dialogue hosted by FluentLoop.
 5. Full AI tutor with voice.
 6. Operational multi-tenancy (multiple bots, multiple owners, isolated tenants beyond shared content — content-level multi-user is P1, see ADR-0008).
 7. Teacher/admin mode.
@@ -1165,6 +1170,60 @@ When daily practice is generated
 Then the bot can include exercises targeting that mistake pattern
 ```
 
+### Private conversation tutor (post-MVP)
+
+The learner can start a short private conversation in either learning mode.
+The first use case is a hands-free call in the learner's existing voice app.
+The assistant plans and leads a 5–15 minute session using its own relevant
+context and a small set of personal practice suggestions from FluentLoop.
+The learner can transfer a brief and report manually if needed.
+
+Use the starting level the learner already provided, including a range such
+as B1/B2. Keep any supplied grammar and vocabulary levels separate. Skip
+placement tests. With permission, ask only for missing goals,
+the learner's broad role or the situations they want to handle. Leave
+undisclosed details unknown. For a manager working towards B2+, a first task
+might be to explain a past decision in an IT interview. Adapt the next three
+sessions to those goals. Each combines one realistic situation, one
+speaking skill and one grammar focus. Distinguish
+independent performance, help and imitation when planning a follow-up.
+The learner can skip this discussion, change goals or request another topic.
+The conversation plan and starting point leave the saved Study plan, assessed
+level and mastery unchanged.
+
+On the learner's explicit request, save an initial speaking plan before the
+first call without creating a practice session. Later approved recaps can
+update the plan. Clearing it preserves the journal and prevents prior lessons
+from restoring the plan. The learner can separately delete individual lessons.
+
+Use English throughout the call, including after Russian cues. Start with
+about a minute of practice on two or three available chunks from the last
+session. Work on one situation or difficulty, wait for the learner to finish
+and offer at most one useful correction per turn. Support immediate role-play
+and short, on-demand shadowing. Only comment on delivery when actually audible.
+Leave a short spoken recap in English and a written recap in the same chat.
+Include five to seven chunks when available, Russian meanings, suggested
+sentence stress, actual corrections and one next goal.
+
+With memory enabled, the tutor can revisit a specific correction or requested
+expression in a new situation, even after a gap. A single example
+can support a warm-up. Three distinct, verified occurrences of the same
+error in 14 days create a low-confidence candidate. Only the learner's
+separate decision to focus promotes it to high confidence. Style preferences,
+uncertain transcripts and repeats of the tutor's words never count as mistakes.
+Distinguish successful use with help from unaided use.
+
+With explicit permission the assistant can save an external session report
+automatically. A saved report and a confirmed mistake are separate records.
+Exclude disputed examples. Let the learner correct a misheard phrase and
+verify the replacement before counting it. Never claim a save without
+acknowledgement. The learner can inspect, correct and
+forget observations, disconnect the assistant, practise without sharing
+and explicitly approve any addition to active learning.
+Conversation leaves Study allocation, pending questions, review intervals,
+external self-reports and assessed mastery intact. See
+[EPIC-31](docs/features/EPIC-31-conversation-tutor.md).
+
 ---
 
 ## 18. Rules practice
@@ -1354,6 +1413,10 @@ Upload lesson material for extraction.
 
 /mistakes
 Show active mistake patterns.
+
+/talk
+Open private conversation practice. Get teacher instructions or a short brief,
+import a recap, review personal examples and manage assistant access.
 
 /rules
 Show grammar rules and weak rules.

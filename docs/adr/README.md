@@ -20,6 +20,11 @@ Lightweight ADRs. One file per significant decision. Numbered sequentially.
 | [0012](0012-per-user-slot-dispatcher.md) | Per-user slot dispatcher for the daily vocabulary loop | Accepted (2026-08-17) |
 | [0013](0013-simple-learning-stream.md) | Manual simple learning stream using existing practice storage | Accepted (2026-10-03) |
 | [0014](0014-adaptive-topic-progression.md) | Topic mastery, delayed transfer, B2/C1 progression and reviewed variants | Accepted (2026-10-03) |
+| [0015](0015-editable-workplace-roadmap.md) | Editable workplace roadmap | Accepted (2026-10-03), amended by 0016 |
+| [0016](0016-roadmap-driven-study.md) | Execute the personal roadmap in Study | Accepted (2026-10-03) |
+| [0017](0017-plan-driven-lexical-learning.md) | Three-part Study allocation with lexical learning | Accepted (2026-10-04) |
+| [0018](0018-private-conversation-memory.md) | Private conversation reports and mistake evidence | Accepted for local implementation (2026-12-12) |
+| [0019](0019-dot-tutor-bridge.md) | Dot orchestrates lessons through a private FluentLoop plugin | Accepted for local implementation (2026-12-12) |
 
 ## Conventions
 

@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlalchemy.orm import sessionmaker
 
 from fluentloop.ai.factory import make_provider
+from fluentloop.bot import talk
 from fluentloop.bot.handlers import (
     ADD_WORDS_STATE,
     DRILL_STATE,
@@ -173,6 +174,18 @@ def _simple_sender_allowed(sender_id: int, settings: Settings) -> bool:
     )
 
 
+def _private_talk(event, sender, settings: Settings) -> bool:  # type: ignore[no-untyped-def]
+    """Never use the workspace owner substitution for conversation data."""
+    return (
+        not getattr(sender, "bot", False)
+        and getattr(event, "is_private", True)
+        and sender.id > 0
+        and event.chat_id == sender.id
+        and not _is_forum_chat(event.chat_id, settings)
+        and _simple_sender_allowed(int(sender.id), settings)
+    )
+
+
 def _simple_event_authorized(
     sender_id: int,
     user: User,
@@ -321,7 +334,11 @@ async def send_reply(  # type: ignore[no-untyped-def]
             raise RuntimeError("Forum topic replies need Settings for Bot API")
         message = await send_bot_api_reply(settings.telegram_bot_token, reply)
     else:
-        if reply.persistent_keyboard:
+        if reply.force_reply:
+            from telethon import Button
+
+            buttons = Button.force_reply(single_use=True)
+        elif reply.persistent_keyboard:
             buttons = _persistent_keyboard(simple=reply.simple_keyboard)
         elif reply.clear_keyboard:
             buttons = _clear_keyboard()
@@ -357,10 +374,12 @@ async def edit_reply(event, reply: BotReply) -> bool:  # type: ignore[no-untyped
         # Visible on purpose: falling back to a new message is exactly the
         # spam this is meant to avoid, so a silent failure is indistinguishable
         # from the bug.
+        data = getattr(event, "data", None)
+        private = isinstance(data, bytes) and data.startswith(b"talk:")
         LOG.warning(
             "Could not edit callback message, sending instead: %s: %s",
             type(exc).__name__,
-            exc,
+            "private" if private else exc,
         )
         return False
 
@@ -478,6 +497,11 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
             return
         sender = await event.get_sender()
         sender_id = int(sender.id)
+        parts = event.raw_text.split(maxsplit=2)
+        command = parts[0]
+        if command == "/talk" and not _private_talk(event, sender, settings):
+            await event.reply("Разговоры доступны только в личном чате с ботом.")
+            return
         telegram_user_id = _effective_user_id(sender_id, event.chat_id, settings)
         with session_scope(session_factory) as session:
             if (
@@ -489,13 +513,13 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
             user = ensure_user(session, telegram_user_id, settings)
             from fluentloop.learning_prefs import is_simple_mode
 
-            parts = event.raw_text.split(maxsplit=2)
-            command = parts[0]
             quiz_followup_id: int | None = None
             if not _simple_event_authorized(sender_id, user, settings, action=command):
                 await _reject_or_ignore(event, settings)
                 return
-            if command == "/setup":
+            if command == "/talk":
+                reply = talk.handle_talk(session, user, _argument(event.raw_text))
+            elif command == "/setup":
                 reply = handle_onboarding_start(session, user, chat_id=event.chat_id)
             elif command == "/start":
                 reply = handle_start(
@@ -921,7 +945,9 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                             session, user, parts[1], pattern_id
                         )
                 else:
-                    reply = handle_mistakes(session, user)
+                    reply = handle_mistakes(
+                        session, user, private=_private_talk(event, sender, settings)
+                    )
             elif command == "/favorites":
                 reply = handle_favorites(session, user)
             elif command == "/favorite":
@@ -958,6 +984,8 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
             elif command == "/quiz":
                 _cancel_simple_answering(session, user)
                 reply = handle_quiz_start(session, user, settings=settings)
+            elif command == "/stop" and talk.capturing(session, user, event.chat_id):
+                reply = talk.cancel(session, user)
             elif command == "/stop":
                 practice_target = _here_or_workspace(event, settings, "practice_flow")
                 reply = handle_stop(
@@ -982,7 +1010,9 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                 reply = handle_rules(session)
             else:
                 reply = handle_help(user)
-            await send_reply(client, event.chat_id, reply, settings)
+            message = await send_reply(client, event.chat_id, reply, settings)
+            if reply.force_reply:
+                talk.bind_prompt(session, user, message.id)
             quiz_followup_id = reply.quiz_question_delivery_id
         if quiz_followup_id is not None:
             # After the commit, so the follow-up session sees the delivery row.
@@ -997,6 +1027,9 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
         sender_id = int(sender.id)
         telegram_user_id = _effective_user_id(sender_id, event.chat_id, settings)
         raw_data = bytes(event.data or b"").decode("utf-8", errors="replace")
+        if raw_data.startswith("talk:") and not _private_talk(event, sender, settings):
+            await answer_callback(event, "Только в личном чате с ботом.")
+            return
         quiz_followup_id: int | None = None
         with session_scope(session_factory) as session:
             if (
@@ -1011,7 +1044,10 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
             if not _simple_event_authorized(sender_id, user, settings, action=raw_data):
                 await answer_callback(event, "This is a personal FluentLoop bot.")
                 return
-            if raw_data.startswith("simple:"):
+            if raw_data.startswith("talk:"):
+                reply = talk.handle_callback(session, user, raw_data)
+                await answer_callback(event, "")
+            elif raw_data.startswith("simple:"):
                 practice_target = _here_or_workspace(event, settings, "practice_flow")
                 channel_id = (
                     str(practice_target.chat_id)
@@ -1596,7 +1632,9 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                 for extra in reply.extra_replies:
                     await send_reply(client, event.chat_id, extra, settings)
                 return
-            await send_reply(client, event.chat_id, reply, settings)
+            message = await send_reply(client, event.chat_id, reply, settings)
+            if reply.force_reply:
+                talk.bind_prompt(session, user, message.id)
             quiz_followup_id = reply.quiz_question_delivery_id
         if quiz_followup_id is not None:
             with session_scope(session_factory) as quiz_session:
@@ -1665,6 +1703,11 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                 )
                 capture_store = StateStore(session)
                 capture_state = capture_store.get(event.chat_id, telegram_user_id)
+                if action == "stop" and talk.is_capture(capture_state):
+                    await send_reply(
+                        client, event.chat_id, talk.cancel(session, user), settings
+                    )
+                    return
                 if _keyboard_action_clears_capture(action, capture_state):
                     # A keyboard action leaves ordinary text-capture modes, but
                     # read-only actions keep the optional writing prompt armed.
@@ -1749,7 +1792,30 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                 await _reject_or_ignore(event, settings)
                 return
 
-            if state is not None and state.name == "upload":
+            if talk.is_capture(state) and not _private_talk(event, sender, settings):
+                await _reject_or_ignore(event, settings)
+                return
+            if talk.is_capture(state) and talk.lesson_waiting(session, user):
+                # A text exercise started after the prompt takes priority.
+                # A late reply to that prompt must still hit stale_reply below.
+                state_store.clear(event.chat_id, telegram_user_id)
+                state = None
+            if talk.is_capture(state):
+                reply = talk.handle_reply(
+                    session, user, event.raw_text, talk.reply_id(event)
+                )
+            elif _private_talk(event, sender, settings) and await talk.stale_reply(
+                event
+            ):
+                reply = talk.stale_prompt()
+            elif (
+                state is None or state.name in {ADD_WORDS_STATE, "confirm_upload"}
+            ) and talk.looks_like_recap(event.raw_text or ""):
+                if _private_talk(event, sender, settings):
+                    reply = talk.unsolicited_recap()
+                else:
+                    reply = BotReply("Используй /talk import в личном чате с ботом.")
+            elif state is not None and state.name == "upload":
                 try:
                     material_text = await _material_text_from_event(event)
                 except ValueError as exc:

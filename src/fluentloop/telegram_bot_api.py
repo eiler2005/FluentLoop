@@ -40,6 +40,7 @@ BOT_COMMANDS: tuple[tuple[str, str], ...] = (
     ("upload", "Upload lesson material"),
     ("approve", "Approve pending extracted candidates"),
     ("mistakes", "Show recurring mistake patterns"),
+    ("talk", "Private conversation practice and Dot reports"),
     ("rules", "Show grammar concepts"),
     ("stats", "Show progress stats"),
     ("words", "Show your word list and what is coming up"),

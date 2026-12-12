@@ -20,7 +20,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+talk = [
+  "mcp>=1.30,<2",
+  "PyJWT[crypto]>=2.15,<3",
+]
 dev = [
+  "fluentloop[talk]",
   "pytest>=8.2",
   "pytest-asyncio>=0.23",
   "ruff>=0.5",
@@ -37,7 +42,7 @@ Changelog = "https://github.com/eiler2005/FluentLoop/blob/main/CHANGELOG.md"
 where = ["src"]
 
 [tool.setuptools.package-data]
-fluentloop = ["seeds/*.jsonl", "seeds/*.json", "templates/*.html"]
+fluentloop = ["seeds/*.jsonl", "seeds/*.json", "templates/*.html", "prompts/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

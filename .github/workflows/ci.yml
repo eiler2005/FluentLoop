@@ -28,4 +28,4 @@ jobs:
         run: uv run --python 3.11 --with ruff ruff check src tests scripts
 
       - name: Tests
-        run: uv run --python 3.11 --with pytest --with pytest-asyncio pytest -q
+        run: uv run --python 3.11 --extra dev pytest -q

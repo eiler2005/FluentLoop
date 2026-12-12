@@ -17,6 +17,7 @@ Start here:
 3. Measure start: /baseline <answer>
 4. Train daily: /today
 5. Check progress: /outcomes or /outcomes full
+6. Prepare a voice conversation or review its report: /talk (private chat)
 
 What happens in practice:
 - Your lesson base lives in /topics, /lessons, and /lesson.
@@ -147,6 +148,7 @@ SIMPLE_HELP = (
     "Следующий вопрос появляется автоматически.\n"
     "Не знаю — покажет правильный ответ. Хватит или /stop — завершит поток.\n"
     "Прогресс — узнавание, письмо и шаги по темам.\n"
+    "/talk — подготовка к звонку с Dot и личные итоги бесед.\n"
     "Ещё — план, карточки, повтор, полный урок, библиотека, загрузка и настройки.\n"
     "/roadmap — общий английский и дополнения для работы; "
     "настрой направление и время.\n"

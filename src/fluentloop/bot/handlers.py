@@ -136,6 +136,8 @@ class BotReply:
     simple_keyboard: bool = False
     # Let callback routing cancel a writing capture only after an accepted choice.
     simple_choice_accepted: bool = False
+    # Require an explicit reply to the current private import/edit prompt.
+    force_reply: bool = False
 
 
 def _button(text: str, data: str) -> InlineButton:
@@ -2810,7 +2812,7 @@ def handle_simple_text_guard(session: Session, user: User) -> BotReply | None:
     )
 
 
-def handle_mistakes(session: Session, user: User) -> BotReply:
+def handle_mistakes(session: Session, user: User, *, private: bool = False) -> BotReply:
     patterns = active_patterns(session, user.id)
     buttons = [
         [
@@ -2820,6 +2822,8 @@ def handle_mistakes(session: Session, user: User) -> BotReply:
         ]
         for pattern in patterns
     ]
+    if private:
+        buttons.append([_button("Память разговоров", "talk:memory")])
     return BotReply(mistake_patterns(patterns), buttons=buttons or None)
 
 
@@ -4042,6 +4046,7 @@ def command_catalog() -> list[str]:
         "/feedback",
         "/dispute",
         "/mistakes",
+        "/talk",
         "/rules",
         "/stats",
         "/favorites",

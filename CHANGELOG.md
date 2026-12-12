@@ -7,6 +7,20 @@ All notable changes to FluentLoop are recorded here. Format follows
 ## [Unreleased]
 
 ### Added
+- [FluentLoop Tutor 0.3.0](docs/conversation-tutor/programme.en.md) starts
+  from the learner's goals, grammar and vocabulary levels. Each of the next
+  three calls has a situation, communication skill and grammar focus.
+  View the private plan with `/talk plan` and hide it with `/talk plan clear`.
+  [Руководство и пример курса](docs/conversation-tutor/programme.md).
+- FluentLoop Tutor teaching skill with a bilingual recap example. Private
+  Telegram imports also accept the formatted Russian report and multiword
+  stress. [Architecture diagrams](docs/conversation-tutor/architecture.md)
+  trace handoff and review.
+- Private `/talk` practice with a portable teacher prompt, next-day warm-up,
+  manual recap import, learner-verified corrections and 7/30-day reviews.
+  Migration 0005 isolates conversation memory from assessed work.
+- Optional OAuth-protected MCP server for Dot. Disabled by default.
+  See the [pilot runbook](docs/runbooks/talk-mcp.md) for pairing and revocation.
 - Plan-driven words and expressions inside **Учиться /study**, with a reviewed
   sense-level bank, bilingual meanings, original examples, grammar frames,
   register and plain alternatives. New slots and due reviews share the lexical

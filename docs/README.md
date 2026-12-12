@@ -7,6 +7,9 @@
 
 | File | Purpose |
 |---|---|
+| [Разговорный учитель с Dot](conversation-tutor/README.md) | Личная команда `/talk`, [инструкция для звонка](conversation-tutor/dot-teacher.md), разбор видео и [обмен с FluentLoop](conversation-tutor/integration.md). |
+| [Английский для ИТ‑менеджера](conversation-tutor/programme.md) · [English for IT managers](conversation-tutor/programme.en.md) | Первый звонок, собеседования и переговоры. Four weeks of speaking, listening, grammar and vocabulary with Dot. |
+| [Подключение Dot через MCP](runbooks/talk-mcp.md) | Запуск отдельного сервера, права, отзыв доступа и проверка на тестовом профиле. |
 | [`architecture.md`](architecture.md) | Tech architecture: framework, libraries, DB, scheduler, AI providers, deployment, learning-engine runtime notes. |
 | [`user-guide.md`](user-guide.md) | Bilingual learner guide: simple stream, per-topic `/progress`, personal `/plan`, practice modes, and outcomes. |
 | [`learning-methodology.md`](learning-methodology.md) | Learner-facing method: input -> lesson type -> practice mode -> exercise -> feedback -> SRS/mistakes -> outcomes. |
@@ -35,6 +38,8 @@
 | [`adr/0015-editable-workplace-roadmap.md`](adr/0015-editable-workplace-roadmap.md) | Portable private plans; selection decision amended by ADR-0016. |
 | [`adr/0016-roadmap-driven-study.md`](adr/0016-roadmap-driven-study.md) | Personal plan drives module selection; genuine module evidence and external reports remain distinct. |
 | [`adr/0017-plan-driven-lexical-learning.md`](adr/0017-plan-driven-lexical-learning.md) | Three disjoint Study buckets, legacy compatibility, spaced lexical evidence and personal quarantine. |
+| [ADR-0018](adr/0018-private-conversation-memory.md) | Private conversation evidence, retraction and spaced warm-ups. |
+| [ADR-0019](adr/0019-dot-tutor-bridge.md) | Dot-led lessons, authorisation and reliable handoff. |
 | [`features/`](features/) | Epic files: original MVP backlog plus learning-engine roadmap and post-MVP extensions. |
 | [`features/README.md`](features/README.md) | Epic index, dependency graph, suggested order. |
 | [`runbooks/`](runbooks/) | Operational procedures: deploy, demo data, backups, secret handling. |

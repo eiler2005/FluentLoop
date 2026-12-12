@@ -12,6 +12,11 @@ uv run python scripts/secret_scan.py
 git diff --check
 ```
 
+For the local conversation suite run `uv run --extra dev pytest -q tests/test_talk*.py`.
+The `dev` extra includes the optional MCP dependencies. Tests use synthetic
+learners, temporary SQLite databases, simulated Telegram events and an
+in-process MCP client with ephemeral signing keys. No live accounts are needed.
+
 ## What the tests cover
 
 - Simple stream: pending-question recovery, atomic duplicate/stale/foreign
@@ -60,16 +65,42 @@ git diff --check
   practice modes, skip/show-answer flow, SRS updates, and summaries.
 - Feedback: compact teacher feedback, stored detailed explanations, disputes,
   weak-item suggestions, and mistake-pattern behavior.
+- `test_talk_memory.py` covers migration round trips, concurrent revisions,
+  ownership, verification across distinct reports, 14-day grouping, dispute,
+  ignore, erasure and 1/3/7-day local reviews.
+- `test_talk_service.py` covers bounded imports, acceptance, private context,
+  receipt retries, restart, duplicate rejection and external review counts.
+- `test_talk_dot_recap.py` covers the formatted Russian recap and stress spans.
+- `test_talk_programme.py` covers separate starting levels, course selection,
+  user isolation, clear boundaries and stable receipts for older reports.
+  `test_talk_journey.py` follows a learner from a manual report through
+  Telegram review, restart, connected follow-up and erasure.
+  `test_talk_plugin.py` validates the teaching package, imports its example
+  and checks that the database diagram refers to real columns.
+- `test_talk_telegram.py` checks both profile modes, private routing, stale
+  replies, capture conflicts, separate vocabulary approval and connection controls.
+- `test_talk_mcp.py` exercises OAuth discovery and signature checks, scope
+  limits, pairing, replay, revocation, admission and request limits.
+  `test_two_submissions_one_lesson_next_morning` sends one invented report
+  twice, checks for a single receipt and journal entry, then opens a new
+  MCP client the next day to verify the warm-up, help labels and goal.
 - Curriculum and library: deterministic B2/B2+ seed idempotency, lesson-browser
   commands, shared template publishing, subscription clones, duplicate subscribe
   reuse, and migration roundtrip checks.
 - Learning outcomes: monthly baseline runs, held-out retention, productive
   chunk usage, writing/L1 metrics, mistake extinction, Article Lab probe events,
   outcome snapshots, and template-row isolation.
-- Operations: smoke message formatting with build/time/plan notes and safe
-  Telegram workspace maintenance helpers; verified SQLite backups including WAL.
+- Operations: smoke message formatting with build/time/plan notes, safe
+  Telegram workspace maintenance helpers and WAL-aware backup verification
+  for `scripts/backup_sqlite.py`.
 
 ## Live smoke
+
+For an authorised [Dot pilot](runbooks/talk-mcp.md), use a disposable profile
+and fictional examples. Check chat, in-call tool access and post-call delivery
+separately. Verify one receipt after a retry, next-day recall after a restart
+and denial after disconnect. Record [device results](conversation-tutor/integration.md)
+separately from local tests. Mobile call support remains unverified.
 
 For the broad plan, open `/roadmap`, set a track and inspect a general and a
 work module. Confirm `/plan` still reports adaptive evidence. Use a rollback

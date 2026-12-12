@@ -1,4 +1,6 @@
 -r requirements.txt
+mcp>=1.30,<2
+PyJWT[crypto]>=2.15,<3
 pytest>=8.2
 pytest-asyncio>=0.23
 ruff>=0.5

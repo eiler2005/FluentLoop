@@ -2,7 +2,8 @@
 
 > **Status:** v0.3 — MVP foundation (EPIC-01..14), learning-engine roadmap
 > (EPIC-16..21), and EPIC-22..29 extensions are implemented; EPIC-30 lexical
-> integration is undergoing release verification. ADRs 0002-0017 are
+> integration is undergoing release verification. EPIC-31 supports private
+> Telegram reports and an optional Dot pilot. ADRs 0002-0019 are
 > Accepted (0009 reserved). Schema specifics
 > for individual epics live in those epic files.
 
@@ -23,6 +24,8 @@ decisions as ADRs in [`adr/`](adr/).
   (ADR-0004), daily SQLite backups, the weekly digest, and the per-user
   vocabulary tick (ADR-0012).
 - **Long polling** against Telegram (no webhook, no public ports).
+- **Private conversation practice** via Telegram DMs. The optional
+  [Dot bridge](runbooks/talk-mcp.md) runs separately and defaults to off.
 - **Telegram workspace maintenance** syncs Bot API commands, refreshes the
   pinned Help topic, and safely removes only identifiable bot-authored stale
   help/smoke messages.
@@ -230,9 +233,8 @@ No public ports. No webhook. No external orchestrator. Restarts are safe
 - File: `data/fluentloop.sqlite`, mounted from host into the container
   at `/app/data/fluentloop.sqlite`.
 - Migrations: Alembic from day 1.
-- Concurrency: one bot process writes to SQLite. Per-user rows are isolated in
-  the schema, and `journal_mode = WAL` lets the backup job read while the bot
-  writes.
+- SQLite runs in WAL mode. The bot is the default writer. An enabled local
+  MCP process shares the same file and serializes writes with the bot.
 
 ## 2.1 Simple learning stream
 
@@ -300,6 +302,64 @@ with idempotent personal subscriptions. One question maps to one learning item;
 metadata retains the original record, level, topic, source hash, fingerprint,
 and contextual quiz overlay. Activation is an explicit apply operation; normal
 uploaded candidates still require approval. No schema migration is needed.
+
+## 2.2 Private conversation practice
+
+[Component, sequence, database and review diagrams](conversation-tutor/architecture.md)
+· [Teacher behaviour](conversation-tutor/agent.md)
+· [English walkthrough](conversation-tutor/programme.en.md)
+· [Руководство на русском](conversation-tutor/programme.md)
+
+[EPIC-31](features/EPIC-31-conversation-tutor.md) leaves the call, teaching,
+shadowing and written recap with the learner's assistant. In either profile
+mode, `bot/talk.py` provides a private `/talk brief` and accepts a recap
+only in reply to the current `/talk import` prompt. The optional
+`talk_mcp.py` process serves pairing, context,
+report delivery, receipt lookup and review on `127.0.0.1:8767/mcp`.
+It requires a prepared database, external OAuth issuer and Telegram approval
+([ADR-0019](adr/0019-dot-tutor-bridge.md)).
+
+The [FluentLoop Tutor package](../plugins/fluentloop-tutor/plugin.json)
+contains a teaching skill, a manual export format and a logo. The package
+has no server binding or credentials. Direct reads and writes depend on the
+separately authorised MCP connection.
+
+Dot owns the full course outline, voice conversation and analysis. The
+optional `programme` in `talk_reports.payload` is a rolling three-session
+snapshot. It holds a role, goal codes, a learner-provided starting level
+or unknown, optional grammar and vocabulary levels, a target level and an
+optional outcome from the last session. Each next step specifies a scenario,
+speaking skill and grammar point. A planning request by itself stays in Dot.
+
+On the learner's explicit request an operator can use `set_programme` to
+store a starting plan without `last_session` in
+`User.preferences_json["talk_programme"]`. No practice report is created.
+`/talk plan` and `get_practice_context` prefer the owner's latest eligible
+recorded snapshot over the starting plan. Drafts and reports without a
+programme leave the previous plan in place.
+
+Confirming `/talk plan clear` removes the starting plan and records the
+same two boundaries as setup. A later plan must come from a report with
+`id > after_report_id` and `ended_at >= set_at`. History is preserved.
+No extra model call or new MCP permission is needed. The Study roadmap,
+profile level and assessments stay unchanged.
+
+Both paths use `talk_service.py` and the limits in `talk_schema.py`. Migration
+`0005_epic31` adds five tables isolated from assessed practice. `TalkProfile`
+holds the revision and `TalkConnection` the grant. A connected reference binds
+the learner, connection and revision for 24 hours. An owner-scoped transaction
+stores the `TalkReport`, receipt and `TalkObservation` rows and advances the
+revision. An authorised retry of the same delivery returns the existing receipt.
+
+Manual and review-first reports await acceptance. Auto-log records a report
+directly. Only learner-verified observations count toward `TalkPattern`.
+Three distinct matching reports in 14 days create a low-confidence candidate.
+Only the learner can promote it. `talk_memory.py` schedules confirmed targets
+after 1, 3 and 7 local days as unaided use succeeds in fresh contexts.
+`talk_context.py` selects up to three prior phrases and two foci without
+consuming a review. Reports cannot advance Study, SRS or mastery. Adding a
+chunk to vocabulary takes a separate action
+([ADR-0018](adr/0018-private-conversation-memory.md)).
 
 ## 3. AI provider — OpenAI two-tier plus an OpenAI-compatible gateway
 
@@ -428,9 +488,11 @@ Current learning-engine runtime behavior:
 
 ## 8. Backups
 
-- APScheduler runs a daily SQLite snapshot to
-  `data/backups/db-YYYY-MM-DD.sqlite`.
-- 14-day rotation; older files deleted by the same job.
+- APScheduler copies the main file to `data/backups/db-YYYY-MM-DD.sqlite`
+  and prunes old copies (`BACKUP_RETENTION_DAYS` defaults to 14). This copy
+  can omit committed WAL writes. Use `scripts/backup_sqlite.py` for a verified
+  snapshot before migration. Follow the [restore rules](../SECURITY.md#recovery-boundaries)
+  before reopening the database.
 - Off-VPS backup (B2 / restic / rsync to a second host) is a P1
   enhancement, not MVP. Captured in `docs/runbooks/backup-offsite.md`
   when that runbook is written.

@@ -16,15 +16,15 @@ notes.
   the current environment gate is still a separate ADR-0009 concern.
 - **Deployment target:** One Docker container on a VPS.
 - **Source of product truth:** [`PRD.md`](PRD.md).
-- **Source of implementation truth:** [`docs/features/`](docs/features/) — 30
+- **Source of implementation truth:** [`docs/features/`](docs/features/) — 31
   numbered epics plus the EPIC-16..21 roadmap overview. EPIC-01 through
   EPIC-15 mirror the PRD §28 backlog (EPIC-15 is Deferred); EPIC-16 through
   EPIC-30 cover the post-MVP learning engine, breakthrough roadmap, shared
   lesson library, outcomes loop, daily vocabulary loop, adaptive stream and
-  plan-driven lexical learning. See
+  plan-driven lexical learning. EPIC-31 adds private Dot-led practice. See
   [`docs/features/README.md`](docs/features/README.md).
 - **Source of architectural truth:** [`docs/architecture.md`](docs/architecture.md)
-  + ADRs in [`docs/adr/`](docs/adr/) (0002-0017 all Accepted; 0009 reserved).
+  + ADRs in [`docs/adr/`](docs/adr/) (0002-0019 Accepted, 0009 reserved).
 - **Build provenance (history):** [`docs/build-log/`](docs/build-log/) holds the
   autonomous overnight session brief and morning report. Frozen artifacts —
   read for context, do not treat as living documentation.
@@ -114,6 +114,11 @@ destructive action is high.
 - **Mistake patterns are auto-created with `confidence=low` only** after ≥3
   similar mistake events within 14 days. User confirmation promotes them to
   `confidence=high`. See `docs/features/EPIC-11-mistake-events-and-patterns.md`.
+- **Conversation memory stays private and separate.** A reported correction
+  requires verification to count. Only the learner can confirm a focus or
+  approve a vocabulary item. Never feed reports into graded practice, shared
+  lessons or SRS. Check admission and connection permissions on every tool call.
+  See ADR-0018/0019.
 - **Scheduler jobs are coroutine functions, never `lambda: create_task(...)`.**
   The lambda form drops the task reference and swallows exceptions. Date
   arithmetic for a user is always local (`vocab_loop.local_date`), never UTC —
@@ -178,8 +183,8 @@ FluentLoop/
 │   ├── README.md                 Doc index.
 │   ├── architecture.md           Tech architecture (Telegram, SQLite, scheduler, AI).
 │   ├── testing.md                Standard test gate and what tests cover.
-│   ├── adr/                      Architecture decision records (0002-0017 Accepted).
-│   ├── features/                 30 numbered epics + EPIC-16..21 overview.
+│   ├── adr/                      Architecture decision records (0002-0019, 0009 reserved).
+│   ├── features/                 31 numbered epics + EPIC-16..21 overview.
 │   ├── user-guide.md             Learner guide and learning-loop map.
 │   ├── material-upload-guide.md  Upload formats and LLM prep prompt.
 │   ├── runbooks/                 Operational procedures.
@@ -202,7 +207,7 @@ Used by agents and humans to confirm a change is safe:
 ```bash
 # Structure & sanity
 find . -maxdepth 3 -type f | sort
-ls docs/features/EPIC-*.md | wc -l    # 30 numbered epics + EPIC-16..21 overview
+ls docs/features/EPIC-*.md | wc -l    # 31 numbered epics + EPIC-16..21 overview
 
 # No secrets staged
 python scripts/secret_scan.py

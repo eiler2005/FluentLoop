@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from secrets import token_hex
 from typing import Any
 
 from sqlalchemy import (
@@ -10,6 +11,8 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
@@ -406,3 +409,88 @@ class UsageLog(Base, TimestampMixin):
     prompt_tokens: Mapped[int] = mapped_column(Integer, default=0)
     completion_tokens: Mapped[int] = mapped_column(Integer, default=0)
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+
+
+class TalkProfile(Base, TimestampMixin):
+    __tablename__ = "talk_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+    revision: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class TalkConnection(Base, TimestampMixin):
+    __tablename__ = "talk_connections"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+    subject: Mapped[str | None] = mapped_column(String(256), unique=True)
+    binding: Mapped[str] = mapped_column(
+        String(64), unique=True, default=lambda: token_hex(32)
+    )
+    mode: Mapped[str] = mapped_column(String(16), default="off")
+    review: Mapped[bool] = mapped_column(Boolean, default=False)
+    challenge_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    pending_subject: Mapped[str | None] = mapped_column(String(256), unique=True)
+    pending_scopes: Mapped[str | None] = mapped_column(String(256))
+
+
+class TalkReport(Base, TimestampMixin):
+    __tablename__ = "talk_reports"
+    __table_args__ = (
+        UniqueConstraint("user_id", "session_ref", name="uq_talk_session"),
+        UniqueConstraint("user_id", "id", name="uq_talk_report_owner"),
+        Index("ix_talk_reports_history", "user_id", "status", "ended_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    session_ref: Mapped[str] = mapped_column(String(128))
+    connection: Mapped[str] = mapped_column(String(128), default="")
+    digest: Mapped[str] = mapped_column(String(64))
+    receipt: Mapped[str] = mapped_column(String(64), unique=True)
+    source: Mapped[str] = mapped_column(String(32))
+    ended_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    local_day: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    context_ok: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class TalkObservation(Base, TimestampMixin):
+    __tablename__ = "talk_observations"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["user_id", "report_id"], ["talk_reports.user_id", "talk_reports.id"]
+        ),
+        UniqueConstraint("report_id", "turn", name="uq_talk_observation_turn"),
+        Index("ix_talk_observations_rule", "user_id", "key", "kind", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer)
+    report_id: Mapped[int] = mapped_column(Integer)
+    turn: Mapped[str] = mapped_column(String(64))
+    key: Mapped[str] = mapped_column(String(80))
+    kind: Mapped[str] = mapped_column(String(32))
+    heard: Mapped[str] = mapped_column(String(160))
+    better: Mapped[str] = mapped_column(String(160))
+    certainty: Mapped[str] = mapped_column(String(16), default="reported")
+    status: Mapped[str] = mapped_column(String(16), default="reported")
+
+
+class TalkPattern(Base, TimestampMixin):
+    __tablename__ = "talk_patterns"
+    __table_args__ = (
+        UniqueConstraint("user_id", "key", "kind", name="uq_talk_pattern"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    key: Mapped[str] = mapped_column(String(80))
+    kind: Mapped[str] = mapped_column(String(32))
+    confidence: Mapped[str] = mapped_column(String(16), default="low")
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    event_count: Mapped[int] = mapped_column(Integer, default=0)
+    basis: Mapped[list[int]] = mapped_column(JSON, default=list)

@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, inspect, text
 from fluentloop.db.session import make_engine
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "0004_epic25"
+REVISION = "0005_epic31"
 
 
 def test_epic25_migration_is_idempotent_and_reversible(tmp_path) -> None:

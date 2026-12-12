@@ -14,6 +14,8 @@ and technology situations as supplements.
 [![Status](https://img.shields.io/badge/status-MVP%20shipped-success.svg)](docs/features/README.md)
 
 [Программа и схемы обучения](docs/curriculum/learning-programme.md) ·
+[Разговорный английский с Dot](docs/conversation-tutor/programme.md) ·
+[English with Dot](docs/conversation-tutor/programme.en.md) ·
 [Start learning](#start-here-if-you-want-to-learn) ·
 [Personal plan](docs/curriculum/workplace-plan-guide.md) ·
 [Words and expressions](docs/curriculum/lexical-programme.md) ·
@@ -61,6 +63,7 @@ If you are here as a learner, not as a developer, read these first:
 | What you need | Where to look |
 |---|---|
 | See what to learn and how progression works | [Programme, diagrams and a flexible 12-week plan](docs/curriculum/learning-programme.md) |
+| Practise IT interviews, team leadership and negotiations with Dot | [Four weeks of speaking tasks](docs/conversation-tutor/programme.en.md) · [На русском](docs/conversation-tutor/programme.md) |
 | Understand what FluentLoop does | [`docs/user-guide.md`](docs/user-guide.md) |
 | Understand the learning methodology | [`docs/learning-methodology.md`](docs/learning-methodology.md) |
 | Start this week without thinking too much | [`docs/learning-plans.md`](docs/learning-plans.md) |
@@ -308,7 +311,7 @@ reminders and summaries serve advanced profiles; backups remain enabled.
 Bounded adaptive-bank maintenance is separately opt-in.
 
 Full architecture document: [`docs/architecture.md`](docs/architecture.md).
-Decisions behind the choices: [`docs/adr/`](docs/adr/) (0002-0017 Accepted;
+Decisions behind the choices: [`docs/adr/`](docs/adr/) (0002-0019 Accepted;
 0009 reserved).
 Learner-facing methodology and daily workflow: [`docs/user-guide.md`](docs/user-guide.md).
 Methodology map: [`docs/learning-methodology.md`](docs/learning-methodology.md).
@@ -386,10 +389,36 @@ Bot          Session done — 15/15 in 14 min.
 | **Simple learning pilot** — EPIC-26 (`/study`, `/progress`, manual phrase/grammar stream, optional writing, reviewed lang-lessons pack) | Implemented; per-profile opt-in |
 | **Adaptive learning and personal programme** — EPIC-27..29 (B2–C1 language evidence, editable general/workplace plan, module questions and independent writing inside `/study`) | Implemented; saved plan activates module selection |
 | **Plan-driven lexical learning** — EPIC-30 (three-part allocation, 240 senses, spaced recognition and independently authored guided writing) | Done; 771-test local gate and release checks documented |
+| **[Conversation tutor](docs/features/EPIC-31-conversation-tutor.md)** — EPIC-31 | Telegram practice and manual reports available. Connected Dot pilot pending |
 | **EPIC-15** Web UI | ⏸ Deferred (re-evaluate after 4–6 weeks) |
 
 Full per-epic table with dependency graph:
 [`docs/features/README.md`](docs/features/README.md).
+
+### [Conversation tutor with Dot](docs/conversation-tutor/README.md)
+
+[Start a call and build a plan](docs/conversation-tutor/programme.en.md) ·
+[Начать с собеседования](docs/conversation-tutor/programme.md) ·
+[How the tutor works](docs/conversation-tutor/agent.md) ·
+[Architecture diagrams](docs/conversation-tutor/architecture.md) ·
+[Teaching skill](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
+
+Dot designs the next three calls, leads each conversation and analyses the
+result. It uses the learner's stated level, including separate grammar and
+vocabulary levels when available. Start with a real situation. For example,
+“English time. Interview me for an IT manager role.”
+
+In the bot's private chat, copy `/talk teacher` into Dot once and use
+`/talk brief` and `/talk plan` for the next lesson. Say “Let's wrap up”.
+Reply to `/talk import` with one JSON recap including `programme` to update
+the plan. Accept the draft in `/talk memory`. Plain text keeps the prior plan.
+Only verified examples count towards a recurring focus. Neither profile mode
+receives extra reminders or assessed credit for conversation reports.
+
+The [optional private MCP server](docs/runbooks/talk-mcp.md) lets a connected
+assistant fetch the brief and submit the report. It defaults to off and
+requires separate OAuth, transport and device checks. The bot's manual flow
+works with the base installation. See the [lesson and import examples](docs/conversation-tutor/integration.md).
 
 ## Quick start
 
