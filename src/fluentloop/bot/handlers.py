@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from sqlalchemy import func, select
@@ -85,6 +85,7 @@ from fluentloop.mistakes import active_patterns, archive_pattern, promote_patter
 from fluentloop.outcomes import (
     build_outcome_report,
     current_baseline_prompt,
+    latest_baseline,
     record_article_probe,
     record_baseline,
 )
@@ -138,6 +139,8 @@ class BotReply:
     simple_choice_accepted: bool = False
     # Require an explicit reply to the current private import/edit prompt.
     force_reply: bool = False
+    # Keep simple writing active when lesson navigation fails or only previews.
+    lesson_started: bool = False
 
 
 def _button(text: str, data: str) -> InlineButton:
@@ -1600,6 +1603,7 @@ def handle_simple_more_menu(
             _button("📚 Полный урок", "today:lesson"),
             _button("📖 Библиотека", "library:list"),
         ],
+        [_button("Мои уроки", "lessons:list"), _button("Уроки с Dot", "talk:lessons")],
         [
             _button("📤 Загрузить материал", "simple:upload"),
             _button("⚙️ Настройки", "simple:settings"),
@@ -1809,25 +1813,59 @@ def handle_topics(session: Session, user: User) -> BotReply:
     )
 
 
+_LESSONS_PER_PAGE = 6
+
+
+def _lesson_preview(text: str, limit: int) -> str:
+    """Bound even HTML-escaped titles and non-BMP characters, before markup."""
+    text = " ".join(text.split())
+    size = 0
+    for index, char in enumerate(text):
+        size += 2 if ord(char) > 0xFFFF else len(html_escape(char))
+        if size > limit:
+            return text[:index].rstrip() + "…"
+    return text
+
+
 def handle_lessons(session: Session, user: User, query: str = "") -> BotReply:
-    plans = active_lesson_plans(session, user, query=query, limit=20)
+    dot = _button("Уроки с Dot", "talk:lessons")
+    page = 1
+    query = query.strip()
+    parts = query.split(maxsplit=2)
+    if parts and parts[0] == "--page":
+        if len(parts) < 2 or not (
+            parts[1].isascii()
+            and parts[1].isdigit()
+            and len(parts[1]) <= 7
+            and int(parts[1]) > 0
+        ):
+            return BotReply("Use /lessons --page 2 [query].", buttons=[[dot]])
+        page = int(parts[1])
+        query = parts[2] if len(parts) > 2 else ""
+    end = page * _LESSONS_PER_PAGE
+    matches = active_lesson_plans(session, user, query=query, limit=end + 1)
+    plans = matches[end - _LESSONS_PER_PAGE : end]
+    search = _lesson_preview(query, 160)
     if not plans:
-        suffix = f" for {query!r}" if query else ""
-        return BotReply(f"No active lessons found{suffix}.")
-    title = "Lessons" if not query else f"Lessons matching {query}"
-    lines = [bold(title)]
+        message = (
+            "Page unavailable. Open /lessons again."
+            if page > 1
+            else "No active lessons found" + (f" for {search!r}." if query else ".")
+        )
+        return BotReply(message, buttons=[[_button("Все уроки", "lessons:list"), dot]])
+    title = "Lessons" if not query else f"Lessons matching {search}"
+    lines = [f"{bold(title)} · {page}"]
     buttons: list[list[InlineButton]] = []
     for plan in plans:
         items = lesson_items(session, plan)
         adaptive = _is_adaptive_plan(session, plan, items)
         lesson_type = lesson_type_for_plan(plan, items)
-        pool_size = lesson_pool_size(session, plan)
         title = _adaptive_plan_title(plan) if adaptive else plan.title
         topic = "See /plan" if adaptive else plan.topic
         lines.append(
-            f"#{plan.id} {html_escape(title)} - "
-            f"{html_escape(topic)} - "
-            f"{html_escape(lesson_type.title)} - pool {pool_size}"
+            f"#{plan.id} {html_escape(_lesson_preview(title, 200))} - "
+            f"{html_escape(_lesson_preview(topic, 170))} - "
+            f"{html_escape(lesson_type.title)} - pool {len(items)}"
         )
         buttons.append(
             [
@@ -1835,7 +1873,20 @@ def handle_lessons(session: Session, user: User, query: str = "") -> BotReply:
                 _button(f"Details #{plan.id}", f"lesson:details:{plan.id}"),
             ]
         )
-    buttons.append([_button("Random", "lesson:random:0")])
+    nav = []
+    for number, label in ((page - 1, "Назад"), (page + 1, "Дальше")):
+        if number < 1 or (number > page and len(matches) <= end):
+            continue
+        if query:
+            # Do not persist a personal search or put it in Telegram callback data.
+            term = query if search == query else "<повтори запрос>"
+            lines.append(f"{label} · {code(f'/lessons --page {number} {term}')}")
+        else:
+            nav.append(_button(label, f"lesson:page:{number}"))
+    if nav:
+        buttons.append(nav)
+    lines.append("\nПоиск по теме или названию · /lessons risk")
+    buttons.append([_button("Random", "lesson:random:0"), dot])
     return BotReply("\n".join(lines), buttons=buttons, parse_mode=HTML_PARSE_MODE)
 
 
@@ -1882,6 +1933,8 @@ def handle_lesson(
         lesson_plan_id = int(payload)
     except ValueError:
         return BotReply("Use /lesson <id>, /lesson random, or /lesson topic <query>.")
+    if not 1 <= lesson_plan_id < 2**63:
+        return BotReply("Lesson not found.")
     plan = lesson_plan_by_id(session, user, lesson_plan_id)
     if plan is None:
         return BotReply("Lesson not found.")
@@ -1893,7 +1946,7 @@ def handle_lesson(
             channel_id=channel_id,
             message_thread_id=message_thread_id,
         )
-    return _lesson_details_reply(session, plan)
+    return _lesson_details_reply(session, user, plan)
 
 
 def handle_lesson_callback(
@@ -1905,6 +1958,10 @@ def handle_lesson_callback(
     channel_id: str | None = None,
     message_thread_id: int | None = None,
 ) -> BotReply:
+    if action == "page":
+        if not payload.isascii() or not payload.isdigit():
+            return BotReply("Page unavailable. Open /lessons again.")
+        return handle_lessons(session, user, f"--page {payload}")
     if action == "random":
         plan = random_lesson_plan(session, user)
         if plan is None:
@@ -1920,6 +1977,8 @@ def handle_lesson_callback(
         lesson_plan_id = int(payload)
     except ValueError:
         return BotReply("Lesson not found.")
+    if not 1 <= lesson_plan_id < 2**63:
+        return BotReply("Lesson not found.")
     plan = lesson_plan_by_id(session, user, lesson_plan_id)
     if plan is None:
         return BotReply("Lesson not found.")
@@ -1932,7 +1991,7 @@ def handle_lesson_callback(
             message_thread_id=message_thread_id,
         )
     if action == "details":
-        return _lesson_details_reply(session, plan)
+        return _lesson_details_reply(session, user, plan)
     return BotReply("Unknown lesson action.")
 
 
@@ -1944,23 +2003,39 @@ def _start_lesson_reply(
     channel_id: str | None = None,
     message_thread_id: int | None = None,
 ) -> BotReply:
-    if _is_adaptive_plan(session, plan):
+    items = lesson_items(session, plan)
+    if any(item.user_id != user.id or item.is_template for item in items):
+        return BotReply("Lesson not found.")
+    if _is_adaptive_plan(session, plan, items):
         return BotReply(
             "Этот план открывается через /study: задания идут по этапам. "
             "Текущая тема и следующий шаг — в /plan.",
             channel_id or user.telegram_user_id,
             message_thread_id=message_thread_id,
         )
-    practice_session = start_explicit_session(
-        session, user, mode="lesson", lesson_plan=plan
+    practice_session = get_in_progress_session(session, user)
+    first = (
+        _exercise_metadata(practice_session.exercises[0])
+        if practice_session and practice_session.exercises
+        else {}
     )
-    return _practice_session_reply(
+    if (
+        practice_session is None
+        or first.get("mode") != "lesson"
+        or first.get("lesson_plan_id") != plan.id
+        or next_exercise(session, practice_session) is None
+    ):
+        practice_session = start_explicit_session(
+            session, user, mode="lesson", lesson_plan=plan
+        )
+    reply = _practice_session_reply(
         session,
         user,
         practice_session,
         channel_id=channel_id,
         message_thread_id=message_thread_id,
     )
+    return replace(reply, lesson_started=practice_session.status == "in_progress")
 
 
 def _practice_session_reply(
@@ -1997,10 +2072,19 @@ def _practice_session_reply(
     )
 
 
-def _lesson_details_reply(session: Session, plan) -> BotReply:
+def _lesson_details_reply(session: Session, user: User, plan) -> BotReply:
     items = lesson_items(session, plan)
-    visible_items = [item for item in items if not is_adaptive_item(item)]
     adaptive = _is_adaptive_plan(session, plan, items)
+    baseline = latest_baseline(session, user)
+    held = set(baseline.held_out_item_ids or []) if baseline else set()
+    visible_items = [
+        item
+        for item in items
+        if not adaptive
+        and item.user_id == user.id
+        and not item.is_template
+        and item.id not in held
+    ]
     lesson_type = lesson_type_for_plan(plan, items)
     chunks = [
         item.text
@@ -2013,32 +2097,56 @@ def _lesson_details_reply(session: Session, plan) -> BotReply:
     ]
     lines = [
         f"{bold('Lesson')} #{plan.id}",
-        labeled("Title", _adaptive_plan_title(plan) if adaptive else plan.title),
-        labeled("Topic", "See /plan" if adaptive else plan.topic),
+        labeled(
+            "Title",
+            _adaptive_plan_title(plan)
+            if adaptive
+            else _lesson_preview(plan.title, 300),
+        ),
+        labeled("Topic", "See /plan" if adaptive else _lesson_preview(plan.topic, 300)),
         labeled(
             "Goal",
-            "Practice this topic in the simple stream." if adaptive else plan.goal,
+            "Practice this topic in the simple stream."
+            if adaptive
+            else _lesson_preview(plan.goal, 500),
         ),
         labeled("Lesson type", lesson_type.title),
         labeled("What you train", lesson_type.goal),
         labeled("Target mix", format_target_mix(visible_items)),
-        labeled("Format", getattr(plan, "format", "lesson")),
+        labeled("Format", _lesson_preview(getattr(plan, "format", "lesson"), 80)),
     ]
-    if plan.language_focus_json and not adaptive:
-        lines.append(labeled("Language focus", ", ".join(plan.language_focus_json[:8])))
+    if plan.language_focus_json and not adaptive and len(visible_items) == len(items):
+        lines.append(
+            labeled(
+                "Language focus",
+                _lesson_preview(", ".join(plan.language_focus_json[:8]), 400),
+            )
+        )
     if chunks:
-        lines.append(labeled("Target chunks", ", ".join(chunks)))
+        lines.append(labeled("Target chunks", _lesson_preview(", ".join(chunks), 550)))
     if grammar:
-        lines.append(labeled("Grammar", ", ".join(grammar)))
+        lines.append(labeled("Grammar", _lesson_preview(", ".join(grammar), 400)))
     if mistakes:
-        lines.append(labeled("Mistake risks", ", ".join(mistakes)))
+        lines.append(
+            labeled("Mistake risks", _lesson_preview(", ".join(mistakes), 400))
+        )
     lines.append(labeled("Lesson pool", str(len(items))))
+    buttons = [[_button("Start", f"lesson:start:{plan.id}")]]
+    if (
+        plan.status == "active"
+        and not adaptive
+        and not plan.is_template
+        and any(
+            item.type in {"word", "expression", "chunk", "grammar_rule"}
+            for item in visible_items
+        )
+        and all(item.user_id == user.id and not item.is_template for item in items)
+    ):
+        buttons.append([_button("К звонку с Dot", f"talk:read:{plan.id}")])
+    buttons.append([_button("Random", "lesson:random:0")])
     return BotReply(
         "\n".join(lines),
-        buttons=[
-            [_button("Start", f"lesson:start:{plan.id}")],
-            [_button("Random", "lesson:random:0")],
-        ],
+        buttons=buttons,
         parse_mode=HTML_PARSE_MODE,
     )
 

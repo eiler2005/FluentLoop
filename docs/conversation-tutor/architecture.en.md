@@ -79,16 +79,31 @@ directs Dot to skip all service calls for one lesson while keeping the grant in 
 
 ## One lesson from preparation to follow-up
 
+[Reading before speaking](../adr/0021-read-before-speaking.md) is optional.
+The learner can browse three public cards or review their own approved
+language. Only the public cards have a selection button. The bot stores
+a choice for the current connection. Dot retrieves a short teaching brief
+when asked to prepare. The first subsequent connected report, 24 hours,
+revocation or cancellation ends access to the selection. Retrieving the
+brief twice leaves it available. Private notes and model answers stay out
+of this field. Reading gives no credit for independent production.
+
 ```mermaid
 sequenceDiagram
     actor U as Learner
     participant D as Dot
     participant F as FluentLoop
     participant B as Telegram DM
+    opt Prepare in Telegram
+        U->>B: /talk lessons
+        B-->>U: Reading, grammar, phrases, optional worked answers
+        U->>B: Select a public lesson for Dot
+        B->>F: Save selection for this connection
+    end
     U->>D: English time
     alt Context access granted
         D->>F: get_practice_context
-        F-->>D: Plan, warm-up, session_ref
+        F-->>D: Plan, warm-up, optional prepared_lesson, session_ref
     else Manual preparation
         U->>B: /talk brief and /talk plan
         B-->>U: Warm-up and programme

@@ -93,6 +93,16 @@ a public URL, an editorial paraphrase and original exercises. Private text
 practice requires approval. A separate `/upload` follows normal material
 processing and may invoke the configured provider.
 
+Reading `/talk lessons` and revealing sample answers are private, ungraded
+views. Selecting a public lesson permits the connected tutor to read a
+versioned key, title, summary, grammar focus, five phrases and a question
+with a fictional situation. No personal plan content enters this field.
+The bot stores the selection and grant guard in private preferences.
+Access expires after 24 hours or the next connected report. Clearing it or
+disconnecting stops subsequent reads. Existing chats and private backups
+may retain earlier information. Check personal expressions before copying
+them into the manual prompt.
+
 `/talk report on` authorises private status notifications for future
 connected reports. These reveal that a report exists. They contain no
 lesson text. Opening a report displays personal data in Telegram. A report

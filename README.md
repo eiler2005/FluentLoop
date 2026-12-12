@@ -32,7 +32,8 @@ B2+ to introductory C1.
 | I have… | Start here | What carries over |
 |---|---|---|
 | 5–15 minutes and headphones | [Voice lesson with Dot](#voice-lessons-with-dot) · “English time” | A short recap, one goal and a rolling three-session plan |
-| A clip or a topic | [Try the AI habits interview](docs/conversation-tutor/source-lessons.en.md) · `/talk lesson` | A speaking task and an optional 16-exercise text lesson for this clip |
+| A few minutes before a call | [Read and rehearse](docs/conversation-tutor/source-lessons.en.md) · `/talk lessons` | Three video-based situations with grammar, useful phrases and sample answers |
+| A topic of my own | `/talk lesson Negotiating a deadline` | A prompt to take into Dot |
 | A call just ended | `/talk report` · `/talk report on` for future notices | The latest report, hints, corrections and next goal |
 | A minute to review a call | Private Telegram chat · `/talk memory` | Check what was heard, request another try, or dispute an example |
 | Time for a text exercise | Telegram · `/study` | Saved questions, vocabulary reviews and separately assessed writing |
@@ -60,16 +61,30 @@ The narrator suggests giving an agent a way to verify a result. What happens
 if a check fails just before release? Practise telling a hiring manager what
 your team **was doing**, what **went wrong** and what you **decided**.
 
-1. In Dot with FluentLoop Tutor 0.4.0, say **“English time. AI habits. Use my
-   FluentLoop plan, prepare a ten-minute interview and wait for my call.”**
-   Call from that chat. Try the retelling before asking for a model.
-2. Say **“Let's wrap up. Save the lesson to FluentLoop and check the receipt.”**
-   In private Telegram, `/talk report` opens the latest result. Use
-   `/talk report on` to receive a private button for each new connected
-   report or draft. `/talk report off` stops notices.
-3. Use `/talk lesson` to preview the clip lesson or copy the instructions
-   for Dot. Approving the pack adds five expressions and a grammar pattern
-   to your own practice. `/lessons` opens the written follow-up.
+1. **Read in Telegram.** In the bot’s private chat open `/talk lessons` →
+   **AI habits** → **Read**. You can also choose a project update or a
+   vendor negotiation. Open **Phrases and grammar** for five expressions,
+   stress cues and a worked example. Button names here are translations.
+2. **Rehearse.** Try each question out loud or in your notes. Use **Hint**
+   if needed, then **Show answer** and **Next question**. **Sample answers**
+   collects the models. Reading creates no attempt or report.
+3. **Choose the lesson.** Tap **Back to lesson**. With FluentLoop Memory
+   connected, tap **Select for Dot**. In Dot chat, send the line below. Without a connection,
+   choose **Text for Dot** and paste the full prompt instead.
+
+   > English time. Use my prepared lesson from FluentLoop. Wait for my call.
+
+4. **Call from that chat.** Check the topic before calling, as tool access
+   during a call varies by client. Finish with **“Let's wrap up. Save the
+   lesson to FluentLoop and check the receipt.”** If saving is authorised,
+   check `/talk report`. Use `/talk report on` for a private button on future
+   connected reports and drafts, or `/talk report off` to stop notices.
+
+The selection lasts up to 24 hours or until the next connected report,
+including a draft. You can clear it earlier. **Only the AI habits interview**
+has a companion 16-exercise text lesson. Preview it with `/talk lesson`
+and approve **Add to my lessons** to practise five expressions and one
+grammar pattern in writing. The two other cards are for reading and rehearsal.
 
 For another topic try `/talk lesson Negotiating a deadline`. Send a short
 excerpt or summary directly to Dot for another clip. [Lesson template and
@@ -142,7 +157,7 @@ to active study requires separate approval.
 
 | When | Information exchanged |
 |---|---|
-| Before | FluentLoop returns the latest eligible speaking plan, supplied levels and goals, a next goal, up to three prior phrases, two focus areas and two topic suggestions when available |
+| Before | FluentLoop returns the latest eligible speaking plan, supplied levels and goals, a next goal, up to three prior phrases, two focus areas and two topic suggestions when available. Selecting a public card also includes its brief, without model answers or personal lesson content |
 | After | Dot can submit a short anonymised report with observed examples, help received, corrections, a new target and a revised plan. The journal stores no call recording or full transcript |
 | On request | A permitted 7- or 30-day review gives counts and examples of practice outcomes. External reports do not certify a CEFR level or advance `/study` mastery |
 
@@ -425,10 +440,13 @@ Choose the practice surface that fits your session:
    performance review, deadline refusal, and admitting "I do not know" without
    losing face.
 
-After you subscribe or approve material, your personal lesson base is visible
-through `/topics`, `/lessons`, `/lesson <id>`, and is used by `/today`.
-`/lesson <id>` shows the lesson type, what it trains, and the target mix
-before you start.
+After subscribing or approving material, browse your personal lessons via
+`/topics` or search by title or topic with `/lessons [query]`. For example,
+`/lessons --page 2 risk` opens the second page for “risk”. In private,
+open `/lesson <id>` → **Read** to review available words, phrases and rules
+before starting. Personal lesson details stay in Telegram. To practise
+with Dot, copy only the expressions you choose. To start written practice
+in the bot, send `/lesson start <id>`.
 
 ## Architecture at a glance
 

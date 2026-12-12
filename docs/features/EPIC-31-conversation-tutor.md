@@ -26,6 +26,11 @@ preview, explicit approval for personal text practice, user-supplied topics
 and a separate private receipt. Test ownership, duplicate approval, the
 absence of writes during preview, opt-in and delivery after retry.
 
+[ADR-0021](../adr/0021-read-before-speaking.md) adds a private reading
+catalogue and self-check before the call. Verify explicit selection, grant
+isolation, expiry, manual handoff and unchanged journal and written progress
+while revealing sample answers.
+
 ## Implementation and verification
 
 [Teacher behaviour](../conversation-tutor/agent.md) · [Architecture diagrams](../conversation-tutor/architecture.md)
@@ -41,7 +46,8 @@ on hang-up and longitudinal follow-up remain separate checks.
 
 | Surface | Implementation | Offline checks |
 |---|---|---|
-| [Clip or topic](../conversation-tutor/source-lessons.en.md) | Tutor 0.4.0, `talk_lesson.py`, `ai-habits-v1`, personal lesson exercises | `tests/test_talk_lesson.py`, `tests/test_talk_plugin.py` |
+| [Clip or topic](../conversation-tutor/source-lessons.en.md) | Tutor 0.5.0, `talk_lesson.py`, `ai-habits-v1`, personal lesson exercises | `tests/test_talk_lesson.py`, `tests/test_talk_plugin.py` |
+| Reading, rehearsal and selection | `bot/reader.py`, `bot/personal_reader.py`, `talk_preparation.py` | `tests/test_talk_reader*.py`, `tests/test_talk_personal_reader.py`, `tests/test_talk_preparation.py`, `tests/test_lesson_reader_entry.py` |
 | Private result and optional notifications | `bot/talk.py`, `scheduler.send_report_notices` | `tests/test_talk_report.py` |
 | Personal history | Migration `0005_epic31`, `db/models.py`, `talk_memory.py` | `tests/test_talk_memory.py` |
 | Speaking goals and three-session plan | `talk_programme.py`, `Report.programme` and the existing context and report tools | `tests/test_talk_programme.py`, `tests/test_talk_mcp.py` |

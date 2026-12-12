@@ -25,6 +25,8 @@ Lightweight ADRs. One file per significant decision. Numbered sequentially.
 | [0017](0017-plan-driven-lexical-learning.md) | Three-part Study allocation with lexical learning | Accepted (2026-10-04) |
 | [0018](0018-private-conversation-memory.md) | Private conversation reports and mistake evidence | Accepted for local implementation (2026-12-12) |
 | [0019](0019-dot-tutor-bridge.md) | Dot orchestrates lessons through a private FluentLoop plugin | Accepted for local implementation (2026-12-12) |
+| [0020](0020-source-lessons.md) | Source lessons and private report delivery | Accepted (2026-12-12) |
+| [0021](0021-read-before-speaking.md) | Telegram reading and explicit lesson selection for Dot | Accepted (2026-12-12) |
 
 ## Conventions
 

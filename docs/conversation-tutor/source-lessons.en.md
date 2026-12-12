@@ -8,12 +8,54 @@ showing how a page renders on a phone. Now imagine an automated check caught
 a problem before a release. In two sentences, tell a hiring manager what
 was happening and what you decided to do first.
 
-## Choose a starting point
+## Read and rehearse first
+
+Send `/talk lessons` in a private chat with the bot. The catalogue has
+three situations from the same video. Choose any one, or start with
+**AI habits**. Button labels here are translated from Russian.
+
+| Step | What to try |
+|---|---|
+| **Read** | Read the paraphrase and the fictional situation. Put the text away. Why does an agent need a way to check its work? |
+| **Phrases and grammar** | Review five expressions with translations and examples. Stress the word in capitals. Pick two expressions for your answer. |
+| **Rehearse** | Retell the idea, make a decision as a manager and handle a follow-up. For each question, try answering out loud or in your own notes first. |
+| **Hint** → **Show answer** | Ask for a hint if needed. Compare your attempt with the model and see why it works. Choose **Next question**. |
+| **Sample answers** | Read the models together. Close them, change one detail and try again. Other valid answers are welcome. |
+
+For example, the payment button stopped responding during a test. In two
+sentences, describe what was happening and what you decided. Now imagine
+the sign-in screen froze instead. Can you keep the distinction between the
+activity and the event without a hint?
+
+**This is rehearsal.** The bot leaves your voice unrecorded, your notes
+ungraded and any ongoing written exercise intact. Viewing a model never
+counts as an independent answer in the report.
+
+## Take your selection into Dot
+
+After rehearsal choose **Back to lesson**.
+**With FluentLoop Memory connected**, choose **Select for Dot**. Send
+this line in Dot chat.
+
+> English time. Use my prepared lesson from FluentLoop. Wait for my call.
+
+Wait for Dot to name the situation, then call from that same chat. Preparing
+in chat works even if the mobile client cannot use tools in a call. If the
+topic is wrong, check `/talk lessons` or choose **Text for Dot** and paste
+the full prompt into chat.
+
+The selection is tied to the current connection. It expires after 24 hours
+or on the next connected report, including a draft, whichever comes first.
+Reading the context preserves the selection. **Clear selection** stops future
+sharing. A brief already retrieved stays in Dot chat.
+
+## Other starting points
 
 | Starting point | First action |
 |---|---|
-| FluentLoop Tutor 0.4.0 installed | In Dot chat say “English time. AI habits. Use my FluentLoop plan to prepare a ten-minute interview. Wait for my call.” The skill includes a short teaching note. |
-| Telegram | Send `/talk lesson` in private. Choose **Text for Dot** and paste the prompt into Dot. The call works without adding cards. Button names here are translations. |
+| FluentLoop Tutor alone | In Dot chat say “English time. AI habits. Prepare a ten-minute interview. Wait for my call.” The skill includes a short teaching note. |
+| Telegram without connected Memory | Choose one of the three situations in `/talk lessons` → **Text for Dot**. Paste the full prompt into Dot. |
+| Your own lesson | Find it with `/lessons [query]` or `/lessons --page 2 [query]`. In private, open `/lesson <id>` → **Read**. Copy two or three phrases into Dot without personal details. Your personal lesson stays in the bot unless you share it yourself. |
 | Another video, article or podcast | Give Dot a short permitted excerpt or your own summary and a timestamp. An inaccessible URL alone cannot establish what the speaker said. |
 | A topic | Send `/talk lesson Negotiating a delivery date`, then copy the prompt to Dot. Or ask Dot directly for a fictional role-play. |
 
@@ -92,9 +134,11 @@ a call card, repeat the request in chat for **that same call**.
 
 ## Practise in writing
 
-Open `/talk lesson`, then choose **Add to my lessons** to approve five
+Use `/talk lesson` without a topic to preview the **first** lesson, AI habits.
+Choose **Add to my lessons** to approve five
 expressions and one grammar pattern. Choose **Start lesson** or find it
-later in `/lessons`. The 16 exercises cover comprehension, retelling, useful
+later in `/lessons` and run `/lesson start <id>` with the lesson number.
+The 16 exercises cover comprehension, retelling, useful
 phrases, grammar, an interview answer and a change of situation. Repeated
 approval returns the same lesson. Calling Dot alone cannot add cards or
 earn assessed writing credit.
@@ -108,14 +152,19 @@ before activation. The `/talk import` conversation report has its own format.
 1. [03:07–03:30](https://www.youtube.com/watch?v=3BFMS3Wirq8&t=187s) · Give a project update about an improved brief. Use Past Simple with *spell out the constraints* and *agree on what done looks like*.
 2. [08:23–08:51](https://www.youtube.com/watch?v=3BFMS3Wirq8&t=503s) · Negotiate a trial with a vendor offering a generic score. Use indirect questions with *run a pilot* and *agree on a pass mark*.
 
-These are two follow-ups in the Dot skill. Telegram currently offers one
-curated pack. Other topics use the separate material review.
+Find **Project update** and **Negotiation** in `/talk lessons`. Each has
+its own reading, five expressions and three questions with hints and models.
+Both are for oral rehearsal. Only **AI habits** includes the optional
+16-exercise writing pack.
 
 ## Reuse the template
 
 The [teaching template](../../plugins/fluentloop-tutor/skills/english-time/references/source-lesson.md)
 defines the call. The [ai-habits-v1 source](../../src/fluentloop/seeds/talk_lesson_ai_habits.json)
 holds the clip reference, paraphrase, questions, phrases and practice.
+The [two short readers](../../src/fluentloop/seeds/talk_readers.json)
+use the same teaching sequence. The [handoff rules](../adr/0021-read-before-speaking.md)
+separate selecting a card from approving active practice.
 Version changes need matching skill, routing and test updates. Preserve
 existing lessons and add a distinct selection for each new pack. Keep raw
 transcripts and personal examples private.

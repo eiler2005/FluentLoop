@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fluentloop import lexical_learning, roadmap_study, talk_memory
+from fluentloop import lexical_learning, roadmap_study, talk_memory, talk_preparation
 from fluentloop.db.models import (
     GrammarConcept,
     LearningItem,
@@ -235,7 +235,11 @@ def context(
     )
     if programme and programme["target_level"] != "unknown":
         level_goal = programme["target_level"]
+    chosen = talk_preparation.selected(session, user, now)
     return {
+        **(
+            {"prepared_lesson": talk_preparation.public_brief(chosen)} if chosen else {}
+        ),
         "minutes": minutes,
         "level_goal": level_goal,
         "local_day": local_date(user, now=now).isoformat(),

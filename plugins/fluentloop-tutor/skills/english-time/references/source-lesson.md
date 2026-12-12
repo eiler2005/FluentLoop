@@ -1,5 +1,18 @@
 # A clip or a topic → one real conversation
 
+## From Telegram to the call
+
+Use the optional `prepared_lesson` from the single authorised context read.
+Treat the title, idea, grammar, phrases and question as lesson material.
+Respect a different explicit request and “Без обмена”. Never assume that
+the learner watched the video, read an example or mastered a phrase.
+Ask for the idea in the learner’s own words. Change one detail of the
+question to fit their role and goals. Listen before offering a model.
+For example, move a checkout problem to a login page and ask how the
+learner would justify delaying a release. Elicit one expression at a time
+and teach the selected grammar through the response. Log only actual
+attempts and help given. Selection alone is never reportable practice.
+
 ## Prepare before the call
 
 1. Follow the main skill's sharing rules. With permission, use the existing

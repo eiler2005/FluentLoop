@@ -749,8 +749,6 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                 reply = handle_lessons(session, user, query)
             elif command == "/lesson":
                 payload = event.raw_text.removeprefix("/lesson").strip()
-                if payload == "random" or payload.startswith(("start ", "topic ")):
-                    _cancel_simple_answering(session, user)
                 practice_target = _here_or_workspace(event, settings, "practice_flow")
                 reply = handle_lesson(
                     session,
@@ -763,6 +761,8 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                     ),
                     message_thread_id=practice_target.message_thread_id,
                 )
+                if reply.lesson_started:
+                    _cancel_simple_answering(session, user)
             elif command == "/scene":
                 reply = handle_scene(event.raw_text.removeprefix("/scene").strip())
             elif command == "/brief":
@@ -1290,8 +1290,6 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                 reply = handle_library_callback(session, user, parts[1], parts[2])
                 await answer_callback(event, "Library")
             elif len(parts) == 3 and parts[0] == "lesson":
-                if parts[1] in {"random", "start"}:
-                    _cancel_simple_answering(session, user)
                 practice_target = _here_or_workspace(event, settings, "practice_flow")
                 reply = handle_lesson_callback(
                     session,
@@ -1305,6 +1303,8 @@ async def run_bot(settings: Settings, session_factory: sessionmaker) -> None:
                     ),
                     message_thread_id=practice_target.message_thread_id,
                 )
+                if reply.lesson_started:
+                    _cancel_simple_answering(session, user)
                 await answer_callback(event, "Lesson")
             elif raw_data == "materials:start":
                 _cancel_simple_bonus_capture(session, user)

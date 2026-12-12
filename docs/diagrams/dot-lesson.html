@@ -28,7 +28,7 @@ label:hover span{border-color:var(--green)}
 input:checked+span{background:var(--accent);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 input:focus-visible+span{outline:3px solid #ad720c;outline-offset:3px}
 #route{margin:24px 0 18px}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .steps span{padding:14px;border-radius:12px}
 .steps span::before{content:attr(data-step);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
 .steps input:checked+span{background:var(--green);color:white}
@@ -37,6 +37,9 @@ article{background:white;border:1px solid var(--line);border-radius:18px;padding
 .duo section{border-top:1px solid var(--line);padding-top:18px}
 code{display:inline-block;font-size:14px;color:var(--green);margin-top:10px;font-family:ui-monospace,monospace}
 blockquote{font-size:clamp(18px,2.4vw,25px);font-weight:550;letter-spacing:-.015em;border-left:3px solid var(--green);padding-left:16px;margin-top:12px}
+details{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+summary{padding:10px 0;cursor:pointer;font-weight:650;color:var(--green)}
+details p{padding:0 0 12px}
 aside{background:#f0f4e9;border-radius:12px;padding:16px 18px}
 aside h2{font-size:17px;margin-bottom:4px}
 footer{font-size:14px;margin-top:18px}
@@ -72,16 +75,22 @@ footer{font-size:14px;margin-top:18px}
   <fieldset>
     <legend id="stepTitle"></legend>
     <div class="steps">
-      <label><input type="radio" name="step" value="before" checked><span data-step="01" id="before"></span></label>
-      <label><input type="radio" name="step" value="call"><span data-step="02" id="call"></span></label>
-      <label><input type="radio" name="step" value="after"><span data-step="03" id="after"></span></label>
-      <label><input type="radio" name="step" value="next"><span data-step="04" id="next"></span></label>
+      <label><input type="radio" name="step" value="reading" checked><span data-step="01" id="reading"></span></label>
+      <label><input type="radio" name="step" value="rehearse"><span data-step="02" id="rehearse"></span></label>
+      <label><input type="radio" name="step" value="before"><span data-step="03" id="before"></span></label>
+      <label><input type="radio" name="step" value="call"><span data-step="04" id="call"></span></label>
+      <label><input type="radio" name="step" value="after"><span data-step="05" id="after"></span></label>
+      <label><input type="radio" name="step" value="next"><span data-step="06" id="next"></span></label>
     </div>
   </fieldset>
   <article aria-live="polite" aria-atomic="true">
     <h2 id="you"></h2>
     <p id="action"></p>
     <blockquote id="say"></blockquote>
+    <div id="practice" hidden>
+      <details><summary id="hintLabel"></summary><p id="hint"></p></details>
+      <details><summary id="answerLabel"></summary><p lang="en">We were testing checkout when a payment failed. I paused the rollout and asked the team to investigate.</p><p id="why"></p></details>
+    </div>
     <div class="duo">
       <section><h2>Dot</h2><p id="dot"></p><code id="tools"></code></section>
       <section><h2>FluentLoop</h2><p id="memory"></p><code id="commands"></code></section>
@@ -111,30 +120,61 @@ function render() {
     modeTitle: t('Как сохранить итог', 'How to save the recap'),
     auto: t('Автозапись', 'Auto-save'), review: t('С проверкой', 'Review first'), manual: t('Вручную', 'Manual'),
     stepTitle: t('Этап урока', 'Lesson stage'),
-    before: t('До звонка', 'Before the call'), call: t('Разговор', 'During the call'),
+    reading: t('Читать', 'Read'), rehearse: t('Репетиция', 'Rehearse'),
+    before: t('Передать в Dot', 'Prepare in Dot'), call: t('Разговор', 'During the call'),
     after: t('После звонка', 'After the call'), next: t('На следующий день', 'Next day'),
+    hintLabel: t('Подсказка', 'Hint'), answerLabel: t('Показать ответ', 'Show answer'),
+    hint: t('За две фразы назовите процесс, событие и решение. Опишите процесс через was или were и глагол с окончанием -ing. Для остальных действий выберите Past Simple.',
+            'In two sentences, describe an activity in progress, an event and a decision. Use was or were with an -ing form for the activity. Use Past Simple for the other actions.'),
+    why: t('Were testing задаёт фон. Failed отмечает сбой, а I paused показывает ваше первое решение.',
+           'Were testing sets the scene. Failed marks the event and I paused gives your first decision.'),
     you: t('Ваш шаг', 'Your move'), checkTitle: t('Как проверить', 'How to check'),
     note: t('Карта работает офлайн. Выбор здесь не меняет настройки. В Telegram доступом управляют /talk connect и /talk disconnect. Только вы подтверждаете ошибки. Уроки с Dot не меняют оценки в /study.',
             'This offline map leaves settings unchanged. Manage access in Telegram with /talk connect and /talk disconnect. Only you confirm mistakes. Dot lessons leave /study scores unchanged.')
   };
   const read = manual ? t('Ручной перенос', 'Manual handoff') : 'get_practice_context';
   const stages = {
+    reading: {
+      action: t('В личном Telegram выберите /talk lessons → AI habits → Читать. Автор видео предлагает дать агенту способ проверить свой результат. Представьте, что перед релизом вы поручили ему проверить оплату на телефоне.',
+                'In private Telegram choose /talk lessons → AI habits → Read. The speaker suggests giving an agent a way to check its work. Imagine you asked it to test a payment on a phone before release.'),
+      say: 'The screenshot shows the keyboard covering the Pay button. Would you sign off on the release? Why?',
+      dot: t('Позже учитель предложит пересказать идею и ответить на вопрос в роли руководителя.',
+             'Later the tutor will ask you to retell the idea and make a decision as a team lead.'),
+      memory: t('Откройте «Фразы и грамматика». Попробуйте run a final CHECK — провести последнюю проверку, PAUSE the rollout — приостановить выпуск.',
+                'Open Phrases and grammar. Try two expressions. Run a final CHECK means test once more. PAUSE the rollout means temporarily stop releasing to more users.'),
+      tools: t('Звонок ещё не начался', 'No call yet'), commands: '/talk lessons · /lessons',
+      check: t('Сначала решите, что скажете заказчику. Для своего материала откройте /lesson <id> → Читать. Личные уроки остаются в боте.',
+               'Decide what you would tell the customer. To study your own material use /lesson <id> → Read. Personal lessons stay in the bot.')
+    },
+    rehearse: {
+      action: t('Ответьте вслух или в заметках. Сначала попробуйте сами, затем откройте подсказку или образец. В этом примере платёж завершился ошибкой.',
+                'Try answering out loud or in your notes before opening the hint or model. In this example a payment failed.'),
+      say: 'Tell me about a time an automated check caught a release problem. What was happening, and what did you do first?',
+      dot: t('В разговоре учитель изменит одно условие и даст вам ответить самостоятельно.',
+             'In the call the tutor can change one detail and give you a fresh attempt.'),
+      memory: t('В Telegram нажмите «Следующий вопрос» или «К уроку» → «Примеры ответов». Репетиция не записывает ответ и не меняет прогресс.',
+                'In Telegram choose Next question or Back to lesson → Sample answers. Rehearsal leaves your answers unrecorded and progress unchanged.'),
+      tools: t('Пока без звонка', 'No call yet'), commands: '/talk lessons',
+      check: t('Закройте образец. Попробуйте ответить ещё раз, представив, что завис экран входа.',
+               'Hide the model. Try again, this time imagining that the sign-in screen froze.')
+    },
     before: {
       action: manual
-        ? t('В личном чате бота откройте разминку и план. Перенесите нужные строки в Dot и добавьте просьбу ниже.',
-            'Open the brief and plan in a private bot chat. Paste the relevant lines into Dot with the request below.')
-        : t('Проверьте режим «' + ui[mode] + '» в Telegram. До звонка напишите в чате Dot.',
-            'Check that Telegram shows “' + ui[mode] + '”. Send this in Dot chat before calling.'),
-      say: 'English time. ' + t(
-        (manual ? 'Используй мои заметки.' : 'Получи мой контекст из FluentLoop.') + ' Подготовь собеседование на десять минут о задержке релиза. Дождись моего звонка.',
-        (manual ? 'Use my pasted notes.' : 'Get my FluentLoop context.') + ' Prepare a ten-minute interview about a delayed release. Wait for my call.'),
+        ? t('Нажмите «К уроку» → «Текст для Dot». Перенесите весь запрос в чат Dot. При желании добавьте нужные строки разминки и плана.',
+            'Choose Back to lesson → Text for Dot. Copy the full prompt into Dot chat. Add selected lines from your brief and plan if useful.')
+        : t('Проверьте режим «' + ui[mode] + '» в Telegram. В карточке нажмите «Выбрать для Dot» и отправьте эту фразу в чат Dot до звонка.',
+            'Check that Telegram shows “' + ui[mode] + '”. On the card choose Select for Dot and send this line in Dot chat before calling.'),
+      say: manual ? 'English time. Use my pasted notes. Wait for my call.'
+                  : 'English time. Use my prepared lesson from FluentLoop. Wait for my call.',
       dot: t('Берёт известные уровни грамматики и словаря. Выбирает роль интервьюера, одну задачу и грамматический фокус без входного теста.',
              'Uses the stated grammar and vocabulary levels. Chooses an interviewer role, one task and a grammar focus without a placement test.'),
-      memory: t('Подбирает цель, доступные фразы для разминки и план трёх встреч. Подготовка не создаёт отчёт.',
-                'Selects a goal, available warm-up phrases and a three-session plan. Preparation creates no report.'),
-      tools: read, commands: manual ? '/talk brief · /talk plan' : '/talk connect · /talk plan',
-      check: t('Сверьте тему с планом. Если истории ещё нет, задайте цель сами. Звонок можно начать без разминки.',
-               'Check the topic against your plan. With no history yet, give Dot a goal and skip the warm-up.')
+      memory: manual
+        ? t('Задание можно скопировать без подключения и добавления карточек.', 'Copying a prompt needs no connection or card activation.')
+        : t('Выбранная карточка доступна до 24 часов или до следующего отчёта через подключение, включая черновик. Кнопка «Снять выбор» убирает её из будущих запросов.',
+            'The selection lasts up to 24 hours or until the next connected report, including a draft. Clear selection removes it from future reads.'),
+      tools: read, commands: manual ? '/talk brief · /talk plan' : '/talk connect · /talk lessons',
+      check: t('Дождитесь, пока Dot назовёт тему. Если выбор не виден, перенесите запрос через «Текст для Dot».',
+               'Wait for Dot to name the topic. If the selection is missing, use Text for Dot to paste the prompt.')
     },
     call: {
       action: t('Позвоните из того же чата. Расскажите, что происходило в момент сбоя и какое решение вы приняли.',
@@ -168,7 +208,7 @@ function render() {
         : t('До принятия черновика действует прежний план. После принятия отчёт доступен в личной истории, ошибки требуют отдельной проверки.',
             'Keeps the old plan until you accept the draft. The accepted report appears in private history. Corrections need separate verification.'),
       tools: manual ? 'JSON · programme' : 'record_practice_session · get_practice_receipt',
-      commands: manual ? '/talk import · /talk memory' : '/talk memory · /talk plan',
+      commands: manual ? '/talk import · /talk memory' : '/talk report · /talk memory · /talk plan',
       check: manual
         ? t('В истории должна быть одна запись. Если уже пробовали отправить через Dot, сначала проверьте квитанцию и историю.',
             'Look for one entry. If you already tried sending through Dot, check the receipt and journal before importing.')
@@ -194,6 +234,10 @@ function render() {
                'Compare the warm-up with /talk brief. The weekly review counts assisted and independent answers separately.')
     }
   };
+  const practice = document.getElementById('practice');
+  practice.hidden = step !== 'rehearse';
+  if (practice.hidden) practice.querySelectorAll('details').forEach(item => { item.open = false; });
+  document.getElementById('say').lang = ['reading', 'rehearse', 'before'].includes(step) ? 'en' : lang;
   Object.entries({...ui, ...stages[step]}).forEach(([id, value]) => put(id, value));
 }
 function syncLanguage() {

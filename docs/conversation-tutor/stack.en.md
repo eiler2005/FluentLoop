@@ -26,9 +26,11 @@ Dot report makes no call to those models.
 ```mermaid
 flowchart TD
     A["Clip or topic"] --> D["Dot · plan and voice lesson"]
-    B["Telegram · /talk lesson"] -->|"Copy the prompt"| D
-    B -->|"Approve the pack"| L["Personal lesson · 16 exercises"]
-    M["FluentLoop Memory · MCP"] -->|"Goal, levels and warm-up"| D
+    B["Telegram · /talk lessons"] --> P["Read and rehearse"]
+    P -->|"Text for Dot"| D
+    P -->|"Select for Dot"| M["FluentLoop Memory · MCP"]
+    B -->|"Approve AI habits"| L["Personal lesson · 16 exercises"]
+    M -->|"Selection, goal, levels and warm-up"| D
     D -->|"Authorised recap"| M
     M -->|"Draft or accepted report"| J[("Private journal · SQLite")]
     J -->|"Opted in"| S["APScheduler · every minute"]
@@ -42,7 +44,7 @@ flowchart TD
 This diagram shows a connected lesson. [Practice and manual transfer](source-lessons.en.md)
 also work separately. Recording a conversation does not activate flashcards.
 
-1. **Material.** Open `/talk lesson` or choose a topic with
+1. **Material.** Open `/talk lessons` to read and rehearse or choose a topic with
    `/talk lesson <topic>`. Take the prompt into Dot chat and provide a
    short permitted excerpt if needed. If Dot has only a link and cannot
    access the content, it asks for an excerpt or works from the topic.
@@ -68,7 +70,14 @@ also work separately. Recording a conversation does not activate flashcards.
    phrases. Activating material takes separate approval. A report alone
    leaves grades, levels and card intervals unchanged.
 
-**For a text lesson**, preview the [release decision example](../../src/fluentloop/seeds/talk_lesson_ai_habits.json)
+**What Select for Dot shares.** The next authorised context read can
+return `prepared_lesson`. It contains a short brief from the
+[public catalogue](../../src/fluentloop/talk_preparation.py). Sample answers and
+personal lessons stay out. The [selection](../adr/0021-read-before-speaking.md)
+is tied to this connection for up to 24 hours or until the next connected
+report, including a draft. The learner can clear it earlier.
+
+**For a text lesson**, use `/talk lesson` to preview the [release decision example](../../src/fluentloop/seeds/talk_lesson_ai_habits.json)
 with a paraphrase of the 05:46–06:24 excerpt and original exercises.
 Learners contrast Past Continuous and Past Simple while explaining an
 automated check and how to set clear acceptance criteria. The material enters

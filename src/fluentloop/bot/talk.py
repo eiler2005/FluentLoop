@@ -14,6 +14,7 @@ from fluentloop import talk_auth as auth
 from fluentloop import talk_lesson
 from fluentloop import talk_memory as memory
 from fluentloop import talk_service as service
+from fluentloop.bot import personal_reader, reader
 from fluentloop.bot.handlers import BotReply, InlineButton, handle_add
 from fluentloop.bot.state import StateStore
 from fluentloop.db.models import (
@@ -136,7 +137,7 @@ def _menu() -> BotReply:
             [_button("Разминка", "brief"), _button("Вставить итог", "import")],
             [_button("Моя программа", "plan"), _button("Видео или тема", "lesson")],
             [_button("Итог урока", "report"), _button("Моя память", "memory")],
-            [_button("Обзор недели", "review")],
+            [_button("Уроки с Dot", "lessons"), _button("Обзор недели", "review")],
             [
                 _button("Инструкция для Dot", "teacher"),
                 _button("Связать Dot", "connect"),
@@ -865,7 +866,7 @@ def _number(value: str) -> int:
     return int(value)
 
 
-def _lesson(user: User, topic: str = "") -> BotReply:
+def _lesson(session: Session, user: User, topic: str = "") -> BotReply:
     if topic:
         if len(topic) > 160 or not topic.isprintable():
             return _card(
@@ -886,17 +887,7 @@ def _lesson(user: User, topic: str = "") -> BotReply:
             "if authorised. Keep the link and source text out of the report.",
             [_button("Пример по видео", "lesson")],
         )
-    return _card(
-        talk_lesson.preview_text()
-        + "\n\nДля другой темы напиши /talk lesson Переговоры о сроках. "
-        "Отрывок нового видео можно передать прямо в Dot.",
-        [_button("Текст для Dot", "prompt")],
-        [
-            _button(
-                "Добавить в мои уроки", f"addlesson:{talk_lesson.LESSON_KEY}:{user.id}"
-            )
-        ],
-    )
+    return reader.page(session, user, talk_lesson.LESSON_KEY, "preview")
 
 
 def handle_talk(session: Session, user: User, argument: str = "") -> BotReply:
@@ -909,9 +900,15 @@ def handle_talk(session: Session, user: User, argument: str = "") -> BotReply:
                 return _latest_report(session, user)
             case ["report", "on" | "off" as state]:
                 return _report_notifications(session, user, state == "on")
+            case ["lessons"]:
+                return reader.catalogue(session, user)
+            case ["read"]:
+                return reader.page(session, user, talk_lesson.LESSON_KEY, "book")
+            case ["read", plan]:
+                return personal_reader.display(session, user, _number(plan))
             case ["lesson", *_]:
                 parts = argument.strip().split(maxsplit=1)
-                return _lesson(user, parts[1] if len(parts) == 2 else "")
+                return _lesson(session, user, parts[1] if len(parts) == 2 else "")
             case ["teacher"]:
                 return _card(service.teacher_text(), [_button("Разминка", "brief")])
             case ["brief"]:
@@ -960,6 +957,25 @@ def handle_callback(session: Session, user: User, data: str) -> BotReply:
 
 def _action(session: Session, user: User, parts: list[str]) -> BotReply:
     match parts:
+        case ["topic"]:
+            return _card(
+                "Напиши /talk lesson и тему или ссылку одной строкой. Например, "
+                "/talk lesson Переговоры о сроках. Бот подготовит запрос для Dot. "
+                "Если видео недоступно, передай короткий отрывок прямо в Dot.",
+                [_button("Все уроки", "lessons")],
+            )
+        case ["read", plan]:
+            return personal_reader.display(session, user, _number(plan))
+        case ["read", plan, page]:
+            return personal_reader.display(session, user, _number(plan), _number(page))
+        case ["book" | "language" | "models" | "copy" as view, key]:
+            return reader.page(session, user, key, view)
+        case ["try" | "hint" | "answer" as step, key, index]:
+            return reader.rehearse(key, _number(index), step)
+        case ["choose" | "unpick" as action, key, guard]:
+            return reader.handoff(session, user, key, action, guard)
+        case ["chosen", key]:
+            return reader.handoff(session, user, key, "chosen")
         case ["prompt"]:
             return _card(talk_lesson.dot_prompt(), [_button("К уроку", "lesson")])
         case ["addlesson", key, owner]:

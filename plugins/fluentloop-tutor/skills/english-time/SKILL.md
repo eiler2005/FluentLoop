@@ -50,6 +50,13 @@ FluentLoop supplies limited evidence and stores reports when authorised.
 
 ## Prepare a lesson from a source or topic
 
+When the initial context includes `prepared_lesson`, use that Telegram
+selection unless the learner requests something else. Follow the
+[preparation steps](references/source-lesson.md). Confirm the title and
+one goal in English. On “Wait for my call”, stop there. Resume the same
+lesson when the learner calls. If the requested selection is missing,
+ask for its title or the copyable prompt from `/talk lessons`.
+
 For a video, a transcript, a topic, “Урок по видео” or “English time. AI
 habits”, use the [source lesson template](references/source-lesson.md).
 The built-in AI habits example includes a short paraphrase for offline use.

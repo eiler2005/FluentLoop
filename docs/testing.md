@@ -2,6 +2,18 @@
 
 This page explains the checks used before deploy, commit, and push.
 
+## Telegram reading and Dot
+
+Run `uv run --extra dev pytest -q tests/test_talk*.py tests/test_lesson_reader_entry.py`.
+The tests follow actual Telegram callbacks from the catalogue through a
+question, hint, answer, retry and handoff. They check all three packs,
+message size, private routing, personal search, resumable writing and
+reserved assessment material. The service tests pair fake profiles, read
+the prepared brief twice, rotate grants, cancel or expire a selection
+and submit a draft or final receipt. An open call must keep its reference.
+See the [deployment checks](runbooks/talk-mcp.md#reading-before-a-call)
+for the separate device test.
+
 ## Standard gate
 
 ```bash

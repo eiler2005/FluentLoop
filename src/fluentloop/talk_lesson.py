@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -19,12 +16,105 @@ from fluentloop.lesson_plans import (
 )
 from fluentloop.materials import store_material
 from fluentloop.talk_memory import atomic
+from fluentloop.talk_preparation import RELEASE as _PACK
 
-_PACK = json.loads(
-    (Path(__file__).parent / "seeds/talk_lesson_ai_habits.json").read_text("utf-8")
-)
 LESSON_KEY = _PACK["key"]
 LESSON_TAG = f"talk-lesson:{LESSON_KEY}"
+
+
+def _phrase(chunk: dict[str, str]) -> str:
+    stress = chunk["stress"]
+    return chunk["text"].replace(stress, stress.upper()) + " — " + chunk["ru"]
+
+
+def read_text() -> str:
+    """Keep the interview open so the learner can decide before seeing a model."""
+    source, reading = _PACK["source"], _PACK["reading"]
+    return (
+        f"{_PACK['title']} · 2 минуты\n"
+        f"Фрагмент {source['range']} · {source['url']}\n\n"
+        f"Идея из видео · адаптированный текст\n{reading['idea']}\n\n"
+        "Твоя роль · руководитель команды в вымышленной ситуации\n"
+        f"{reading['setup']} {reading['discovery']} {reading['stakes']}\n\n"
+        "Закрой текст и ответь вслух\n"
+        f"1. {_PACK['comprehension']}\n"
+        f"2. {reading['decision']}\n\n"
+        "В звонке представь, что это уже произошло. Расскажи, что команда "
+        "делала в тот момент (Past Continuous), что случилось и какое решение "
+        "ты принял (Past Simple). Попробуй уложиться в два предложения."
+    )
+
+
+def vocabulary_text() -> str:
+    """Stress marks are models for practice, not pronunciation judgements."""
+    lines = ["Фразы для интервью · выдели голосом слова, написанные заглавными"]
+    for i, chunk in enumerate(_PACK["chunks"], 1):
+        lines.append(f"{i}. {_phrase(chunk)}\n{chunk['example']}")
+    grammar = _PACK["grammar"]
+    lines.extend(
+        [
+            f"{grammar['text']}\n{grammar['example']}",
+            "We were testing — проверка уже шла. The page froze — в этот "
+            "момент страница зависла. Сравни с We tested the new build — "
+            "здесь ты сообщаешь о проверке как о завершённом действии.",
+            "Теперь замени страницу входа на экран оплаты. Как бы ты "
+            "рассказал о проблеме коллеге?",
+        ]
+    )
+    return "\n\n".join(lines)
+
+
+def rounds() -> list[dict[str, str]]:
+    """Three optional rehearsal turns, also used to render the worked examples."""
+    practice = _PACK["practice"]
+    return [
+        {
+            "question": "How would you explain the speaker’s idea to a teammate?",
+            "hint": "Дай коллеге один совет. Начни с глагола в повелительной "
+            "форме и свяжи проверку результата с самостоятельной работой.",
+            "answer": practice["retell"]["answer"],
+            "why": "On its own — самостоятельно. В одном предложении есть и "
+            "действие, и момент, когда агент сможет работать без тебя.",
+        },
+        {
+            "question": _PACK["interview"],
+            "hint": "Ответь в двух предложениях. Покажи фон через was/were + "
+            "глагол с -ing. Для события и первого решения используй Past Simple.",
+            "answer": practice["answer"]["answer"],
+            "why": "Were testing задаёт фон, failed называет событие, I paused "
+            "показывает твоё решение.",
+        },
+        {
+            "question": _PACK["follow_up"],
+            "hint": "Сначала объясни причину решения и его пользу для клиента. "
+            "Затем через I’ll пообещай следующий шаг и назови срок.",
+            "answer": practice["customer"]["answer"],
+            "why": "By noon — не позднее полудня. Клиент знает, когда ждать "
+            "новостей, даже если срок исправления пока неизвестен.",
+        },
+    ]
+
+
+def examples_text() -> str:
+    """Optional models from the pack, distinct from evidence of actual practice."""
+    titles = (
+        "Идея для коллеги",
+        "Собеседование",
+        "Разговор с заказчиком",
+        "Проверка работы ИИ",
+        "Ответственность за релиз",
+    )
+    lines = [
+        "Пять примеров · сначала попробуй сам\n"
+        "Это образцы для тренировки. Просмотр не засчитывается как практика."
+    ]
+    examples = rounds() + _PACK["extra_examples"]
+    for i, (title, turn) in enumerate(zip(titles, examples, strict=True), 1):
+        lines.append(
+            f"{i}. {title}\n{turn['question']}\n“{turn['answer']}”\n{turn['why']}"
+        )
+    lines.append("Отложи примеры. Теперь расскажи о кнопке оплаты своими словами.")
+    return "\n\n".join(lines)
 
 
 def preview_text() -> str:
@@ -43,10 +133,7 @@ def preview_text() -> str:
         "",
         "Фразы для интервью · выделено логическое ударение",
     ]
-    for chunk in _PACK["chunks"]:
-        stress = chunk["stress"]
-        phrase = chunk["text"].replace(stress, stress.upper())
-        lines.append(f"• {phrase} — {chunk['ru']}")
+    lines.extend(f"• {_phrase(chunk)}" for chunk in _PACK["chunks"])
     lines.extend(
         [
             "",
@@ -64,23 +151,23 @@ def dot_prompt() -> str:
     source = _PACK["source"]
     return (
         "English time. Plan a 10-minute IT manager interview. If authorised, "
-        "get my FluentLoop context. Use my goals, grammar, vocabulary and next step. "
+        "get my FluentLoop context and adapt to my goals and levels. "
         "Wait for my call.\n"
-        f"Source {source['url']} ({source['range']}). "
-        f"Paraphrase: {source['summary']} "
-        "Use the note if the clip is unavailable. Never imply you watched it.\n"
-        "English only on the call. Revisit up to three phrases in new contexts. "
-        "Ask one question at a time and wait. "
-        f"Ask: {_PACK['comprehension']} Elicit a short retelling. "
-        f"Then interview me: {_PACK['interview']} "
-        "Listen for Past Continuous for the background and Past Simple for the "
-        f"event and my decision. Follow up: {_PACK['follow_up']} "
-        "Give no model before my attempt. Offer at most one correction per turn. "
-        f"Possible chunks: {', '.join(c['text'] for c in _PACK['chunks'])}.\n"
+        f"Telegram reading based on {source['url']} ({source['range']}). "
+        f"Use this paraphrase without claiming you watched it: {source['summary']} "
+        f"Fictional checkout case: {_PACK['reading']['discovery']}\n"
+        "Speak English only. Revisit up to three prior phrases in new contexts. "
+        "Ask one question at a time and wait. Ask me to retell the idea from "
+        f"memory first. {_PACK['comprehension']} "
+        f"Interview me about the case: {_PACK['interview']} "
+        "Listen for Past Continuous (background) and Past Simple (event, decision). "
+        f"{_PACK['follow_up']} "
+        "No model before my attempt. At most one correction per turn. "
+        f"Options: {', '.join(c['text'] for c in _PACK['chunks'])}.\n"
         "On “Let's wrap up”, close in 20 seconds. Write a bilingual recap in chat "
-        "with stress, actual help, one goal and a revised plan. If permitted, "
-        "save only the practice report and verify its receipt. Never send source "
-        "text or count preparation as practice."
+        "with stress, help, one goal and a revised plan. If authorised, save only "
+        "actual practice and verify its receipt. Exclude source text, reading and "
+        "unpractised models."
     )
 
 

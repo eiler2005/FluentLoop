@@ -113,10 +113,15 @@ try two or three available expressions before hearing a model.
 
 ## What comes next
 
-Try the [AI habits video lesson](source-lessons.en.md) or bring a short
-permitted TED excerpt. Identify the main claim, retell the argument and
-respond to a sceptical stakeholder. Use `/talk report` to see the latest
-result. Try the same grammar pattern during a negotiation the next day.
+Open `/talk lessons` and choose [one of three video-based situations](source-lessons.en.md).
+Start with **AI habits**. Read the text and phrases, then try the rehearsal
+before looking at the sample answers. Choose **Select for Dot** and send
+“English time. Use my prepared lesson from FluentLoop. Wait for my call.”
+With no connection, use **Text for Dot** instead. Call once Dot is ready.
+
+Use `/talk report` to see where you needed help. On another day explain a
+decision to your director in **Project update** or agree on a trial with
+a vendor in **Negotiation**. Select the card for the new conversation.
 
 ## How the components work together
 

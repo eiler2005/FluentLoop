@@ -7,6 +7,12 @@ All notable changes to FluentLoop are recorded here. Format follows
 ## [Unreleased]
 
 ### Added
+- [FluentLoop Tutor 0.5.0](docs/conversation-tutor/source-lessons.en.md)
+  connects Telegram preparation to a Dot call. Browse `/talk lessons`,
+  read a case, study five expressions and a grammar point, try three questions
+  and reveal worked answers on demand. Pick a public lesson for the next
+  call or copy its prompt. Search personal plans with `/lessons` and resume
+  today's unfinished written lesson. [По-русски](docs/conversation-tutor/source-lessons.md).
 - [FluentLoop Tutor 0.4.0](docs/conversation-tutor/source-lessons.en.md)
   prepares clip and topic lessons. The AI habits example includes a private,
   optional 16-exercise lesson through `/talk lesson`. Open the latest result

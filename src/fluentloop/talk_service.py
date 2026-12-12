@@ -355,6 +355,10 @@ def revisit_chunk(
 def brief_text(session: Session, user: User, *, now: datetime | None = None) -> str:
     data = context(session, user, utc(now or utc_now()), 10, "")
     lines = [f"English time · {data['minutes']} min · {data['level_goal']}"]
+    if prepared := data.get("prepared_lesson"):
+        lines.append(f"Prepared lesson: {prepared['title']} · {prepared['grammar']}")
+        lines.append(prepared["idea"])
+        lines.append("Try a new situation with: " + ", ".join(prepared["phrases"]))
     if data["last_chunks"]:
         lines.append("Warm-up: " + " / ".join(c["text"] for c in data["last_chunks"]))
     if data["next_goal"]:

@@ -270,6 +270,28 @@ Test in-call access and automatic execution on hang-up separately.
 
 ## Clip lesson and private notice check
 
+### Reading before a call
+
+1. Ship identical `talk_preparation.py`, `talk_context.py` and both
+   `seeds/talk_lesson_ai_habits.json` and `seeds/talk_readers.json` to the
+   bot and bridge. Verify the bridge can import its catalogue before changing
+   the bot. Tutor 0.5.0 reads the optional field. Older clients can still
+   use the copyable prompt. No migration or extra OAuth scope is needed.
+2. With a paired test account, open `/talk lessons` and rehearse a question.
+   Verify that no personal plan, notification or practice attempt appeared.
+   Select a pack. Two context reads should return the same editorial brief.
+   Cancel the choice and check that another read omits `prepared_lesson`.
+3. Select a different card. Ask Dot in text to use the prepared lesson
+   and wait for a call. Verify the title, then place the call manually.
+   Check for a changed detail and a pause before giving a model. After
+   wrap-up check the receipt and verify the selection has expired. Avoid
+   synthetic writes to a real learner's profile.
+4. On failure check both catalogue versions, the active grant, age and next
+   connected report. Revert to the previous matched images if necessary.
+   Earlier versions ignore the optional preference. Keep the database intact.
+
+### Approval and receipt
+
 1. In a private test chat open `/talk lesson`, then the prompt for Dot.
    The preview must not create active items or a receipt. Test activation
    on a disposable account only. The same approval twice returns one plan.

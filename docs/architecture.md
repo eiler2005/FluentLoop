@@ -3,7 +3,7 @@
 > **Status:** v0.3 — MVP foundation (EPIC-01..14), learning-engine roadmap
 > (EPIC-16..21), and EPIC-22..29 extensions are implemented; EPIC-30 lexical
 > integration is undergoing release verification. EPIC-31 supports private
-> Telegram reports and an optional Dot pilot. ADRs 0002-0020 are
+> Telegram reports and an optional Dot pilot. ADRs 0002-0021 are
 > Accepted (0009 reserved). Schema specifics
 > for individual epics live in those epic files.
 
@@ -341,6 +341,24 @@ tools during a call or trigger delivery automatically at hang-up requires
 separate device checks. A chat summary alone cannot confirm a write.
 
 ### Source material and Telegram reports
+
+[ADR-0021](adr/0021-read-before-speaking.md) connects private reading to
+the next conversation. The Telegram bot serves `/talk lessons` from the
+[release lesson](../src/fluentloop/seeds/talk_lesson_ai_habits.json)
+and [two further exercises](../src/fluentloop/seeds/talk_readers.json).
+Callbacks address a card, view and question. Reading or revealing an answer
+does not start a session. The personal reader checks ownership, active
+status and visibility each time. It excludes adaptive and reserved items.
+
+An explicit selection writes a versioned key, grant guard, timestamp and
+report cursor to `User.preferences_json["talk_preparation"]` under the
+existing write lock. [The resolver](../src/fluentloop/talk_preparation.py)
+projects only editorial fields into `get_practice_context.prepared_lesson`.
+The bot and bridge must ship the same catalogue. Reads check the current
+grant, a 24-hour limit and any later connected report, including drafts.
+A cancelled or stale selection yields no field. The operation preserves the
+report notification cursor, journal revision and any open session reference.
+No database migration or new tool is required.
 
 [ADR-0020](adr/0020-source-lessons.md) reuses the five existing MCP tools.
 The bot previews a [versioned lesson](../src/fluentloop/seeds/talk_lesson_ai_habits.json)

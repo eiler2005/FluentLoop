@@ -1,0 +1,128 @@
+[
+  {
+    "key": "brief-v1",
+    "situation": "A support lead revised a brief after the first weekly report listed every ticket.",
+    "title": "Project update · A clearer brief",
+    "range": "03:07–03:30",
+    "url": "https://www.youtube.com/watch?v=3BFMS3Wirq8&t=187s",
+    "text": "The speaker suggests giving an AI agent enough background to understand a short request. It helps to explain the limits and describe a good result before work starts.\n\nImagine you lead a support team. Yesterday you asked an agent to prepare a weekly report. The first draft listed every ticket, so the main problems were hard to find. You changed the brief. You asked for the three most common problems, one example of each and no customer names. The agent produced a one-page report. Your team used it to choose the first problem to fix.",
+    "summary_ru": "Идея видео — короткое задание работает лучше, когда агент знает цель, ограничения и признаки готового результата.\nУчебная ситуация — ты руководишь поддержкой. Объясни, как изменил задание на подготовку отчёта и что это дало команде.",
+    "grammar": "Past Simple",
+    "rule_ru": "Для статуса проекта назови завершённые действия и результат. В утверждении поставь глагол в прошедшее время. We changed the brief. We chose a priority. После didn’t верни начальную форму. We didn’t change the deadline. В вопросе с did тоже нужна начальная форма. What did you change?",
+    "chunks": [
+      {
+        "text": "spell out the constraints",
+        "ru": "чётко обозначить ограничения",
+        "stress": "constraints",
+        "example": "We had to spell out the constraints before the agent started."
+      },
+      {
+        "text": "agree on what done looks like",
+        "ru": "договориться, когда задачу можно считать выполненной",
+        "stress": "done",
+        "example": "It took us ten minutes to agree on what done looks like."
+      },
+      {
+        "text": "leave out customer names",
+        "ru": "не указывать имена клиентов",
+        "stress": "names",
+        "example": "I asked the agent to leave out customer names."
+      },
+      {
+        "text": "narrow it down to",
+        "ru": "сократить список до",
+        "stress": "down",
+        "example": "We had a long list and decided to narrow it down to three options."
+      },
+      {
+        "text": "meet the deadline",
+        "ru": "уложиться в срок",
+        "stress": "deadline",
+        "example": "We cut one section to meet the deadline."
+      }
+    ],
+    "rounds": [
+      {
+        "question": "Why was the second report easier to use?",
+        "hint": "Сравни две версии. В Past Simple назови, что содержала первая и чем помогла вторая.",
+        "answer": "The first report listed every ticket. The second showed the three main problems, so we chose one to fix first.",
+        "why": "Сначала понятно, что мешало команде. После so звучит конкретный результат. Chose — прошедшая форма choose."
+      },
+      {
+        "question": "I’m your director. What did you change in the brief, and what happened next?",
+        "hint": "Отвечай от лица руководителя. Скажи, что попросил включить и что убрать. Закончи результатом для команды.",
+        "answer": "I asked the agent to focus on three problems and leave out customer names. We got a one-page report and picked our top priority.",
+        "why": "I asked показывает твой вклад. После asked the agent две задачи связаны через and. Got и picked передают результат."
+      },
+      {
+        "question": "Now imagine the director moved the deadline to noon. What did you cut, and what did you keep?",
+        "hint": "Предложи свой компромисс. Назови одно изменение и одно требование, которое сохранил. Используй didn’t с начальной формой.",
+        "answer": "I dropped the examples to meet the deadline. I didn’t change the rule about customer names.",
+        "why": "Ты объяснил пользу сокращения и сохранил важное ограничение. В didn’t change прошедшее время уже выражено словом didn’t."
+      }
+    ]
+  },
+  {
+    "key": "pilot-v1",
+    "situation": "A vendor cites a 95% score. You need to test whether its tool can spot urgent support tickets.",
+    "title": "Negotiation · A small pilot",
+    "range": "08:23–08:51",
+    "url": "https://www.youtube.com/watch?v=3BFMS3Wirq8&t=503s",
+    "text": "The speaker suggests checking how well an AI tool handles a small task from your own work. A high score on a general test may tell you very little about that task.\n\nImagine a vendor offers your support team a tool with a score of 95 percent. Your main concern is whether it can spot urgent requests. You have twenty sample tickets with all personal details removed. Ten need immediate attention. The other ten can wait. Before you buy the tool, you want a short trial and a clear way to judge the result.",
+    "summary_ru": "Идея видео — полезно дополнить общий рейтинг модели небольшой проверкой на задаче из своей работы.\nУчебная ситуация — поставщик показывает высокий балл. Выясни, как его получили, и договорись об условиях проверки на обращениях в поддержку.",
+    "grammar": "Indirect questions",
+    "rule_ru": "Сравни прямой вопрос «How did you test it?» и вежливую просьбу «Could you tell me how you tested it?». После how верни порядок слов «кто + что сделал» и перенеси прошедшее время с did на глагол tested. Если ждёшь «да» или «нет», используй whether. Could you confirm whether we can try it?",
+    "chunks": [
+      {
+        "text": "run a pilot",
+        "ru": "провести пробное внедрение",
+        "stress": "pilot",
+        "example": "We’d like to run a pilot with one team first."
+      },
+      {
+        "text": "spot urgent requests",
+        "ru": "распознавать срочные обращения",
+        "stress": "urgent",
+        "example": "Can the tool spot urgent requests in a long queue?"
+      },
+      {
+        "text": "test the tool on our own data",
+        "ru": "проверить инструмент на своих данных",
+        "stress": "own",
+        "example": "Could we test the tool on our own data this week?"
+      },
+      {
+        "text": "agree on a pass mark",
+        "ru": "согласовать минимальный результат для успешной проверки",
+        "stress": "pass",
+        "example": "Let’s agree on a pass mark before the trial."
+      },
+      {
+        "text": "review the results together",
+        "ru": "вместе разобрать результаты",
+        "stress": "together",
+        "example": "Could you tell me when we can review the results together?"
+      }
+    ],
+    "rounds": [
+      {
+        "question": "Why do you need a trial if the tool scored 95 percent?",
+        "hint": "Объясни, чего не видно из рейтинга. После We need to know добавь whether и назови задачу команды.",
+        "answer": "We need to know whether the tool can spot urgent requests. The general score doesn’t tell us that.",
+        "why": "Ты назвал конкретный риск. После whether подлежащее the tool стоит перед can, как в утверждении."
+      },
+      {
+        "question": "I’m the vendor. What would you like to know about our test before you decide?",
+        "hint": "Вежливо узнай, как измерили результат и можно ли проверить продукт на своих данных. Для второго вопроса используй whether.",
+        "answer": "Could you explain how you measured that score? I’d also like to know whether we can test the tool on our own data.",
+        "why": "Ты выясняешь метод оценки и предлагаешь следующий шаг. Внутри первого вопроса стоит how you measured без did."
+      },
+      {
+        "question": "We only have one afternoon for a trial. What result would you accept, and when should we meet?",
+        "hint": "Задай порог для десяти срочных обращений и ограничь число ложных тревог. Предложи время разбора через Could you confirm whether…",
+        "answer": "Let’s agree on a pass mark of nine out of ten urgent tickets, with at most one false alarm. Could you confirm whether we can review the results together at four?",
+        "why": "Порог учитывает и пропущенные обращения, и ложные тревоги. После whether we can ты предлагаешь конкретное время и просишь подтверждения."
+      }
+    ]
+  }
+]

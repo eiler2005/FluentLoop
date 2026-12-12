@@ -266,6 +266,11 @@ Telegram remains the primary interface for daily practice.
     grammar pattern and a few reusable expressions. Preview a curated lesson
     before adding it to text practice. Offer the latest private report and
     optional notification when a connected recap arrives.
+21. Browse and read before speaking. In private Telegram, offer a short
+    text, bilingual expressions, grammar in context and model answers.
+    Let learners rehearse before revealing a hint or example, choose a
+    prepared topic for the next call and practise independently in writing.
+    Reading, revealing answers and preparing a call do not earn credit.
 ```
 
 ### P2 — future

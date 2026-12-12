@@ -8,6 +8,27 @@
     "range": "05:46–06:24",
     "summary": "The narrator argues that a team can delegate more work to an AI agent when the agent has an observable way to tell whether it succeeded. For example, it could show how a page renders on a phone."
   },
+  "reading": {
+    "idea": "When you delegate a task to an AI agent, how do you know the job is done? The speaker suggests giving the agent a test it can pass or fail. A screenshot, for example, can show what a customer sees on a phone.",
+    "setup": "It’s Friday morning. You lead a team that’s about to release a new checkout page. Everything looks fine on a laptop. You ask the agent to run a final check on a phone.",
+    "discovery": "The screenshot shows the keyboard covering the Pay button.",
+    "stakes": "Your biggest customer expects the update in an hour. The team is waiting for your decision.",
+    "decision": "Would you sign off on the release? Why?"
+  },
+  "extra_examples": [
+    {
+      "question": "How do you verify the results of AI-generated work?",
+      "hint": "Опиши привычный процесс в Present Simple. Сначала назови критерий, затем объясни, с чем сравниваешь результат.",
+      "answer": "I set clear acceptance criteria before I give the agent a task. Then I run a final check using a case where I already know the right answer.",
+      "why": "Before и then показывают порядок действий. Пример с известным ответом помогает понять, как именно ты проверяешь результат."
+    },
+    {
+      "question": "Would you trust an AI agent to approve a release? Why?",
+      "hint": "Начни с короткого решения. Через I’d объясни, кому поручишь проверку и кто будет отвечать за выпуск.",
+      "answer": "No, I’d ask the team lead to sign off on the release. The agent can flag failed checks, and the lead can weigh the risks for customers.",
+      "why": "Sign off on означает дать окончательное одобрение. Ты разделяешь ответственность и объясняешь, зачем при принятии решения нужен человек."
+    }
+  ],
   "comprehension": "What makes a check useful when you delegate work?",
   "interview": "Tell me about a time an automated check caught a release problem. What was happening, and what did you do first?",
   "follow_up": "The customer needs the update today. How would you explain your decision?",
