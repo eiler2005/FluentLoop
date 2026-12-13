@@ -73,6 +73,24 @@ def _write(session, user, data, now=_NOW, auto=True):
     )
 
 
+@pytest.mark.parametrize(
+    ("outcome", "cue"), [("unaided", "+1"), ("assisted", "without the earlier hint")]
+)
+def test_brief_uses_only_the_eligible_next_task(db_session, learner, outcome, cue):
+    data = _report(db_session, learner)
+    plan = data["programme"]
+    plan["last_session"].update(challenge="core", outcome=outcome)
+    plan["next_sessions"][0] = _TASK
+    _write(db_session, learner, data)
+    brief = _context(db_session, learner, _LATER)["lesson_brief"]
+    assert brief["target"] == _TASK and cue in brief["challenge"]
+    assert data["topic"] not in str(brief) and data["success"] not in str(brief)
+    assert cue in talk_service.brief_text(db_session, learner, now=_LATER)
+    set_programme(db_session, learner, None, now=_LATER)
+    cleared = _context(db_session, learner, _LATER)["lesson_brief"]
+    assert cleared["target"] is None and cue not in cleared["challenge"]
+
+
 def test_private_starting_plan_before_practice(db_session, learner):
     s = db_session
     other = User(telegram_user_id=1)
@@ -245,6 +263,7 @@ def test_no_placement_and_no_inferred_levels(db_session, learner):
         {"next_sessions": [_TASK, _TASK, {**_TASK, "text": "private note"}]},
         {"next_sessions": [_TASK, _TASK, {**_TASK, "grammar": "anything"}]},
         {"last_session": {**_TASK, "outcome": "mastered"}},
+        {"last_session": {**_TASK, "outcome": "echo", "challenge": "advanced"}},
     ],
 )
 def test_reject_unsafe_programme_before_writing(db_session, learner, changes):

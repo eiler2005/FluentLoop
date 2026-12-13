@@ -396,6 +396,16 @@ the claim can lose the notice. The journal and receipt remain available.
 `/talk report off` removes the cursor. The message has a button to open the
 report privately and omits the topic, phrases and corrections.
 
+[ADR-0023](adr/0023-speaking-journal.md) adds the private `/talk journal`
+alias. A validated `programme.last_session.challenge` distinguishes a simplified,
+core or stretch task from the help received. Review joins observations by skill,
+grammar and challenge across distinct learner-local dates. Only authorised
+reviews return those aggregates. The pre-call `lesson_brief` projects the
+eligible task, warm-up and feedback cues. MCP adds the effective write mode
+and private notice setting after grant and OAuth checks. The live write can
+omit the end timestamp, in which case the first write fixes it for retries.
+An explicit finish starts this work. The bot receives no hang-up event.
+
 ### Plan selection and evidence
 
 Dot owns the full course outline, voice conversation and analysis. The

@@ -7,6 +7,10 @@ All notable changes to FluentLoop are recorded here. Format follows
 ## [Unreleased]
 
 ### Added
+- FluentLoop Tutor 0.7.0 checks the delivery mode before teaching and starts
+  one authorised save on Finish. Check missing recaps in the same chat.
+  The private `/talk journal` shows task difficulty and next steps, with
+  7- and 30-day comparisons for comparable attempts on distinct days.
 - [FluentLoop Tutor 0.6.0](docs/conversation-tutor/free-discussion.md)
   opens a discussion on a chosen subject. Dot contributes stories and
   arguments, plans the next 10–15 minutes as you speak and checks earlier

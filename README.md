@@ -3,7 +3,7 @@
 [![CI](https://github.com/eiler2005/FluentLoop/actions/workflows/ci.yml/badge.svg)](https://github.com/eiler2005/FluentLoop/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![FluentLoop Tutor](https://img.shields.io/badge/FluentLoop%20Tutor-0.6.0-315D47)](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
+[![FluentLoop Tutor](https://img.shields.io/badge/FluentLoop%20Tutor-0.7.0-315D47)](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
 
 **Practise English with Dot in ChatGPT and a self-hosted Telegram bot.**
 Discuss a subject you care about, rehearse a job interview or practise a negotiation.
@@ -54,7 +54,7 @@ you picked up earlier?
 | Discuss a topic | “English time. Let’s talk about…” | A discussion shaped by your replies |
 | Prepare for a call | `/task` or `/talk lessons` | [Three video-based lessons](#turn-38-seconds-of-video-into-a-ten-minute-interview) with examples and rehearsal prompts |
 | Rehearse an interview | [Try the interview](#try-a-ten-minute-interview) | Feedback on a real decision and the grammar you used |
-| Review speaking practice | `/talk report` or `/talk memory` | A private recap and examples you can correct or revisit |
+| Review speaking practice | `/talk report` or `/talk journal` | See what to revisit and compare similar tasks over 7 or 30 days |
 | Practise writing | `/study` in simple mode | One question at a time, optional writing and feedback |
 | Work on vocabulary | `/setup` in advanced mode | Word cards, spaced reviews and quizzes |
 
@@ -185,6 +185,17 @@ and the next warm-up in isolated databases. In-call tool access and automatic wo
 hang-up still need device checks. A written Dot recap alone does not confirm
 a save. On timeout, ask Dot to check `get_practice_receipt` for the original
 lesson and compare with `/talk memory`.
+
+**Before your call**, Dot checks the speaking plan, available warm-up targets
+and whether this connection can save a recap. See `/talk brief` for the
+opening instructions. Say **Finish** to start delivery before you hang up.
+If nothing appears, ask in the original call chat “Check and save this
+lesson in FluentLoop.” Check the date in `/talk report` before importing.
+
+Open **Lesson journal** with `/talk journal` or `/talk memory`. Difficulty
+belongs to the task. Help belongs to the attempt. The 7- and 30-day
+views compare the same skill, grammar and challenge across distinct days.
+Older lessons may have no difficulty label.
 
 ## Text practice in Telegram
 

@@ -1243,7 +1243,24 @@ learner expressed independently, what needed help and what to practise next.
 
 Leave a short spoken recap in English and a written recap in the same chat.
 Include five to seven chunks when available, Russian meanings, suggested
-sentence stress, actual corrections and one next goal.
+sentence stress, actual corrections and one next goal. Show what to revisit
+and whether the recap was saved, needs approval or remains unconfirmed.
+After a call, let the learner check and recover a missing result in the
+original conversation without starting another lesson or duplicating evidence.
+Keep personal notifications optional. An older recap must show its date clearly.
+
+Before a lesson, give the tutor brief instructions for the opening task,
+the degree of support and how to return one recap. If the learner has
+authorised saving, start that work when they finish the lesson. Resolve
+the result in the same conversation even if delivery has to continue in
+text after a call. Never rely on disconnect alone.
+
+Give the learner a private lesson journal. Show what they practised, how
+challenging the main task was relative to their current practice, what
+they did independently and what to revisit. Compare attempts on different
+days at the same skill, grammar focus and challenge. Make gaps visible.
+A more demanding task can need help even when progress is real. Keep
+these observations separate from assessed language levels.
 
 With memory enabled, the tutor can revisit a specific correction or requested
 expression in a new situation, even after a gap. A single example

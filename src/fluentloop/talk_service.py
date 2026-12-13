@@ -32,6 +32,7 @@ from fluentloop.talk_import import parse_import
 from fluentloop.talk_schema import MAX_BYTES, Report, utc
 from fluentloop.vocab_loop import local_date
 
+REPORT_AFTER_ID = "talk_report_after_id"
 _TTL = timedelta(hours=24)
 _INVALID = "Занятие недоступно. Запросите новый контекст."
 _DUPLICATE = "Такой итог уже передавался. Проверьте /talk memory."
@@ -79,6 +80,32 @@ def _read_reference(
     return issued, version
 
 
+def _lesson_brief(data: dict) -> dict:
+    """Derive a teaching cue strictly from the already permitted projection."""
+    plan = data["programme"]
+    last = plan.get("last_session") if plan else None
+    target = plan["next_sessions"][0] if plan else None
+    cue = "Start at the learner's level. Let them try before offering help."
+    if last and target and all(last[k] == target[k] for k in ("skill", "grammar")):
+        if last["outcome"] == "unaided":
+            cue = "Change the situation. Add one demand (+1) after independent use."
+        elif last["outcome"] in ("assisted", "echo", "needs_help"):
+            cue = "Keep the same demand. Try a new situation without the earlier hint."
+    return {
+        "opening": (
+            "Elicit the warm-up phrases one at a time without saying them first."
+            if data["last_chunks"]
+            else "Open with a concrete idea in the requested topic or role."
+        ),
+        "target": target,
+        "challenge": cue,
+        "feedback": (
+            "Respond to meaning first. Practise 2–3 phrases and one grammar contrast "
+            "in natural pauses. Revisit without a cue. Continue until asked to finish."
+        ),
+    }
+
+
 def get_practice_context(
     session: Session,
     user: User,
@@ -90,11 +117,13 @@ def get_practice_context(
 ) -> dict:
     current = utc(now or utc_now())
     version = talk_memory.revision(session, user)
+    data = context(session, user, current, minutes, topic)
     return {
+        "lesson_brief": _lesson_brief(data),
         "session_ref": _reference(user, connection, current, version),
         "expires_at": (current.replace(microsecond=0) + _TTL).isoformat(),
         "memory_version": version,
-        **context(session, user, current, minutes, topic),
+        **data,
     }
 
 
@@ -203,8 +232,17 @@ def record_practice_session(
     *,
     auto_log: bool,
     now: datetime | None = None,
+    immediate: bool = False,
 ) -> dict:
     current = utc(now or utc_now())
+    if immediate and "ended_at" not in report:
+        # The MCP write transaction holds BEGIN IMMEDIATE. Use the same timestamp
+        # on replay, then revalidate the reference, entire digest and owner below.
+        ref = report.get("session_ref", "")
+        _read_reference(ref, user, connection, current)
+        previous = _lookup(session, user, ref)
+        end = utc(previous.ended_at) if previous is not None else current
+        report = {**report, "ended_at": end.isoformat()}
     try:
         if len(json.dumps(report, ensure_ascii=False).encode()) > MAX_BYTES:
             raise ValueError
@@ -354,7 +392,12 @@ def revisit_chunk(
 
 def brief_text(session: Session, user: User, *, now: datetime | None = None) -> str:
     data = context(session, user, utc(now or utc_now()), 10, "")
+    brief = _lesson_brief(data)
     lines = [f"English time · first {data['minutes']} min · goal {data['level_goal']}"]
+    if target := brief["target"]:
+        task = " · ".join(target[k] for k in ("scenario", "skill", "grammar"))
+        lines.append("Suggested task · " + task.replace("_", " "))
+    lines.extend([brief["opening"], brief["challenge"], brief["feedback"]])
     if prepared := data.get("prepared_lesson"):
         lines.append(f"Prepared lesson: {prepared['title']} · {prepared['grammar']}")
         lines.append(prepared["idea"])
@@ -367,9 +410,10 @@ def brief_text(session: Session, user: User, *, now: datetime | None = None) -> 
         lines.append("Focus options: " + " / ".join(f["target"] for f in data["focus"]))
     lines.append("Topics: " + " / ".join(data["topics"]))
     lines.append(
-        "Follow my chosen topic. Let me try before giving me the phrase. "
-        "Use English. Clarify grammar in Russian only on request, then resume "
-        "in English. Keep going until I ask to finish."
+        "Follow my chosen topic. Use English. Clarify grammar in Russian only "
+        "on request, then resume in English. On Finish, give one recap with what "
+        "to practise next. If authorised, submit it and check the receipt. "
+        "Otherwise give me one block for /talk import."
     )
     return "\n".join(lines)
 
@@ -381,7 +425,10 @@ def get_practice_review(
 
 
 def review_text(session: Session, user: User, days: int = 7) -> str:
-    data = get_practice_review(session, user, days)
+    return format_review(get_practice_review(session, user, days), days)
+
+
+def format_review(data: dict, days: int) -> str:
     counts = data["checks"]
     return (
         f"Разговорная практика · {days} дней\n"

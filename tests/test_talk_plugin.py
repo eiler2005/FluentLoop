@@ -22,7 +22,7 @@ STAMP = datetime(2026, 12, 12, 12, tzinfo=UTC)
 def test_tutor_package_is_standalone_and_contains_no_connection():
     manifest = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
     assert manifest["name"] == PLUGIN.name
-    assert manifest["version"] == "0.6.0"
+    assert manifest["version"] == "0.7.0"
     assert manifest["$schema"].endswith("/1.0.0/plugin.schema.json")
     interface = manifest["extensions"]["com.openai"]["interface"]
     assert 0 < len(interface["shortDescription"]) <= 30
@@ -61,6 +61,37 @@ def test_discussion_rules_and_scenario_travel_together():
     schema = _TOOLS["record_practice_session"].schema.model_json_schema()
     for name in ("SessionPlan", "SessionResult"):
         assert "discussion" in schema["$defs"][name]["properties"]["scenario"]["enum"]
+
+
+def test_missing_recap_cues_link_to_receipt_and_recovery_steps():
+    skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    _, metadata, instructions = skill.split("---", 2)
+    for cue in ("Где отчёт за урок", "Мы закончили лекцию", "В Telegram пусто"):
+        assert cue.casefold() in metadata.casefold()
+        assert cue.casefold() in instructions.casefold()
+    assert "Что доучить" in instructions
+    assert "lesson_brief" in instructions and "record_practice_session" in instructions
+    assert "/talk journal" in instructions
+    plan = (SKILL / "references" / "programme.md").read_text(encoding="utf-8")
+    assert "last_session.challenge" in plan
+    for difficulty in ("support", "core", "stretch"):
+        assert f"`{difficulty}`" in plan
+    assert "(references/recap.md#recover-after-a-call)" in instructions
+
+    recap = (SKILL / "references" / "recap.md").read_text(encoding="utf-8")
+    recovery = recap.split("## Recover after a call", 1)[1]
+    for marker in (
+        "Без обмена",
+        "get_practice_receipt",
+        "session_ref",
+        "recorded",
+        "pending",
+        "missing",
+        "/talk report",
+        "/talk memory",
+        "/talk import",
+    ):
+        assert marker in recovery
 
 
 def test_source_lesson_matches_telegram_pack_and_preserves_delivery_rules():

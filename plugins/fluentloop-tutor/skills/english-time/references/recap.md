@@ -40,14 +40,18 @@ have the learner check `/talk memory` first.
 
 ## Only with a separately connected FluentLoop server
 
-If the user enabled writing and a session reference was obtained before
-practice, use the actual tool definition of `record_practice_session`.
+If the user enabled writing and this lesson has its original reference,
+use the actual tool definition of `record_practice_session`.
 Include the revised `programme` if supported, with three future steps
 and an optional `last_session` per [programme compatibility](programme.md).
 If the connected version cannot accept the plan,
 offer the manual JSON report instead of silently losing the programme.
-Keep the same reference for this lesson. Supply a reliable end timestamp
-with timezone. Separate offered examples from the learner's own uses and
+Keep the same reference for this lesson. At an immediate live finish, if
+the tool makes `ended_at` optional and no reliable clock is available,
+omit that field so the server fixes the time. For a delayed delivery use
+the actual end timestamp with timezone. Never guess. After a successful
+write use the matching receipt, show the result and the private journal
+command. Separate offered examples from the learner's own uses and
 mark hints honestly. Keep identical chunk text once. Describe a move from
 prompted to independent use in `success` when supported by a later attempt.
 Include up to three distinct `checks` only for actual attempts at reviewed
@@ -65,10 +69,35 @@ assisted attempts. An example in preparation is not evidence. Keep one
 short grammar contrast in the written recap and use the programme's
 actual grammar code for the session. Do not make up extra report fields.
 
-On a lost response check `get_practice_receipt` with the same reference.
-Retry the identical submission once only for `missing`. Say “recorded”
-only on a matching receipt. For `pending` ask the learner to review the draft.
-Otherwise say delivery is uncertain and check history before reimport.
+## Recover after a call
+
+Keep “Без обмена” local. With permission, use the following steps for a
+follow-up, repeated finish or lost response.
+
+1. Locate the original lesson in this chat. Check `get_practice_receipt`
+   with its original `session_ref` before any recovery write. Never ask
+   the learner to paste a reference. A weekly review, a silent Telegram
+   chat or a call card cannot tell you whether this report was received.
+2. On `recorded`, say “Сохранено в FluentLoop”. On `pending`, say
+   “Черновик в FluentLoop” and point to “Сохранить отчёт” in the matching
+   draft. In both cases stop writing. The latest is in `/talk report`,
+   and `/talk memory` lists reports by date and topic. Never claim the
+   Telegram notification arrived just because the journal has the report.
+   The learner can opt in to future private buttons via `/talk report on`.
+3. On `missing`, report the gap. A request to check alone stops here.
+   For an authorised finish or request to save, if nothing was submitted
+   and actual practice is available, submit the recap once with the
+   original reference and reliable end time. After a lost response, check
+   the receipt first and retry the identical submission once only for
+   `missing`. Keep the original timestamp. Report the resulting status.
+4. If the reference is absent, expired, disputed or the result remains
+   uncertain, do not guess a timestamp or retry blindly. Check the matching
+   date and topic in `/talk memory` before manual import. If absent and the
+   lesson evidence is available, give one copyable recap for `/talk import`.
+   If the lesson itself is missing, ask for the written recap or a few
+   anonymised attempts, including where help was needed. Never reconstruct
+   a performance from a topic, the programme or earlier sessions.
+
 On an explicit review request with access, use `get_practice_review` for
 7 or 30 local days. Report sample sizes and distinguish assisted use,
 unaided use, echo, valid alternatives and missing evidence.

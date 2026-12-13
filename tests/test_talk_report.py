@@ -3,7 +3,7 @@
 import json
 import logging
 from dataclasses import replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from inspect import iscoroutinefunction
 
 import pytest
@@ -37,6 +37,9 @@ def test_open_report_and_distinguish_help_before_review(db_session, owner, mode)
     assert "talk:report" in _buttons(menu)
     empty = _tap(db_session, owner, menu, "report")
     assert "Отчётов пока нет" in empty.text and "/talk report on" in empty.text
+    assert "В исходном чате звонка" in empty.text
+    assert "Где отчёт за урок? Проверь и сохрани итог в FluentLoop" in empty.text
+    assert "/talk memory" in empty.text and "/talk import" in empty.text
     data = json.loads(talk_service.teacher_text().splitlines()[-1])
     data["programme"]["last_session"].update(
         grammar="past_continuous", outcome="needs_help"
@@ -44,6 +47,7 @@ def test_open_report_and_distinguish_help_before_review(db_session, owner, mode)
     data.update(
         success="Explained the decision.",
         next_goal="Describe the incident without a cue.",
+        revisit=["Keep it short.", "We ran a trial."],
         chunks=[
             {
                 "text": "We had a fallback.",
@@ -71,6 +75,7 @@ def test_open_report_and_distinguish_help_before_review(db_session, owner, mode)
         "We had a fallback. · самостоятельно",
         "У нас был запасной вариант.",
         "Ударение · fallback",
+        "Что доучить · Keep it short. / We ran a trial.",
         "Keep it short. · повтор за учителем",
         "Take your time. · пример учителя",
         "We ran a trial. · с подсказкой",
@@ -142,6 +147,32 @@ def test_latest_by_lesson_time_respects_owner_and_erasure(db_session, owner, set
     assert "Earlier" in latest.text and "Other" not in latest.text
 
 
+def test_missing_today_hint_only_on_latest_after_local_midnight(
+    db_session, owner, monkeypatch
+):
+    owner.timezone = "Europe/Moscow"
+    clock = datetime(2026, 12, 12, 20, 59, tzinfo=UTC)
+    monkeypatch.setattr(talk, "utc_now", lambda: clock)
+    report = talk_service.import_report(
+        db_session, owner, "Тема: Budget\nФразы: reduce costs", now=clock
+    )
+    today = talk.handle_talk(db_session, owner, "report")
+    assert today.text.startswith("Черновик") and "Где отчёт" not in today.text
+
+    clock += timedelta(minutes=1)
+    latest = talk.handle_talk(db_session, owner, "report")
+    assert latest.text.startswith("За сегодня отчёта пока нет.")
+    assert "В исходном чате звонка" in latest.text
+    assert "Где отчёт за урок? Проверь и сохрани итог в FluentLoop" in latest.text
+    assert "/talk memory" in latest.text and "/talk import" in latest.text
+    assert latest.text.endswith(today.text)
+    assert _buttons(latest) == _buttons(today)
+    history = talk.handle_talk(db_session, owner, "memory")
+    opened = _tap(db_session, owner, history, f"report:{report.id}")
+    assert opened.text == today.text
+    assert report.status == "pending"
+
+
 def test_subscription_is_local_idempotent_and_preserves_open_lesson(
     db_session, owner, settings
 ):
@@ -150,7 +181,11 @@ def test_subscription_is_local_idempotent_and_preserves_open_lesson(
     initial = dict(owner.preferences_json)
     version = talk_memory.revision(db_session, owner)
     assert key not in initial
+    before = talk.handle_talk(db_session, owner)
+    assert "выключены. Включить — /talk report on" in before.text
     talk.handle_talk(db_session, owner, "report on")
+    after = talk.handle_talk(db_session, owner)
+    assert "включены. Отключить — /talk report off" in after.text
     assert owner.preferences_json[key] == 0
     assert version == talk_memory.revision(db_session, owner)
     report = talk_service.import_report(db_session, owner, "Тема: Scope\nФразы: scope")
@@ -171,7 +206,8 @@ def test_subscription_is_local_idempotent_and_preserves_open_lesson(
     assert key not in peer.preferences_json
 
 
-def test_long_reports_preserve_whole_examples_and_review(db_session, owner):
+@pytest.mark.parametrize("age_days", [0, 1])
+def test_long_reports_preserve_whole_examples_and_review(db_session, owner, age_days):
     chunks = [
         {"text": "x" * 159 + letter, "stress": "x" * 159 + letter, "ru": "я" * 160}
         for letter in "abcdefg"
@@ -187,13 +223,21 @@ def test_long_reports_preserve_whole_examples_and_review(db_session, owner):
         ],
     }
     report = talk_service.import_report(
-        db_session, owner, json.dumps(data, ensure_ascii=False)
+        db_session,
+        owner,
+        json.dumps(data, ensure_ascii=False),
+        now=utc_now() - timedelta(days=age_days),
     )
     page = talk.handle_talk(db_session, owner, "report")
+    history = talk.handle_talk(db_session, owner, "memory")
+    first = _tap(db_session, owner, history, f"report:{report.id}")
+    assert page.text.endswith(first.text)
+    assert "Где отчёт" not in first.text
+    assert _buttons(first) == _buttons(page)
     texts = []
     for index in range(1, 6):
         assert len(page.text.encode("utf-16-le")) <= 4096 * 2
-        texts.append(page.text)
+        texts.append(first.text if index == 1 else page.text)
         next_page = f"talk:report:{report.id}:{index}"
         if next_page not in _buttons(page):
             break

@@ -49,6 +49,12 @@ A request to see or change a plan alone stays in chat until actual practice.
   `unaided` only for an independent response, `assisted` for use with help,
   `needs_help` if unresolved, `echo` for repetition, `skipped` for a skipped
   task and `unknown` when evidence is insufficient. None awards mastery.
+- When the tool supports it, also include `last_session.challenge` for the
+  main task actually attempted. Use `support` for a deliberately simplified
+  task, `core` for the current target or `stretch` for one added demand
+  (+1). Omit when unknown. A difficult task can have a successful outcome
+  with help. Never infer challenge from hints, topic, duration or CEFR.
+  Leave this field out of future tasks and older schemas.
 
 For free discussion, keep a short neutral subject in `topic`. For example,
 summarising conflicting results with *although* can use `discussion`,

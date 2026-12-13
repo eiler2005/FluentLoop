@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import replace
+from datetime import date
 from typing import Any, TypeGuard, TypeVar
 
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -35,13 +37,19 @@ from fluentloop.talk_programme import (
     set_programme,
 )
 from fluentloop.talk_schema import RULES
+from fluentloop.vocab_loop import local_date
 
 _CAPTURE = "talk_reply"
 _PREFIX = "🗣 FluentLoop · "
 STALE_PROMPT = "Запрос устарел. Открой /talk и выбери действие ещё раз."
 _STALE = "Данные изменились. Открой /talk memory заново."
+_REPORT_RECOVERY = (
+    "В исходном чате звонка напиши Dot\n"
+    "«Где отчёт за урок? Проверь и сохрани итог в FluentLoop»\n"
+    "До /talk import проверь историю /talk memory."
+)
 _PAGE = 5
-REPORT_AFTER_ID = "talk_report_after_id"
+REPORT_AFTER_ID = service.REPORT_AFTER_ID
 _Record = TypeVar("_Record", TalkReport, TalkObservation, TalkPattern)
 _RESULT = {
     "used": "фраза использована",
@@ -102,6 +110,11 @@ _OUTCOME = {
     "assisted": "с подсказкой",
     **{key: _RESULT[key] for key in ("needs_help", "echo", "skipped", "unknown")},
 }
+_CHALLENGE = {
+    "support": "проще",
+    "core": "на своём уровне",
+    "stretch": "сложнее (+1)",
+}
 _GRAMMAR_HINT = {
     "questions": "Задай вопрос и проверь порядок слов.",
     "past_simple": "Назови завершённое действие в прошлом.",
@@ -126,20 +139,20 @@ def _card(text: str, *rows: list[InlineButton]) -> BotReply:
     return BotReply(text, buttons=[*rows, [_button("К разговорной практике", "home")]])
 
 
-def _menu() -> BotReply:
+def _menu(user: User) -> BotReply:
     return BotReply(
         voice_guide(simple=True)
         + "\n\n«Связать Dot» — подключение к FluentLoop. Без подключения "
-        "отправь в чат Dot «Инструкцию для Dot» и «Разминку». "
+        "отправь в чат Dot «Инструкцию для Dot» и «Разминку» (/talk brief). "
         "Чтобы подготовить беседу заранее, напиши /talk lesson Переговоры о сроках "
         "и скопируй запрос в Dot.\n\n"
         "Здесь хранятся внешние отчёты. Подтверждай ошибки отдельно. "
-        "Зачёты «Учиться» не меняются.",
+        f"Зачёты «Учиться» не меняются.\n{_notice_hint(user)}",
         buttons=[
             [_button("Видео или тема", "lesson"), _button("Уроки с Dot", "lessons")],
             [_button("Разминка", "brief"), _button("Вставить итог", "import")],
             [_button("Моя программа", "plan"), _button("Обзор недели", "review")],
-            [_button("Итог урока", "report"), _button("Моя память", "memory")],
+            [_button("Итог урока", "report"), _button("Журнал уроков", "memory")],
             [
                 _button("Инструкция для Dot", "teacher"),
                 _button("Связать Dot", "connect"),
@@ -337,6 +350,48 @@ def _owned(session: Session, user: User, model: type[_Record], item_id: int) -> 
     return row
 
 
+def _report_programme(report: TalkReport) -> Programme | None:
+    if not report.context_ok or not report.payload.get("programme"):
+        return None
+    try:
+        return Programme.model_validate(report.payload["programme"])
+    except ValidationError:
+        # A legacy or damaged snapshot must not hide the rest of the journal.
+        return None
+
+
+def _preview(text: str) -> str:
+    # Five entries per page, including topics and goals with non-BMP characters.
+    return text if len(text) <= 90 else text[:89].rstrip() + "…"
+
+
+def _journal_entry(report: TalkReport) -> str:
+    data = report.payload
+    draft = "Черновик · " if report.status == "pending" else ""
+    heading = f"{draft}{report.local_day:%d.%m.%Y} · {_preview(data['topic'])}"
+    if not report.context_ok:
+        return f"{heading}\nИсключено из сравнения."
+    plan = _report_programme(report)
+    last = plan.last_session if plan else None
+    lines = [heading]
+    if last:
+        lines.append(_step(last))
+        challenge = _CHALLENGE[last.challenge] if last.challenge else "—"
+        lines.append(f"Сложность · {challenge} · {_OUTCOME[last.outcome]}")
+    else:
+        lines.append("Сложность · без отметки")
+        chunks = data.get("chunks", [])
+        own = sum(c.get("result") == "used" and c.get("help") == "none" for c in chunks)
+        echoes = sum(c.get("result") == "echo" for c in chunks)
+        if own or echoes:
+            lines.append(f"Свои фразы · {own} · повтор за учителем · {echoes}")
+    if data.get("success"):
+        lines.append(_preview(data["success"]))
+    goal = data.get("next_goal") or (_step(plan.next_sessions[0]) if plan else "—")
+    lines.append("Дальше · " + _preview(goal))
+    return "\n".join(lines)
+
+
 def _history(session: Session, user: User, page: int) -> BotReply:
     reports = list(
         session.scalars(
@@ -347,8 +402,12 @@ def _history(session: Session, user: User, page: int) -> BotReply:
             .limit(_PAGE + 1)
         )
     )
+    entries = ["Журнал уроков"]
+    if not reports:
+        entries.append("Пока нет разговоров. После звонка проверь /talk report.")
     buttons = []
     for report in reports[:_PAGE]:
+        entries.append(_journal_entry(report))
         label = "Проверить · " if report.status == "pending" else ""
         buttons.append(
             [
@@ -366,9 +425,9 @@ def _history(session: Session, user: User, page: int) -> BotReply:
     if nav:
         buttons.append(nav)
     return _card(
-        "Моя память · внешние отчёты\n"
-        + ("Выбери беседу для проверки." if reports else "Пока нет разговоров."),
+        "\n\n".join(entries),
         *buttons,
+        [_button("Обзор за 7 дней", "review:7"), _button("За 30 дней", "review:30")],
         [_button("Ошибки в фокусе", "patterns"), _button("Вставить итог", "import")],
     )
 
@@ -376,6 +435,33 @@ def _history(session: Session, user: User, page: int) -> BotReply:
 def _step(step: SessionPlan) -> str:
     grammar = step.grammar.replace("_", " ").title()
     return f"{_SCENARIO[step.scenario]} · {_SKILL[step.skill]} · {grammar}"
+
+
+def _review_text(session: Session, user: User, days: int) -> str:
+    data = service.get_practice_review(session, user, days)
+    progress = data["progress"]
+    counts = progress["challenges"]
+    lines = [
+        service.format_review(data, days),
+        "\nСложность заданий",
+        f"Проще · {counts['support']}   На своём уровне · {counts['core']}",
+        f"Сложнее (+1) · {counts['stretch']}   Без отметки · {counts['unknown']}",
+    ]
+    if not progress["comparisons"]:
+        lines.append(
+            "\nДля сравнения нужны хотя бы два дня практики с тем же навыком, "
+            "грамматикой и сложностью."
+        )
+    for pair in progress["comparisons"]:
+        skill = _SKILL[pair["skill"]]
+        grammar = pair["grammar"].replace("_", " ").title()
+        challenge = _CHALLENGE[pair["challenge"]]
+        lines.append(f"\n{skill.capitalize()} · {grammar} · {challenge}")
+        lines.append(f"Дней с таким заданием · {pair['days']}")
+        for attempt in (pair["previous"], pair["latest"]):
+            day = date.fromisoformat(attempt["day"])
+            lines.append(f"{day:%d.%m.%Y} · {_OUTCOME[attempt['outcome']]}")
+    return "\n".join(lines)
 
 
 def _plan(
@@ -391,17 +477,17 @@ def _plan(
                 "или пришли JSON через /talk import.",
                 [_button("Вставить итог", "import")],
             )
+        plan = Programme.model_validate(raw)
         heading = "Моя программа разговорной практики"
         back = [_button("Разминка", "brief"), _button("История", "memory")]
     else:
         report = _owned(session, user, TalkReport, report_id)
-        raw = report.payload.get("programme")
-        if not report.context_ok or not raw:
+        plan = _report_programme(report)
+        if not plan:
             raise ValueError(_STALE)
         label = "Черновик" if report.status == "pending" else "Программа из отчёта"
         heading = f"{label} · {report.local_day}"
         back = [_button("К отчёту", f"report:{report.id}")]
-    plan = Programme.model_validate(raw)
     lines = [
         heading,
         "Роль · " + _ROLE[plan.role],
@@ -417,6 +503,8 @@ def _plan(
             lines.append(f"{label} · {level}")
     if last := plan.last_session:
         lines.extend(["\nПо отчёту", f"{_step(last)} · {_OUTCOME[last.outcome]}"])
+        if last.challenge:
+            lines.append("Сложность · " + _CHALLENGE[last.challenge])
     lines.append("\nСледующие три звонка")
     lines.extend(f"{i}. {_step(step)}" for i, step in enumerate(plan.next_sessions, 1))
     lines.append("\nПрограмма не меняет план и зачёты в «Учиться».")
@@ -453,7 +541,7 @@ def report_notice(session: Session, user: User, report_id: int) -> BotReply:
 def _notice_hint(user: User) -> str:
     if REPORT_AFTER_ID in user.preferences_json:
         return "Уведомления о новых отчётах включены. Отключить — /talk report off"
-    return "Уведомлять о новых отчётах от Dot — /talk report on"
+    return "Уведомления о новых отчётах выключены. Включить — /talk report on"
 
 
 def _report_notifications(session: Session, user: User, enabled: bool) -> BotReply:
@@ -481,19 +569,23 @@ def _report_notifications(session: Session, user: User, enabled: bool) -> BotRep
 
 
 def _latest_report(session: Session, user: User) -> BotReply:
-    report_id = session.scalar(
-        select(TalkReport.id)
+    latest = session.execute(
+        select(TalkReport.id, TalkReport.local_day)
         .where(TalkReport.user_id == user.id, TalkReport.status != "forgotten")
         .order_by(TalkReport.ended_at.desc(), TalkReport.id.desc())
         .limit(1)
-    )
-    if report_id is None:
+    ).first()
+    if latest is None:
         return _card(
-            "Отчётов пока нет. После звонка попроси Dot сохранить итог "
-            "или перенеси его через /talk import.\n\n" + _notice_hint(user),
+            f"Отчётов пока нет. {_REPORT_RECOVERY}\n\n" + _notice_hint(user),
             [_button("Вставить итог", "import")],
         )
-    return _report(session, user, report_id)
+    reply = _report(session, user, latest.id)
+    if latest.local_day < local_date(user, now=utc_now()):
+        # Keep page boundaries identical to the report opened from history.
+        warning = f"За сегодня отчёта пока нет. {_REPORT_RECOVERY}\n\n"
+        return replace(reply, text=warning + reply.text)
+    return reply
 
 
 def _chunk_note(chunk: dict[str, Any]) -> str:
@@ -509,7 +601,7 @@ def _chunk_note(chunk: dict[str, Any]) -> str:
 
 
 def _report_pages(lines: list[str]) -> list[str]:
-    """Keep each example intact and leave room for a page label in Telegram."""
+    """Reserve room for the first-page recovery hint and page label."""
     pages = [""]
     for line in lines:
         candidate = f"{pages[-1]}\n{line}" if pages[-1] else line
@@ -529,17 +621,15 @@ def _report(session: Session, user: User, report_id: int, page: int = 0) -> BotR
     lines = [f"{status} · {report.source} · {report.local_day}", data["topic"]]
     if data.get("success"):
         lines.append("Получилось · " + data["success"])
-    plan = (
-        Programme.model_validate(data["programme"])
-        if report.context_ok and data.get("programme")
-        else None
-    )
+    plan = _report_programme(report)
     if plan and (last := plan.last_session):
         grammar = last.grammar.replace("_", " ").title()
         lines.append(
             f"Грамматика · {grammar} · {_OUTCOME[last.outcome]}\n"
             + _GRAMMAR_HINT[last.grammar]
         )
+        if last.challenge:
+            lines.append("Сложность · " + _CHALLENGE[last.challenge])
     buttons = []
     chunks = data.get("chunks", [])
     if chunks:
@@ -601,6 +691,8 @@ def _report(session: Session, user: User, report_id: int, page: int = 0) -> BotR
             buttons.append(row)
             if memory.can_verify(obs) and obs.key in RULES:
                 buttons.append([_button(f"Похожие на {index}", f"similar:{key}")])
+    if report.context_ok and data.get("revisit"):
+        lines.append("\nЧто доучить · " + " / ".join(data["revisit"]))
     if data.get("next_goal"):
         lines.append("\nЦель · " + data["next_goal"])
     if plan:
@@ -906,7 +998,7 @@ def handle_talk(session: Session, user: User, argument: str = "") -> BotReply:
     """Text commands never route to privileged inline actions."""
     try:
         match argument.strip().lower().split():
-            case ["memory"]:
+            case ["memory" | "journal"]:
                 return _history(session, user, 0)
             case ["report"]:
                 return _latest_report(session, user)
@@ -946,14 +1038,15 @@ def handle_talk(session: Session, user: User, argument: str = "") -> BotReply:
             case ["review"] | ["review", "7"] | ["review", "30"]:
                 days = 30 if argument.strip().endswith("30") else 7
                 return _card(
-                    service.review_text(session, user, days),
+                    _review_text(session, user, days),
                     [_button("7 дней", "review:7"), _button("30 дней", "review:30")],
+                    [_button("Журнал уроков", "memory")],
                 )
             case [action, *_] if ":" in action:
                 # A pasted callback cannot select a lesson or prompt a handoff.
                 return _card(STALE_PROMPT)
             case _:
-                return _menu()
+                return _menu(user)
     except ValueError as exc:
         return _error(exc)
 

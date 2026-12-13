@@ -45,6 +45,30 @@ defines one report per conversation and the `discussion` scenario.
   check the next local day's suggestions. Verify voice behaviour separately
   from report validation. See [ADR-0020](../adr/0020-source-lessons.md).
 
+## Lesson journal and opening instructions
+
+[ADR-0023](../adr/0023-speaking-journal.md) defines the optional challenge
+field, comparisons across local days and the scope of the teacher briefing.
+Test a first lesson, an unlabelled legacy entry, an assisted attempt followed
+by independent use on a later day, a harder task, a draft and a dispute.
+Verify that neither a different learner's entries nor review-only history
+are exposed by a context read. Confirm pre-upgrade reports replay unchanged.
+
+## Post-call recovery
+
+A request to check a missing result resumes the original call. Show the
+delivery status and what to revisit even when notifications are off. Test a
+client reconnect before submission, an original receipt returning `missing`,
+one authorised submission and a repeat check. A status question alone
+does not authorise a write. Retain the same payload on retry. For an expired
+or unavailable reference, check history before manual import. A call card
+alone supplies no lesson evidence.
+
+In private Telegram, `/talk report` distinguishes a previous day's result
+from a new recap using the learner's local day. Keep older results accessible,
+including drafts. Show recovery instructions for a missing result and the
+current notification setting. Preserve the opt-in rule from [ADR-0020](../adr/0020-source-lessons.md).
+
 ## Material and topic lessons
 
 [ADR-0020](../adr/0020-source-lessons.md) covers a private `/talk lesson`

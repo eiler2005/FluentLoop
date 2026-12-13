@@ -77,6 +77,10 @@ class SessionResult(SessionPlan):
     """External observation for planning only. Mark repetition as echo."""
 
     outcome: Literal["unaided", "assisted", "needs_help", "echo", "skipped", "unknown"]
+    challenge: Literal["support", "core", "stretch"] | None = Field(
+        default=None,
+        description="Demand of the task tried, separate from help. Omit if unknown.",
+    )
 
 
 class Programme(_Closed):

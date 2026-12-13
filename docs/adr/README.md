@@ -28,6 +28,7 @@ Lightweight ADRs. One file per significant decision. Numbered sequentially.
 | [0020](0020-source-lessons.md) | Source lessons and private report delivery | Accepted (2026-12-12) |
 | [0021](0021-read-before-speaking.md) | Telegram reading and explicit lesson selection for Dot | Accepted (2026-12-12) |
 | [0022](0022-open-ended-discussion.md) | One practice report for an open-ended conversation | Accepted (2026-12-13) |
+| [0023](0023-speaking-journal.md) | Conversation journal and lesson handoff | Accepted (2026-12-13) |
 
 ## Conventions
 

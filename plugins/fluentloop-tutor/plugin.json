@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fluentloop-tutor",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Discuss a subject you choose, practise interviews or negotiate in English with Dot. Try new phrases and grammar in conversation, revisit them without hints and adapt a three-lesson plan to your goals.",
   "author": {
     "name": "FluentLoop"

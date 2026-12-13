@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from datetime import datetime, timedelta
 
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -22,7 +23,7 @@ from fluentloop.db.models import (
 from fluentloop.grammar import SEED_CONCEPTS
 from fluentloop.learning import general_practice_item_filter
 from fluentloop.outcomes import latest_baseline
-from fluentloop.talk_programme import latest_programme
+from fluentloop.talk_programme import Programme, SessionResult, latest_programme
 from fluentloop.talk_schema import RULES, short_text, utc
 from fluentloop.vocab_loop import local_date
 from fluentloop.workplace_roadmap import get_plan, load_curriculum
@@ -258,6 +259,37 @@ def _outcome(check: dict) -> str:
     return {"none": "unaided", "supplied": "assisted"}.get(help_kind, "unknown")
 
 
+def _reported_result(row: TalkReport) -> SessionResult | None:
+    """Only surface controlled values from a valid programme snapshot."""
+    plan = row.payload.get("programme")
+    if plan is None:
+        return None
+    try:
+        return Programme.model_validate(plan).last_session
+    except ValidationError:
+        return None
+
+
+def _comparisons(outcomes: dict[tuple[str, str, str], dict[str, str]]) -> list[dict]:
+    comparisons = []
+    for (skill, grammar, challenge), by_day in outcomes.items():
+        if len(by_day) < 2:
+            continue
+        latest, previous = sorted(by_day, reverse=True)[:2]
+        comparisons.append(
+            {
+                "skill": skill,
+                "grammar": grammar,
+                "challenge": challenge,
+                "days": len(by_day),
+                "previous": {"day": previous, "outcome": by_day[previous]},
+                "latest": {"day": latest, "outcome": by_day[latest]},
+            }
+        )
+    comparisons.sort(key=lambda pair: pair["latest"]["day"], reverse=True)
+    return comparisons[:3]
+
+
 def review(session: Session, user: User, now: datetime, days: int) -> dict:
     if type(days) is not int or days not in (7, 30):
         raise ValueError("Допустимы 7 или 30 дней.")
@@ -287,10 +319,22 @@ def review(session: Session, user: User, now: datetime, days: int) -> dict:
     )
     sources: Counter[str] = Counter()
     examples: list[dict] = []
+    challenges = dict.fromkeys(("support", "core", "stretch", "unknown"), 0)
+    outcomes: dict[tuple[str, str, str], dict[str, str]] = {}
     for row in reports:
         sources[row.source] += 1
         if not row.context_ok:
             continue
+        task = _reported_result(row)
+        if task is None or task.challenge is None:
+            challenges["unknown"] += 1
+        else:
+            challenges[task.challenge] += 1
+            if task.outcome not in ("unknown", "skipped"):
+                key = (task.skill, task.grammar, task.challenge)
+                by_day = outcomes.setdefault(key, {})
+                # Newest first, so an earlier attempt cannot replace the last.
+                by_day.setdefault(row.local_day.isoformat(), task.outcome)
         for check in row.payload.get("checks", []):
             result = _outcome(check)
             counts[result] += 1
@@ -313,4 +357,5 @@ def review(session: Session, user: User, now: datetime, days: int) -> dict:
         "checks": counts,
         "attempted": sum(counts.values()) - counts["unknown"] - counts["skipped"],
         "examples": examples,
+        "progress": {"challenges": challenges, "comparisons": _comparisons(outcomes)},
     }

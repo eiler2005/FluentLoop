@@ -218,6 +218,7 @@ async def test_tunnel_rewrites_discovery_only(factory, settings, sign, monkeypat
         _confirm(factory, mode="read", review=False)
         context = await client.call_tool("get_practice_context", {})
         assert not context.isError and context.structuredContent["session_ref"]
+        assert context.structuredContent["lesson_brief"]["report_mode"] == "read_only"
 
     monkeypatch.setenv("FLUENTLOOP_TALK_RESOURCE", _LOCAL)
     with pytest.raises(ValueError, match="Expected HTTPS URL"):
@@ -240,6 +241,7 @@ async def test_authenticated_mcp_roundtrip_and_revoke(factory, settings, sign):
         schema = tools["record_practice_session"].inputSchema
         assert "programme" in schema["properties"]
         assert "programme" not in schema["required"]
+        assert "ended_at" not in schema["required"]
         assert (await client.call_tool("get_practice_context", {})).isError
         pair = await client.call_tool("pair_practice_account", {"pair_code": code})
         assert pair.structuredContent["status"] == "confirm_in_telegram"
@@ -303,10 +305,13 @@ async def test_authenticated_mcp_roundtrip_and_revoke(factory, settings, sign):
         ).isError
 
 
+@pytest.mark.parametrize(
+    ("mode", "expected_status"), [("auto", "recorded"), ("review", "pending")]
+)
 async def test_two_submissions_one_lesson_next_morning(
-    factory, settings, sign, monkeypatch
+    factory, settings, sign, monkeypatch, mode, expected_status
 ):
-    """Rehearse the two routine tool calls with a fresh MCP client on day two."""
+    """Recover a missed wrap-up on a fresh client using the original reference."""
     clock = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)
     monkeypatch.setattr(talk_service, "utc_now", lambda: clock)
     code = _begin(factory)
@@ -318,11 +323,15 @@ async def test_two_submissions_one_lesson_next_morning(
     async with _client(factory, settings, sign()) as client:
         pair = await client.call_tool("pair_practice_account", {"pair_code": code})
         assert not pair.isError
-        _confirm(factory, mode="auto")
+        _confirm(factory, mode=mode)
         ctx = await client.call_tool("get_practice_context", {"minutes": 10})
         assert ctx.structuredContent["last_chunks"] == []
         assert ctx.structuredContent["programme"] is None
         original_ref = ctx.structuredContent["session_ref"]
+        brief = ctx.structuredContent["lesson_brief"]
+        assert brief["report_mode"] == mode
+        assert brief["telegram_notifications"] is False
+        assert "receipt" in brief["finish"]
         clock += timedelta(minutes=10)
         task = {"scenario": "everyday", "skill": "clarify", "grammar": "questions"}
         programme = {
@@ -376,6 +385,15 @@ async def test_two_submissions_one_lesson_next_morning(
             "revisit": [prompts[1]],
             "programme": programme,
         }
+
+    clock += timedelta(minutes=5)
+    async with _client(factory, settings, sign()) as client:
+        reference = {"session_ref": original_ref}
+        missing = await client.call_tool("get_practice_receipt", reference)
+        assert missing.structuredContent == {"status": "missing"}
+        with factory() as session:
+            assert session.scalar(select(TalkReport.id)) is None
+
         invalid = await client.call_tool(
             "record_practice_session",
             {**report, "programme": {**programme, "note": "do-not-echo"}},
@@ -383,17 +401,20 @@ async def test_two_submissions_one_lesson_next_morning(
         assert invalid.isError and "do-not-echo" not in str(invalid)
         first = await client.call_tool("record_practice_session", report)
         repeat = await client.call_tool("record_practice_session", report)
-        assert first.structuredContent["status"] == "recorded"
+        assert first.structuredContent["status"] == expected_status
         assert first.structuredContent["confirmed_events"] == 0
         assert first.structuredContent == repeat.structuredContent
-        receipt = await client.call_tool(
-            "get_practice_receipt", {"session_ref": original_ref}
-        )
-        assert (
-            receipt.structuredContent["receipt"] == first.structuredContent["receipt"]
-        )
+        receipt = await client.call_tool("get_practice_receipt", reference)
+        assert receipt.structuredContent == {
+            "status": expected_status,
+            "receipt": first.structuredContent["receipt"],
+            "reports": 1,
+        }
     with factory() as session:
-        assert session.scalar(select(func.count(TalkReport.id))) == 1
+        stored = session.scalars(select(TalkReport)).one()
+        assert stored.session_ref == original_ref
+        assert stored.receipt == first.structuredContent["receipt"]
+        assert stored.status == expected_status
         obs = session.scalars(select(TalkObservation)).one()
         assert obs.status == "reported"
 
@@ -401,8 +422,13 @@ async def test_two_submissions_one_lesson_next_morning(
     async with _client(factory, settings, sign()) as new_client:
         next_day = await new_client.call_tool("get_practice_context", {})
         data = next_day.structuredContent
-        assert data["programme"] == programme
         assert data["session_ref"] != original_ref and data["local_day"] == "2026-12-13"
+        if expected_status == "pending":
+            assert data["programme"] is None
+            assert data["last_chunks"] == []
+            assert data["next_goal"] is None
+            return
+        assert data["programme"] == programme
         assert data["last_chunks"] == [
             {"text": prompts[1], "help": "supplied"},
             {"text": prompts[0], "help": "none"},
@@ -410,6 +436,44 @@ async def test_two_submissions_one_lesson_next_morning(
         ]
         assert data["next_goal"] == report["next_goal"]
         assert "depends of" not in str(next_day)
+
+
+async def test_live_finish_without_client_clock_can_retry(
+    factory, settings, sign, monkeypatch
+):
+    clock = datetime(2026, 12, 12, 15, 0, tzinfo=UTC)
+    monkeypatch.setattr(talk_service, "utc_now", lambda: clock)
+    code = _begin(factory)
+    async with _client(factory, settings, sign()) as client:
+        await client.call_tool("pair_practice_account", {"pair_code": code})
+        _confirm(factory, mode="auto")
+        with factory.begin() as s:
+            user = s.scalar(select(User))
+            user.preferences_json = {talk_service.REPORT_AFTER_ID: 0}
+        ctx = (await client.call_tool("get_practice_context", {})).structuredContent
+        assert ctx["lesson_brief"]["telegram_notifications"] is True
+        report = {
+            "session_ref": ctx["session_ref"],
+            "topic": "a weekend trip",
+            "success": "Explained a change to the route.",
+        }
+        tool = "record_practice_session"
+        for invalid in (None, (clock - timedelta(hours=1)).isoformat()):
+            assert (
+                await client.call_tool(tool, {**report, "ended_at": invalid})
+            ).isError
+        clock += timedelta(minutes=45)
+        first = await client.call_tool(tool, report)
+        assert first.structuredContent["status"] == "recorded"
+        clock += timedelta(minutes=3)
+        retry = await client.call_tool(tool, report)
+        assert retry.structuredContent == first.structuredContent
+        assert (
+            await client.call_tool(tool, {**report, "topic": "a new topic"})
+        ).isError
+        with factory() as s:
+            row = s.scalars(select(TalkReport)).one()
+            assert row.ended_at.replace(tzinfo=UTC) == clock - timedelta(minutes=3)
 
 
 async def test_pairing_expiry_rotated_buttons_and_scope_limits(factory, settings, sign):
@@ -483,7 +547,8 @@ async def test_ownership_admission_and_rate_limit(factory, settings, sign, monke
         )
         assert pending.structuredContent["status"] == "pending"
     async with _client(factory, settings, sign(scope="context:read")) as client:
-        assert not (await client.call_tool("get_practice_context", {})).isError
+        ctx = await client.call_tool("get_practice_context", {})
+        assert ctx.structuredContent["lesson_brief"]["report_mode"] == "read_only"
         assert (await client.call_tool("get_practice_review", {})).isError
         ref = report.structuredContent["session_ref"]
         assert (
