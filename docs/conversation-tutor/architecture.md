@@ -1,6 +1,6 @@
 # Как устроен разговорный учитель
 
-[English](architecture.en.md) · [Первый звонок](programme.md) · [Методика](agent.md) ·
+[Архитектура всей системы](../architecture.ru.md) · [English](architecture.en.md) · [Первый звонок](programme.md) · [Методика](agent.md) ·
 [Контракт обмена](integration.md) · [Настройка сервера](../runbooks/talk-mcp.md)
 
 [Сервисы и программные компоненты](stack.md) · [Шаблон урока](source-lessons.md) · [ADR-0020](../adr/0020-source-lessons.md)

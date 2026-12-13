@@ -12,7 +12,7 @@
 | [Схемы голосового режима](conversation-tutor/architecture.md) · [Voice architecture](conversation-tutor/architecture.en.md) | Dot harness, OAuth, Telegram, lesson lifecycle, SQLite, mistake confirmation and [operations](runbooks/talk-mcp.md). |
 | [Английский для ИТ‑менеджера](conversation-tutor/programme.md) · [English for IT managers](conversation-tutor/programme.en.md) | Первый звонок, собеседования и переговоры. Four weeks of speaking, listening, grammar and vocabulary with Dot. |
 | [Подключение Dot через MCP](runbooks/talk-mcp.md) | Запуск отдельного сервера, права, отзыв доступа и проверка на тестовом профиле. |
-| [`architecture.md`](architecture.md) | Tech architecture: framework, libraries, DB, scheduler, AI providers, deployment, learning-engine runtime notes. |
+| [Архитектура FluentLoop](architecture.ru.md) · [System architecture](architecture.md) | [Карта системы](diagrams/architecture-overview.svg), Telegram и Dot, банк заданий, VPS, Tutor и Memory, OAuth через Auth0, проверка доставки отчёта. |
 | [`user-guide.md`](user-guide.md) | Bilingual learner guide: simple stream, per-topic `/progress`, personal `/plan`, practice modes, and outcomes. |
 | [`learning-methodology.md`](learning-methodology.md) | Learner-facing method: input -> lesson type -> practice mode -> exercise -> feedback -> SRS/mistakes -> outcomes. |
 | [`learning-plans.md`](learning-plans.md) | Practical first-week, 30-day, and 12-week learner plans using `/baseline`, `/today`, focused practice modes, and `/outcomes`. |

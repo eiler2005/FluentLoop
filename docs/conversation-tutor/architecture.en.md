@@ -1,6 +1,6 @@
 # How the voice tutor works
 
-[Russian edition](architecture.md) · [First call](programme.en.md) ·
+[System architecture](../architecture.md) · [Russian edition](architecture.md) · [First call](programme.en.md) ·
 [Teaching skill](../../plugins/fluentloop-tutor/skills/english-time/SKILL.md) ·
 [Deployment and recovery](../runbooks/talk-mcp.md)
 

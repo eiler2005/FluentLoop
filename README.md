@@ -450,9 +450,9 @@ in the bot, send `/lesson start <id>`.
 
 ## Architecture at a glance
 
-[![FluentLoop production architecture: Telegram reaches a small bot runtime with roadmap-based Study, content, configured AI, jobs and an isolated SQLite learner record](docs/assets/fluentloop-architecture-overview.png)](docs/diagrams/architecture-overview.html)
+[![Telegram practice and Dot voice lessons share one private learner profile. The exercise bank feeds Study. Auth0, an outbound tunnel and Memory connect Dot to the speaking journal.](docs/assets/fluentloop-architecture-overview.png)](docs/diagrams/architecture-overview.svg)
 
-[Telegram architecture](docs/diagrams/architecture-overview.html) · [SVG source](docs/diagrams/architecture-overview.svg)
+[System map](docs/diagrams/architecture-overview.html) · [Exercise bank](docs/architecture.md#exercise-bank) · [Auth0 and account linking](docs/architecture.md#auth0-and-account-linking) · [Lesson delivery](docs/architecture.md#lesson-delivery) · [Обзор по-русски](docs/architecture.ru.md)
 
 ### Connected voice architecture
 
@@ -472,7 +472,7 @@ OAuth and a separately confirmed Telegram grant control journal access.
 | `get_practice_review` | Return a permitted summary for 7 or 30 local days |
 
 [Components, sequence, storage and error states](docs/conversation-tutor/architecture.en.md) ·
-[Architecture and diagrams in Russian](docs/conversation-tutor/architecture.md) ·
+[Voice architecture in Russian](docs/conversation-tutor/architecture.md) ·
 [Private deployment](docs/runbooks/talk-mcp.md) ·
 [Teaching rules](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
 
@@ -503,15 +503,16 @@ On the next call, try the same wording with a supplier.
   instructions for Dot. An optional private MCP server connects ChatGPT to
   the learner's journal with OAuth and explicit Telegram approval.
 - **Bot layer** — Telethon 1.36 in bot mode, Bot API for forum-topic sends
-  and the command menu, custom in-memory FSM persisted to SQLite
-  (`bot/state.py`).
+  and the command menu. `StateStore` persists each chat and user’s
+  conversation state in SQLite (`bot/state.py`).
 - **Persistence** — SQLAlchemy 2.x ORM + Alembic migrations, SQLite single
   file mounted from the host into `/app/data`.
-- **Scheduling** — APScheduler 3.10 in-process:
-  daily reminder, 03:00 overnight pre-gen, 04:00 SQLite backup, weekly
+- **Scheduling** — APScheduler 3.10 runs seven jobs in the bot process.
+  These include a daily reminder, 03:00 overnight pre-gen, 04:00 SQLite backup, weekly
   summary, and a minute tick that delivers the daily vocabulary loop at each
-  learner's own local slot times. An additional opt-in job maintains the
-  adaptive question bank.
+  learner's own local slot times. An hourly job maintains the adaptive
+  bank for opted-in profiles. A separate minute tick checks for requested
+  private report notices in both profile modes.
 - **AI** — provider abstraction in `src/fluentloop/ai/`; an
   OpenAI-compatible gateway in `src/fluentloop/llm/` with task-aware
   Pro/Flash routing, JSON contract, bounded timeout/retry/fallback policy.

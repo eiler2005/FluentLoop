@@ -4,109 +4,153 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FluentLoop architecture overview</title>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <style>
-      :root { --paper:#f7fbf4; --ink:#20312b; --muted:#4d6558; --soft:#718577; --rule:#d2dfcd; --accent:#5aa94b; }
       * { box-sizing:border-box; }
-      body { margin:0; background:var(--paper); color:var(--ink); font-family:Geist,Arial,sans-serif; }
-      main { max-width:1360px; margin:0 auto; padding:36px 28px 44px; }
-      .eyebrow { color:var(--accent); font:500 11px/1.2 "Geist Mono",monospace; letter-spacing:.14em; text-transform:uppercase; }
-      h1 { margin:8px 0; font:400 46px/.95 "Instrument Serif",serif; letter-spacing:-.03em; }
-      p { max-width:790px; margin:0 0 24px; color:var(--muted); font-size:16px; line-height:1.5; }
-      .diagram { overflow-x:auto; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); }
+      body { margin:0; color:#20312b; background:#f7fbf4; font-family:Geist,Arial,sans-serif; }
+      main { max-width:1376px; margin:auto; padding:24px; }
+      .diagram { overflow-x:auto; }
       svg { display:block; min-width:1280px; width:100%; height:auto; }
-      @media (max-width:640px) { main { padding:24px 16px 32px; } h1 { font-size:36px; } }
+      p { max-width:82ch; margin:16px auto; font-size:16px; line-height:1.5; color:#415c50; }
+      @media (max-width:640px) { main { padding:8px; } }
     </style>
   </head>
   <body>
     <main>
-      <div class="eyebrow">FluentLoop · current production shape</div>
-      <h1>One Telegram surface, one private learning record</h1>
-      <p>The bot keeps its interaction, plan-aware Study selector, content surfaces and operations deliberately small. Public curriculum is shared; plans, attempts and evidence remain isolated per learner.</p>
-      <div class="diagram">
-        <svg viewBox="0 0 1280 640" role="img" aria-labelledby="architecture-title architecture-desc">
-          <title id="architecture-title">FluentLoop production architecture</title>
-          <desc id="architecture-desc">Telegram connects to the Telethon bot and state. The bot routes users to a plan-aware Study selector, materials and practice, and configured AI capabilities. Personal plans, content and attempts are stored in SQLite per user, while APScheduler handles background jobs.</desc>
-          <defs>
-            <marker id="architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4d6558"/></marker>
-            <marker id="architecture-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#5aa94b"/></marker>
-          </defs>
-          <rect width="1280" height="640" fill="#f7fbf4"/>
-          <rect x="0" y="0" width="1280" height="44" fill="#edf6e8"/>
-          <text x="24" y="28" fill="#718577" font-family="Geist Mono, monospace" font-size="10" font-weight="500" letter-spacing="1.4">TELEGRAM · RUNTIME · PRIVATE EVIDENCE</text>
+      <div class="diagram" tabindex="0" role="region" aria-label="FluentLoop system map">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="architecture-overview-title architecture-overview-desc">
+        <title id="architecture-overview-title">Telegram practice and Dot voice lessons</title>
+        <desc id="architecture-overview-desc">The Telegram bot reads the exercise bank, while Dot uses an Auth0 login and an approved Memory connection to reach a private journal on the same VPS.</desc>
+        <defs>
+          <style>
+            .map-title {font:400 40px "Instrument Serif",Georgia,serif;fill:#20312b}
+            .name {font:600 16px Geist,Arial,sans-serif;fill:#20312b}
+            .tag,.detail,.edge {font:500 12px "Geist Mono",Menlo,monospace;fill:#415c50}
+            .tag {font-size:10px;letter-spacing:1.4px;fill:#356438}
+            .edge {font-weight:500;letter-spacing:.5px}
+            .note {font:500 12px Geist,Arial,sans-serif;fill:#415c50}
+          </style>
+          <marker id="architecture-overview-to" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#4d6558"/></marker>
+          <marker id="architecture-overview-back" markerWidth="8" markerHeight="8" refX="0" refY="4" orient="auto"><path d="M8 0 L0 4 L8 8 Z" fill="#4d6558"/></marker>
+        </defs>
+        <rect width="1280" height="720" fill="#f7fbf4"/>
+        <text x="72" y="64" class="map-title">Telegram practice and Dot voice lessons</text>
+        <text x="1208" y="56" class="tag" text-anchor="end">FLUENTLOOP  /  CONNECTED DEPLOYMENT</text>
 
-          <rect x="28" y="146" width="1224" height="300" rx="8" fill="rgba(32,49,43,.02)" stroke="#d2dfcd" stroke-width="1"/>
-          <rect x="44" y="150" width="96" height="16" rx="2" fill="#f7fbf4"/>
-          <text x="92" y="162" text-anchor="middle" fill="#718577" font-family="Geist Mono, monospace" font-size="8" letter-spacing="1">BOT RUNTIME</text>
+        <rect x="32" y="272" width="1216" height="380" rx="8" fill="#edf6e8" stroke="#91af92" stroke-dasharray="6 4"/>
+        <rect x="904" y="260" width="288" height="24" fill="#f7fbf4"/>
+        <text x="936" y="276" class="tag">PRIVATE VPS  /  NO INBOUND PORTS</text>
 
-          <!-- draw connectors before nodes so every card remains legible -->
-          <line x1="640" y1="126" x2="640" y2="188" stroke="#4d6558" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
-          <path d="M 514 234 H 386 V 324" fill="none" stroke="#4d6558" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
-          <line x1="640" y1="280" x2="640" y2="324" stroke="#5aa94b" stroke-width="1.4" marker-end="url(#architecture-arrow-accent)"/>
-          <path d="M 766 234 H 918 V 324" fill="none" stroke="#4d6558" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
-          <path d="M 142 420 V 444 H 532 V 374 H 548" fill="none" stroke="#4d6558" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
-          <path d="M 378 420 V 456 H 600 V 504" fill="none" stroke="#4d6558" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
-          <line x1="640" y1="420" x2="640" y2="504" stroke="#5aa94b" stroke-width="1.4" marker-end="url(#architecture-arrow-accent)"/>
-          <path d="M 1142 420 V 468 H 712 V 504" fill="none" stroke="#4d6558" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#architecture-arrow)"/>
+        <!-- Paths show data exchange. Telethon and the tunnel both dial out. -->
+        <path d="M232 208 V320" fill="none" stroke="#4d6558" stroke-width="1.6" marker-start="url(#architecture-overview-back)" marker-end="url(#architecture-overview-to)"/>
+        <path d="M640 208 V320" fill="none" stroke="#4d6558" stroke-width="1.6" marker-start="url(#architecture-overview-back)" marker-end="url(#architecture-overview-to)"/>
+        <path d="M800 152 H888" fill="none" stroke="#4d6558" stroke-width="1.6" marker-start="url(#architecture-overview-back)" marker-end="url(#architecture-overview-to)"/>
+        <path d="M800 376 H888" fill="none" stroke="#4d6558" stroke-width="1.6" marker-start="url(#architecture-overview-back)" marker-end="url(#architecture-overview-to)"/>
+        <path d="M192 512 V432" fill="none" stroke="#4d6558" stroke-width="1.6" marker-end="url(#architecture-overview-to)"/>
+        <path d="M344 432 V464 Q344 472 352 472 H560 Q568 472 568 480 V512" fill="none" stroke="#4d6558" stroke-width="1.6" marker-start="url(#architecture-overview-back)" marker-end="url(#architecture-overview-to)"/>
+        <path d="M1048 432 V512" fill="none" stroke="#4d6558" stroke-width="1.6" marker-start="url(#architecture-overview-back)" marker-end="url(#architecture-overview-to)"/>
+        <g transform="translate(232 240)">
+          <rect x="-46" y="-12" width="92" height="24" fill="#f7fbf4"/>
+          <text text-anchor="middle" y="4" class="edge">MTPROTO</text>
+        </g>
+        <g transform="translate(640 240)">
+          <rect x="-64" y="-12" width="128" height="24" fill="#f7fbf4"/>
+          <text text-anchor="middle" y="4" class="edge">MEMORY TOOLS</text>
+        </g>
+        <g transform="translate(844 152)">
+          <rect x="-28" y="-12" width="56" height="24" fill="#f7fbf4"/>
+          <text text-anchor="middle" y="4" class="edge">OAUTH</text>
+        </g>
+        <g transform="translate(844 376)">
+          <rect x="-22" y="-12" width="44" height="24" fill="#edf6e8"/>
+          <text text-anchor="middle" y="4" class="edge">MCP</text>
+        </g>
+        <g transform="translate(192 472)">
+          <rect x="-42" y="-12" width="84" height="24" fill="#edf6e8"/>
+          <text text-anchor="middle" y="4" class="edge">CONTENT</text>
+        </g>
+        <g transform="translate(456 472)">
+          <rect x="-68" y="-12" width="136" height="24" fill="#edf6e8"/>
+          <text text-anchor="middle" y="4" class="edge">LEARNER DATA</text>
+        </g>
+        <g transform="translate(1048 472)">
+          <rect x="-54" y="-12" width="108" height="24" fill="#edf6e8"/>
+          <text text-anchor="middle" y="4" class="edge">TALK DATA</text>
+        </g>
 
-          <g>
-            <rect x="514" y="58" width="252" height="68" rx="6" fill="#ffffff" stroke="#20312b" stroke-width="1"/>
-            <rect x="526" y="70" width="62" height="16" rx="2" fill="#e3f0df"/>
-            <text x="557" y="82" text-anchor="middle" fill="#4d6558" font-family="Geist Mono, monospace" font-size="7" font-weight="500">CHANNEL</text>
-            <text x="526" y="108" fill="#20312b" font-family="Geist, sans-serif" font-size="14" font-weight="600">Telegram · private chat or forum</text>
-          </g>
-          <g>
-            <rect x="514" y="188" width="252" height="92" rx="6" fill="#eef8eb" stroke="#5aa94b" stroke-width="1.4"/>
-            <rect x="526" y="200" width="46" height="16" rx="2" fill="#b9ddb1"/>
-            <text x="549" y="212" text-anchor="middle" fill="#356a2d" font-family="Geist Mono, monospace" font-size="7" font-weight="500">CORE</text>
-            <text x="526" y="242" fill="#20312b" font-family="Geist, sans-serif" font-size="14" font-weight="600">Telethon bot + saved state</text>
-            <text x="526" y="263" fill="#4d6558" font-family="Geist, sans-serif" font-size="10">commands · keyboards · routing</text>
-          </g>
-          <g>
-            <rect x="44" y="324" width="196" height="96" rx="6" fill="#ffffff" stroke="#20312b" stroke-width="1"/>
-            <rect x="56" y="336" width="48" height="16" rx="2" fill="#e3f0df"/>
-            <text x="80" y="348" text-anchor="middle" fill="#4d6558" font-family="Geist Mono, monospace" font-size="7" font-weight="500">PLAN</text>
-            <text x="56" y="376" fill="#20312b" font-family="Geist, sans-serif" font-size="14" font-weight="600">Personal roadmap</text>
-            <text x="56" y="397" fill="#718577" font-family="Geist, sans-serif" font-size="10">30/40/30 · track · focus · pause</text>
-          </g>
-          <g>
-            <rect x="276" y="324" width="204" height="96" rx="6" fill="#ffffff" stroke="#20312b" stroke-width="1"/>
-            <rect x="288" y="336" width="60" height="16" rx="2" fill="#e3f0df"/>
-            <text x="318" y="348" text-anchor="middle" fill="#4d6558" font-family="Geist Mono, monospace" font-size="7" font-weight="500">CONTENT</text>
-            <text x="288" y="376" fill="#20312b" font-family="Geist, sans-serif" font-size="14" font-weight="600">Materials + practice</text>
-            <text x="288" y="397" fill="#718577" font-family="Geist, sans-serif" font-size="10">uploads · shared library · scenarios</text>
-          </g>
-          <g>
-            <rect x="548" y="324" width="184" height="96" rx="6" fill="#eef8eb" stroke="#5aa94b" stroke-width="1.4"/>
-            <rect x="560" y="336" width="48" height="16" rx="2" fill="#b9ddb1"/>
-            <text x="584" y="348" text-anchor="middle" fill="#356a2d" font-family="Geist Mono, monospace" font-size="7" font-weight="500">STUDY</text>
-            <text x="560" y="376" fill="#20312b" font-family="Geist, sans-serif" font-size="14" font-weight="600">Plan-aware selector</text>
-            <text x="560" y="397" fill="#4d6558" font-family="Geist, sans-serif" font-size="10">modules · language · lexical bank</text>
-          </g>
-          <g>
-            <rect x="820" y="324" width="200" height="96" rx="6" fill="#ffffff" stroke="#20312b" stroke-width="1"/>
-            <rect x="832" y="336" width="42" height="16" rx="2" fill="#e3f0df"/>
-            <text x="853" y="348" text-anchor="middle" fill="#4d6558" font-family="Geist Mono, monospace" font-size="7" font-weight="500">AI</text>
-            <text x="832" y="376" fill="#20312b" font-family="Geist, sans-serif" font-size="14" font-weight="600">Configured AI gateway</text>
-            <text x="832" y="397" fill="#718577" font-family="Geist, sans-serif" font-size="10">validated JSON · fallback · enrichment</text>
-          </g>
-          <g>
-            <rect x="1050" y="324" width="184" height="96" rx="6" fill="#ffffff" stroke="#20312b" stroke-width="1"/>
-            <rect x="1062" y="336" width="42" height="16" rx="2" fill="#e3f0df"/>
-            <text x="1083" y="348" text-anchor="middle" fill="#4d6558" font-family="Geist Mono, monospace" font-size="7" font-weight="500">OPS</text>
-            <text x="1062" y="376" fill="#20312b" font-family="Geist, sans-serif" font-size="14" font-weight="600">APScheduler</text>
-            <text x="1062" y="397" fill="#718577" font-family="Geist, sans-serif" font-size="10">backups · vocab · opt-in maintenance</text>
-          </g>
-          <g>
-            <rect x="548" y="504" width="184" height="80" rx="6" fill="#ffffff" stroke="#20312b" stroke-width="1"/>
-            <rect x="560" y="516" width="50" height="16" rx="2" fill="#e3f0df"/>
-            <text x="585" y="528" text-anchor="middle" fill="#4d6558" font-family="Geist Mono, monospace" font-size="7" font-weight="500">STORE</text>
-            <text x="560" y="554" fill="#20312b" font-family="Geist, sans-serif" font-size="14" font-weight="600">SQLite · isolated learner record</text>
-            <text x="560" y="572" fill="#718577" font-family="Geist, sans-serif" font-size="10">plan · sessions · attempts · evidence</text>
-          </g>
-          <text x="44" y="620" fill="#4d6558" font-family="Geist, sans-serif" font-size="11">Simple profiles start Study manually. Scheduled vocabulary and summaries serve advanced profiles; shared lessons are cloned before a learner records progress.</text>
-        </svg>
+        <g transform="translate(72 96)">
+          <rect width="320" height="112" rx="6" fill="#fff" stroke="#bdcfbb" stroke-width="1.2"/>
+          <text x="16" y="24" class="tag">TEXT  /  TELEGRAM</text>
+          <text x="16" y="52" class="name">Telegram chat</text>
+          <text x="16" y="76" class="detail">Study, writing and review</text>
+          <text x="16" y="96" class="detail">Private /talk controls and reports</text>
+        </g>
+        <g transform="translate(480 96)">
+          <rect width="320" height="112" rx="6" fill="#e4f2dc" stroke="#4b893f" stroke-width="2"/>
+          <text x="16" y="24" class="tag">VOICE + CHAT  /  CHATGPT</text>
+          <text x="16" y="52" class="name">Dot with FluentLoop Tutor</text>
+          <text x="16" y="76" class="detail">English time guides the lesson</text>
+          <text x="16" y="96" class="detail">Memory connects the journal</text>
+        </g>
+        <g transform="translate(888 96)">
+          <rect width="320" height="112" rx="6" fill="#fff" stroke="#bdcfbb" stroke-width="1.2"/>
+          <text x="16" y="24" class="tag">IDENTITY  /  EXTERNAL</text>
+          <text x="16" y="52" class="name">Auth0</text>
+          <text x="16" y="76" class="detail">Sign-in and access tokens</text>
+          <text x="16" y="96" class="detail">Authorization Code + PKCE</text>
+        </g>
+        <g transform="translate(72 320)">
+          <rect width="320" height="112" rx="6" fill="#fff" stroke="#bdcfbb" stroke-width="1.2"/>
+          <text x="16" y="24" class="tag">01  /  BOT</text>
+          <text x="16" y="52" class="name">Telegram assistant</text>
+          <text x="16" y="76" class="detail">Telethon, Study and AI checks</text>
+          <text x="16" y="96" class="detail">APScheduler sends private notices</text>
+        </g>
+        <g transform="translate(480 320)">
+          <rect width="320" height="112" rx="6" fill="#fff" stroke="#bdcfbb" stroke-width="1.2"/>
+          <text x="16" y="24" class="tag">02  /  OPTIONAL TRANSPORT</text>
+          <text x="16" y="52" class="name">Outbound tunnel client</text>
+          <text x="16" y="76" class="detail">Connects to OpenAI from the VPS</text>
+          <text x="16" y="96" class="detail">Forwards calls to local Memory</text>
+        </g>
+        <g transform="translate(888 320)">
+          <rect width="320" height="112" rx="6" fill="#e4f2dc" stroke="#4b893f" stroke-width="2"/>
+          <text x="16" y="24" class="tag">03  /  OPTIONAL SERVICE</text>
+          <text x="16" y="52" class="name">FluentLoop Memory</text>
+          <text x="16" y="76" class="detail">Checks token and Telegram grant</text>
+          <text x="16" y="96" class="detail">127.0.0.1:8767/mcp</text>
+        </g>
+        <g transform="translate(72 512)">
+          <rect width="320" height="112" rx="6" fill="#fff" stroke="#bdcfbb" stroke-width="1.2"/>
+          <text x="16" y="24" class="tag">READ ONLY  /  SHIPPED FILES</text>
+          <text x="16" y="52" class="name">Exercise bank</text>
+          <text x="16" y="76" class="detail">Modules, questions and word senses</text>
+          <text x="16" y="96" class="detail">Lesson templates and reading cards</text>
+        </g>
+        <g transform="translate(480 512)">
+          <rect width="728" height="112" rx="6" fill="#fff" stroke="#bdcfbb" stroke-width="1.2"/>
+          <text x="16" y="24" class="tag">PRIVATE STORAGE  /  SQLITE + WAL</text>
+          <path d="M364 40 V96" stroke="#bdcfbb"/>
+          <text x="16" y="52" class="name">Study progress</text>
+          <text x="16" y="76" class="detail">Plan, personal items and attempts</text>
+          <text x="16" y="96" class="detail">Spaced reviews and writing evidence</text>
+          <text x="384" y="52" class="name">Speaking journal</text>
+          <text x="384" y="76" class="detail">Access grants, reports and follow-ups</text>
+          <text x="384" y="96" class="detail">Separate from Study grades</text>
+        </g>
+        <path d="M72 688 H120" fill="none" stroke="#4d6558" stroke-width="1.6" marker-start="url(#architecture-overview-back)" marker-end="url(#architecture-overview-to)"/>
+        <text x="136" y="692" class="note">Data exchange</text>
+        <path d="M300 688 H348" fill="none" stroke="#4d6558" stroke-width="1.6" marker-end="url(#architecture-overview-to)"/>
+        <text x="364" y="692" class="note">Read from the bank</text>
+        <rect x="560" y="680" width="24" height="16" rx="4" fill="#e4f2dc" stroke="#4b893f"/>
+        <text x="596" y="692" class="note">Connected voice lesson</text>
+        <text x="1208" y="692" class="note" text-anchor="end">With the bot alone, use /talk brief and /talk import.</text>
+      </svg>
       </div>
+      <p><strong>Telegram</strong> selects exercises and delivers private notices.
+        <strong>Dot</strong> runs the conversation in ChatGPT. Tutor supplies the teaching rules.
+        The separate Memory connection carries a brief and a short recap with the learner’s permission.</p>
+      <p>A call ending does not notify the VPS. On Finish, Dot checks the receipt.
+        The bot can then send a button to open the result in a private chat.</p>
     </main>
   </body>
 </html>

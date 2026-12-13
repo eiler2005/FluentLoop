@@ -254,7 +254,8 @@ pre-existing learner data in both directions.
 
 ## 7. Operate a private deployment
 
-The private deployment uses three processes. The bot owns Telegram and its
+The [system map](../architecture.md#runtime-topology) shows the three
+processes in the private deployment. The bot owns Telegram and its
 model configuration. The bridge shares the SQLite directory with the bot
 so both see the same WAL and shared memory files. The outbound tunnel
 shares the bridge network namespace. The tunnel has no database mount.
@@ -265,8 +266,13 @@ processes without printing its ID.
 - Before a migration, stop the tunnel, then both writers and make a
   WAL-aware backup. Start the bot on the migrated database and verify the
   revision. Build the bridge from the same release with the `talk` extra.
-  If you replace the bridge container, recreate the tunnel against its
-  new network namespace. Restarting the bot alone does not update either.
+  Restarting the bot alone does not update the bridge or the tunnel.
+- Before starting the tunnel, run the [local discovery checks](#3-check-discovery-and-the-workspace)
+  inside the bridge network namespace. Wait for HTTP 200 on the metadata
+  endpoint and HTTP 401 on a credential-free MCP POST. The bot container's
+  data-directory health check tells you nothing about bridge readiness.
+  If you replaced the bridge container, recreate the tunnel against its new
+  network namespace.
 - Check the tunnel client's loopback endpoints `/readyz`, `/health/oauth`,
   `/health/harpoon` and `/health/control-plane` on its configured health
   port. Verify the unauthenticated MCP POST still returns 401. Check

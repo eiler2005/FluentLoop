@@ -200,11 +200,13 @@ FluentLoop». Проверьте статус доставки перед руч
 
 ## Для архитекторов и разработчиков
 
-Основной контейнер обслуживает Telegram. При подключении памяти добавляются
-сервер MCP и клиент исходящего туннеля. Бот и сервер памяти используют общую
-базу SQLite. Вход OAuth и подтверждение в Telegram проверяются отдельно.
-Голос и анализ остаются в аккаунте ChatGPT. Провайдер бота, например Qwen,
-не участвует в обмене отчётами.
+[Как устроен FluentLoop](docs/architecture.ru.md) · [Банк заданий](docs/architecture.ru.md#откуда-берутся-задания) · [Вход через Auth0](docs/architecture.ru.md#как-dot-получает-доступ-к-моему-профилю) · [Если в Telegram пусто](docs/architecture.ru.md#если-в-telegram-пусто)
+
+На VPS Telegram-бот берёт задания из банка и хранит личный прогресс в SQLite.
+Голосовой Dot работает в ChatGPT по правилам навыка English time из плагина
+FluentLoop Tutor. Для обмена отчётами на VPS добавляются сервис FluentLoop
+Memory и клиент исходящего туннеля. Auth0 выдаёт токен доступа по OAuth.
+Ученик отдельно подтверждает привязку и права в личном чате бота.
 
 [Четыре схемы и модель данных](docs/conversation-tutor/architecture.md) · [Контракт и примеры](docs/conversation-tutor/integration.md) · [Сервисы](docs/conversation-tutor/stack.md) · [Запуск и тесты](README.md#quick-start) · [Приватность](SECURITY.md)
 

@@ -1,32 +1,51 @@
 # Architecture
 
-> **Status:** v0.3 — MVP foundation (EPIC-01..14), learning-engine roadmap
-> (EPIC-16..21), and EPIC-22..29 extensions are implemented; EPIC-30 lexical
-> integration is undergoing release verification. EPIC-31 supports private
-> Telegram reports and an optional Dot pilot. ADRs 0002-0022 are
-> Accepted (0009 reserved). Schema specifics
-> for individual epics live in those epic files.
+[Обзор на русском](architecture.ru.md) · [Exercise bank](#exercise-bank) · [VPS](#runtime-topology) · [Auth0 and account linking](#auth0-and-account-linking) · [Lesson delivery](#lesson-delivery) · [Decisions](adr/)
 
-The PRD deliberately keeps tech choices out of itself. This document is the
-single place where those choices are recorded, with the underlying
-decisions as ADRs in [`adr/`](adr/).
+**Telegram handles text practice. Dot leads conversations in ChatGPT.**
+The learner can pick a reading card in Telegram, discuss it with Dot and open
+the resulting report in a private bot chat. The two experiences share a
+learner profile. Speaking observations and graded Study attempts have
+separate histories.
 
+[![Telegram reaches the bot and its exercise bank. Dot uses Tutor and an authorised Memory connection through an outbound tunnel. Both services use one private SQLite database.](diagrams/architecture-overview.svg)](diagrams/architecture-overview.svg)
+
+[Standalone system map](diagrams/architecture-overview.html) ·
+[Voice lesson diagrams](conversation-tutor/architecture.en.md) ·
 [Software and data flow](conversation-tutor/stack.en.md) ·
-[Программные компоненты и обмен данными](conversation-tutor/stack.md) ·
-[Voice lesson diagrams](conversation-tutor/architecture.en.md)
+[Deployment and recovery](runbooks/talk-mcp.md)
+
+## Two ways to use FluentLoop
+
+| Interface | Where it runs | What the learner does |
+|---|---|---|
+| Telegram assistant | [Bot](../src/fluentloop/bot/handlers.py) on the VPS | Answer a question with `/study`, practise writing, review cards and open lessons. Use private [`/talk` controls](../src/fluentloop/bot/talk.py) to approve access, prepare a call or inspect the journal. |
+| Dot voice and chat | Learner's ChatGPT account | Choose a topic or a prepared reading, talk with Dot and ask for feedback. The [FluentLoop Tutor plugin](../plugins/fluentloop-tutor/plugin.json) supplies the [English time skill](../plugins/fluentloop-tutor/skills/english-time/SKILL.md) with teaching rules, examples and the recap format. |
+| FluentLoop Memory | Separate ChatGPT connection to the [MCP service](../src/fluentloop/talk_mcp.py) on the VPS | Authorise a short brief, a single report and optionally a progress review. The skill contains no credentials. Each tool call needs its own permission checks. |
+
+The default installation supports manual handoff. Copy `/talk brief` into
+the tutor chat, then reply to the bot's private `/talk import` prompt with
+the recap. `/talk teacher` supplies the teaching instructions. The connected
+installation adds direct exchange through Model Context Protocol (MCP).
+Neither path sends audio or a full call transcript to the journal.
+
+This document describes implementation choices. See the [PRD](../PRD.md)
+for product requirements, [EPIC-31](features/EPIC-31-conversation-tutor.md)
+for the private conversation pilot and [ADRs through 0023](adr/) for decisions.
 
 ## TL;DR
 
 - **One Python 3.11 bot container** by default. The private Dot pilot adds
   a memory service and an outbound tunnel client on the same host.
-- **Telethon 1.36+ in bot mode** as the Telegram client (ADR-0002).
+- **Telethon 1.36.0 in bot mode** as the Telegram client (ADR-0002).
 - **Text exercises** use the provider selected by `AI_PROVIDER`. The bot
   supports OpenAI, DeepSeek and Qwen (DashScope) plus a local stub.
   Dot plans and leads calls in ChatGPT independently of this setting.
 - **SQLite** via SQLAlchemy 2.x, single-file DB, mounted from host.
 - **APScheduler** in-process for daily reminders, overnight pre-gen
-  (ADR-0004), daily SQLite backups, the weekly digest, and the per-user
-  vocabulary tick (ADR-0012).
+  (ADR-0004), daily SQLite backups, the weekly digest, the per-user
+  vocabulary tick (ADR-0012), opt-in adaptive question maintenance and
+  requested private report notifications.
 - **Telegram updates** arrive over Telethon's outbound MTProto connection.
   The bot needs no webhook or published ports.
 - **Private conversation practice** in Dot voice and chat. Telegram DMs hold
@@ -36,7 +55,44 @@ decisions as ADRs in [`adr/`](adr/).
   pinned Help topic, and safely removes only identifiable bot-authored stale
   help/smoke messages.
 
-## At a glance
+## Exercise bank
+
+The [seed directory](../src/fluentloop/seeds/) ships with the application.
+Some packs supply personal copies on subscription. The roadmap and lexical
+selectors read other packs directly. A learner's answer changes their own
+record in SQLite. It leaves the shipped question unchanged.
+
+```mermaid
+flowchart TB
+    A["Templates and uploaded material"] -->|Subscribe or approve| B["Personal learning items"]
+    B --> C["Study selector"]
+    D["Module and lexical packs"] -->|With a saved plan| C
+    P["Plan, due dates and prior attempts"] --> C
+    C --> Q["Saved question snapshot"]
+    Q -->|Answer| F["Check and give feedback"]
+    F --> H[("Personal attempt history")]
+    H -.->|Next selection| C
+    classDef focus fill:#e4f2dc,stroke:#4b893f,color:#20312b
+    class C,Q focus
+```
+
+| Source | Selection and ownership |
+|---|---|
+| [Language lessons](../src/fluentloop/seeds/lang_lessons_v1.json) and [adaptive stages](../src/fluentloop/seeds/adaptive_curriculum_v1.json) | 86 questions across 19 templates and 270 adaptive questions in 10 topics. Subscriptions create personal items. The adaptive selector reserves 90 of its questions for fresh-context checks. |
+| [Roadmap](../src/fluentloop/seeds/workplace_curriculum_v1.json) and [module tasks](../src/fluentloop/seeds/roadmap_question_pack_v1.json) | [Roadmap Study](../src/fluentloop/roadmap_study.py) selects from 48 modules with 144 choice questions and 300 writing situations. |
+| [Lexical bank](../src/fluentloop/seeds/workplace_lexicon_v1.json) | [Lexical selection](../src/fluentloop/lexical_learning.py) tracks 240 senses, each with two recognition variants and two writing situations. Variants share a sense-wide cooldown. |
+| [Library](../src/fluentloop/lesson_library.py) and [uploads](material-upload-guide.md) | A subscription creates a private lesson with personal items. Uploaded candidates enter active practice only after approval. |
+| [Reading cards](../src/fluentloop/talk_preparation.py) | Selecting a public card for Dot can add its key, title, idea, grammar, phrases and question to the brief. Memory does not expose a bank browser, raw personal uploads, answer keys or held-out exercises. |
+
+Without an active roadmap, [Study](../src/fluentloop/simple_learning.py)
+uses eligible personal items. The bot stores the pending question in
+`practice_sessions.exercises` and the response in `practice_attempts`.
+An unanswered question survives a restart or plan edit. Full-mode
+[`/today`](../src/fluentloop/practice.py) has a separate session composer
+and pre-generation cache. See the [Study diagram](diagrams/daily-study-flow.svg)
+and [programme guide](curriculum/learning-programme.md).
+
+## Plan allocation and evidence
 
 The general/workplace roadmap (ADR-0015/0016, EPIC-28/29) drives Study for
 profiles with an explicitly saved, valid personal plan.
@@ -103,52 +159,14 @@ The checker prompt preserves the supplied stage and situation, evaluates task
 completion and permits omitted optional fields. Evaluation provenance remains
 provider-controlled; model output cannot turn a fallback into a genuine check.
 
-The following component view covers the Telegram bot container.
-The [connected voice workflow](conversation-tutor/architecture.en.md)
-has a separate deployment diagram.
+### Full-mode daily practice
 
-```
-              ┌─────────────────────────────────────────────────────┐
-              │ Telegram (forum + DM, admitted users)               │
-              │   /today  /upload  /library  /lessons  /skip  ...    │
-              └─────────────────────────┬───────────────────────────┘
-                                        │ MTProto events + Bot API sends
-                                        ▼
-   ┌────────────────────────────────────────────────────────────────────────┐
-   │ src/fluentloop/                                                        │
-   │                                                                        │
-   │  bot/             ┌─── learning_engine ─── lesson_plans ─── practice ──┤
-   │   ├ app.py        │           │                  │              │      │
-   │   ├ handlers/  ───┤           ▼                  ▼              ▼      │
-   │   ├ state.py      │       materials ─────── exercises ─── mistakes     │
-   │   └ workspace/    │           │                  │              │      │
-   │                   │           └──────────┬───────┴──────────────┘      │
-   │                   │                      ▼                             │
-   │                   │       db/  (SQLAlchemy 2.x, Alembic, SQLite)       │
-   │                   │                      │                             │
-   │                   ▼                      ▼                             │
-   │              ai/ provider     llm/ DeepSeek and Qwen gateway           │
-   │              (OpenAI tiered)  (task-aware, JSON, fallback)             │
-   └────────────────────────────────────────────────────────────────────────┘
-                                        │
-                                        ▼
-                   APScheduler (in-process, seven jobs)
-                   ├─ Daily reminder (User.reminder_time)
-                   ├─ Overnight pre-gen (PRE_GEN_HOUR=3)
-                   ├─ Daily SQLite backup (BACKUP_HOUR=4, 14d retention)
-                   ├─ Weekly summary (Sun 18:00)
-                   ├─ vocab_loop_tick (every minute, per-user local slots)
-                   ├─ talk_report_tick (every minute, private notices by request)
-                   └─ adaptive_question_bank (hourly :17, opted-in daily budget)
-```
-
-Full-mode daily-loop data flow — what happens between bedtime and the morning's
-`/today`:
+The full-mode `/today` flow reuses a prepared session when available.
 
 ```
    night                                              morning
   ──────────────────────────────────────────────────────────────
-  03:00 user-TZ                                       ~09:00 (or whenever
+  03:00 bot TZ                                        ~09:00 (or whenever
   APScheduler                                         the reminder fires)
    │                                                          │
    ▼                                                          ▼
@@ -172,17 +190,31 @@ Full-mode daily-loop data flow — what happens between bedtime and the morning'
 
 ## Runtime topology
 
-The default bot container (`python:3.11-slim`) contains the following components.
+The [checked-in Compose file](../docker-compose.yml) starts just the bot.
+The connected deployment runs three processes on the same host. The bot
+connects out to Telegram and the tunnel client connects out to OpenAI.
+The VPS publishes no inbound port and receives no call-end webhook.
 
-- the Telethon event loop,
-- APScheduler jobs for learning, maintenance and requested private notices,
-- the SQLite database on `/app/data` (host-mounted),
+| VPS process | Responsibility | Access |
+|---|---|---|
+| `fluentloop-bot` | [Telethon handlers](../src/fluentloop/bot/app.py), [workspace routing](../src/fluentloop/telegram_workspace.py), Study selection, answer checks and [APScheduler](../src/fluentloop/scheduler.py). Only the bot sends Telegram notices. | Telegram credentials and session, optional model keys, packaged content and the full data mount. |
+| `fluentloop-memory` (optional) | `python -m fluentloop.talk_mcp` serves five tools on `127.0.0.1:8767/mcp`. It validates each request and reads or updates the learner's private conversation data. It runs no scheduler, migration or model call. | Its own OAuth verifier settings and the same SQLite file, WAL and SHM as the bot. Keep sessions, backups, exports and bot credentials outside its reach. |
+| `fluentloop-tunnel` (optional) | Initiates an outbound connection to OpenAI and forwards requests to Memory over their shared network namespace. | Its own transport credential. No database mount. |
+
+The storage boundary between Study and the speaking journal is enforced
+by application logic inside one database. The bot can read the journal to
+show reports. The bridge exposes only the operations below. Replacing the
+bridge container requires recreating the tunnel against its new network
+namespace. See [private operations](runbooks/talk-mcp.md#7-operate-a-private-deployment).
+
+The bot's host-mounted `/app/data` directory contains the following.
+
+- the SQLite database at `/app/data/fluentloop.sqlite`,
 - session files on `/app/data/sessions/`,
 - daily backups on `/app/data/backups/` (14-day rotation),
 - the dispute log on `/app/data/feedback_disputes/`.
 
-No public ports. No webhook. No external orchestrator. Restarts are safe
-(state lives in SQLite + the persisted Telethon session).
+The persisted Telethon session and SQLite state survive a bot restart.
 
 ## 1. Telegram client — Telethon (bot mode)
 
@@ -197,9 +229,8 @@ No public ports. No webhook. No external orchestrator. Restarts are safe
 - Session file: `data/sessions/fluentloop-bot.session`. Mount the
   `data/` dir into the container so the session persists across
   restarts.
-- FSM: not built in. Implement a small per-`(chat_id, user_id)` state
-  helper in `src/fluentloop/bot/state.py` (~50–100 LoC, persisted in
-  SQLite so restarts don't lose mid-flow state).
+- [StateStore](../src/fluentloop/bot/state.py) persists the conversation
+  state per `(chat_id, user_id)` in SQLite via `BotState`.
 - Inline keyboards: `telethon.tl.custom.Button.inline(...)`.
 - Four Telethon handlers: `NewMessage(pattern="^/")` for commands,
   `CallbackQuery` for inline buttons, `NewMessage` for free text, and
@@ -328,10 +359,77 @@ report delivery, receipt lookup and review on `127.0.0.1:8767/mcp`.
 It requires a prepared database, external OAuth issuer and Telegram approval
 ([ADR-0019](adr/0019-dot-tutor-bridge.md)).
 
-The [FluentLoop Tutor package](../plugins/fluentloop-tutor/plugin.json)
-contains a teaching skill, a manual export format and a logo. The package
-has no server binding or credentials. Direct reads and writes depend on the
-separately authorised MCP connection.
+### Auth0 and account linking
+
+In the private deployment, **Auth0** is the external authorisation server.
+ChatGPT uses the [OAuth Authorization Code flow with PKCE](https://auth0.com/docs/get-started/authentication-and-authorization-flow/authorization-code-flow-with-pkce).
+Memory is the [MCP resource server](https://modelcontextprotocol.io/specification/latest/basic/authorization).
+Auth0 issues access tokens. Lesson data goes to Memory through the tunnel.
+The tunnel key authenticates the transport and confers no journal rights.
+
+```mermaid
+sequenceDiagram
+    actor U as Learner
+    participant B as Telegram bot
+    participant D as ChatGPT
+    participant A as Auth0
+    participant M as Memory
+    D->>A: Sign in with consent and PKCE
+    A-->>D: Access token for Memory
+    U->>B: /talk connect in a private chat
+    B-->>U: One-use code valid for 10 minutes
+    U->>D: Supply the pairing code
+    D->>M: pair_practice_account
+    M-->>D: Fingerprint, no journal access yet
+    D-->>U: Display fingerprint
+    U->>B: Match fingerprint and choose permissions
+    Note over B,M: Bot stores the grant in shared SQLite
+    D->>M: get_practice_context
+    M-->>D: Permitted brief and session reference
+```
+
+The [verifier](../src/fluentloop/talk_mcp.py) checks the RS256 signature
+against the issuer's public keys, token type, issuer, HTTPS audience,
+client, lifetime and scopes. It hashes the issuer, client ID and subject
+together to identify the connection. A name spoken in a call cannot select
+an account. Each journal operation rechecks admission and the current
+[Telegram grant](../src/fluentloop/talk_auth.py) in its database transaction.
+`/talk disconnect` revokes the link and leaves previous reports intact.
+
+Every tool requires `context:read`. The table shows further conditions.
+
+| Memory tool | Additional requirements | Result |
+|---|---|---|
+| `pair_practice_account` | Live one-use code | A claim awaiting Telegram confirmation |
+| `get_practice_context` | Confirmed connection | Warm-up, programme, teaching cues, effective permissions, notice setting and `session_ref` |
+| `record_practice_session` | `report:write` with `review` or `auto` grant | One draft or accepted report per lesson |
+| `get_practice_receipt` | Same write access and lesson reference | Delivery status without report contents |
+| `get_practice_review` | `review:read` with separate review consent | A summary for 7 or 30 local days |
+
+The `read` grant supports preparation only. A `review` grant stages a
+draft for acceptance. An `auto` grant records the validated recap directly.
+Permission to read aggregate reviews is independent of the write mode.
+
+### Lesson delivery
+
+1. **Start.** Dot calls `get_practice_context` once. The
+   [service](../src/fluentloop/talk_service.py) signs a 24-hour reference
+   bound to the profile, connection and data revision. Dot keeps the same
+   reference across topic changes and uses the returned `lesson_brief`.
+2. **Finish.** After actual practice and an explicit wrap-up, Dot writes
+   the recap in chat and, when permitted, calls `record_practice_session`.
+   A `pending` receipt means a draft needs acceptance. A `recorded` receipt
+   confirms the journal entry. If the reply is lost, check
+   `get_practice_receipt` first. Retry the identical submission once only
+   on `missing`. A conflicting report for the same reference is rejected.
+3. **Notify.** The bot checks new connected reports and drafts every minute
+   for opted-in learners. A missed notification leaves the report intact.
+   Open `/talk journal` before attempting a manual import.
+
+The VPS receives no hang-up event. If the client could not call tools
+during speech, continue the same lesson in Dot chat to finish delivery.
+[Recovery instructions](conversation-tutor/integration.md) cover unavailable
+tools, missing receipts and manual import.
 
 Dot's harness coordinates planning, voice, chat and tool calls. The private
 pilot verified Telegram pairing, a context read, a seven-day review and one
@@ -523,8 +621,10 @@ Current learning-engine runtime behavior:
 ## 5. Scheduler — APScheduler in-process
 
 - `apscheduler==3.10.4` (matches `openclaw_firststeps`).
-- [Scheduled jobs](../src/fluentloop/scheduler.py) include the following.
-  1. **Daily reminder** — sends the "ready for today's English?" message.
+- With a Telegram client, [APScheduler](../src/fluentloop/scheduler.py)
+  registers seven jobs in the bot process.
+  1. **Daily reminder** — uses `settings.reminder_time_default` in the
+     scheduler timezone.
   2. **Overnight pre-gen** — see §4.
   3. **Daily SQLite backup** — snapshot
      `data/fluentloop.sqlite` to `data/backups/db-YYYY-MM-DD.sqlite`,
@@ -532,15 +632,16 @@ Current learning-engine runtime behavior:
   4. **Weekly summary** — Sunday digest (EPIC-13).
   5. **`vocab_loop_tick`** — fires every minute and delivers any daily-loop
      slot that is due in the learner's own timezone (EPIC-25).
-  6. **Adaptive question bank** — runs bounded maintenance when enabled.
+  6. **Adaptive question bank** — runs hourly at minute 17 with an opt-in
+     daily budget.
   7. **`talk_report_tick`** — checks every minute for new connected
      reports for opted-in learners in either profile mode (ADR-0020).
 - Async jobs are registered as coroutine functions with `args=[...]`. They must never
   be wrapped in `lambda: asyncio.create_task(...)`: that drops the task
   reference, swallows exceptions, and makes `misfire_grace_time` and
   `max_instances` measure the wrapper rather than the work.
-- **Per-user timing** ([ADR-0012](adr/0012-per-user-slot-dispatcher.md)): the
-  minute tick resolves each learner's local time from `User.timezone`. A slot
+- **Per-user timing** ([ADR-0012](adr/0012-per-user-slot-dispatcher.md))
+  uses `vocab_loop_tick` to resolve local time from `User.timezone`. A slot
   stays deliverable for 90 minutes, and a `vocab_deliveries` row is claimed
   before sending — its unique constraint on
   `(user_id, local_date, slot, seq)` is what makes the tick idempotent across
@@ -548,7 +649,6 @@ Current learning-engine runtime behavior:
 - Date arithmetic for a user is always local, never UTC, so it agrees with
   `PracticeSession.target_date_local`.
 - Misfire grace handles container restarts.
-- These jobs run in the same process as the bot.
 - Simple profiles are excluded before pre-generation, reminder, vocabulary
   delivery claims, and weekly summaries. The global backup job still runs.
 
@@ -611,9 +711,10 @@ Current learning-engine runtime behavior:
   coordinated migrations, bridge upgrades and credential rotation.
 - `docker-compose.yml` mounts `./data:/app/data` (DB, sessions,
   backups, dispute logs).
-- Deploy via `scripts/deploy.sh`: rsync code and `.env`, build the Docker image,
-  run `alembic upgrade head`, start the container, and tail logs. Future Ansible
-  playbooks may replace this, but they are not the active deploy path.
+- For a dedicated bot-only directory, `scripts/deploy.sh` syncs code and `.env`, builds the Docker image,
+  runs `alembic upgrade head`, starts the container and tails logs. Its
+  `rsync --delete` can remove unmanaged files from the target directory.
+  The script does not deploy or update Memory and the tunnel.
 - `scripts/smoke_telegram.py` confirms the bot token is reachable and sends a
   Telegram smoke message after deploy.
 - `scripts/telegram_workspace_maintenance.py --update-pinned-help` updates
@@ -632,25 +733,13 @@ usage`. Adding auth + hosting + framework + CSP early creates a second
 project inside the first. In-Telegram editing via inline keyboards
 covers ~90% of management needs.
 
-## Bot container (illustrative)
+## Bot container health
 
-```yaml
-# Bot only. The optional memory bridge has its own environment.
-services:
-  fluentloop:
-    build: .
-    env_file: .env
-    volumes:
-      - ./data:/app/data       # SQLite, sessions, backups, dispute logs
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import os; assert os.path.exists('/app/data/fluentloop.sqlite')"]
-      interval: 60s
-      timeout: 5s
-      retries: 3
-```
-
-No public ports — Telethon long-polls the Telegram MTProto layer.
+The [Compose health check](../docker-compose.yml) runs every 60 seconds
+and checks that `/app/data` exists. It does not test a database query,
+Telegram delivery or the optional bridge. Telethon receives updates over
+a persistent outbound MTProto connection. Check the bridge and tunnel
+[separately](runbooks/talk-mcp.md#7-operate-a-private-deployment).
 
 ## Data model overview
 
