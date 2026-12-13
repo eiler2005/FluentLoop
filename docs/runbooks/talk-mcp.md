@@ -198,6 +198,22 @@ these. Keep the port private and use the manual flow if any step fails.
    When tools are unavailable, carry the brief into Dot and send the recap
    via `/talk import`.
 
+### Free discussion and version compatibility
+
+Release the Telegram reader and MCP bridge together before accepting
+`discussion` in a saved programme. Check that the recording tool advertises
+it for both `last_session` and `next_sessions`. Keep a compatible reader
+when rolling back. Older clients may keep using their previous scenarios.
+Tutor 0.6.0 checks for support before sending the new value. For manual
+transfer to an older bot, use a plain recap to preserve the existing plan.
+
+Try “English time. Let's discuss production targets”. Change the subject,
+say “I need to finish the project”, then continue past the opening task.
+Expect one context read. Ask for a Russian explanation and check that Dot
+resumes English. Say “Finish”. With write access, verify one receipt,
+one entry in `/talk report` and a discussion step in `/talk plan` after
+acceptance. Check a fresh warm-up on the next local day.
+
 ## 5. Diagnose and disconnect
 
 | Symptom | Check |

@@ -60,7 +60,7 @@ sharing. A brief already retrieved stays in Dot chat.
 | Telegram without connected Memory | Choose one of the three situations in `/talk lessons` → **Text for Dot**. Paste the full prompt into Dot. |
 | Your own lesson | Find it with `/lessons [query]` or `/lessons --page 2 [query]`. In private, open `/lesson <id>` → **Read**. Copy two or three phrases into Dot without personal details. Your personal lesson stays in the bot unless you share it yourself. |
 | Another video, article or podcast | Give Dot a short permitted excerpt or your own summary and a timestamp. An inaccessible URL alone cannot establish what the speaker said. |
-| A topic | Send `/talk lesson Negotiating a delivery date`, then copy the prompt to Dot. Or ask Dot directly for a fictional role-play. |
+| A topic | To prepare, send `/talk lesson Negotiating a delivery date`, then copy the prompt to Dot. For a [free discussion (Russian guide)](free-discussion.md) right away, say “English time. Let’s discuss who should set delivery dates.” |
 
 A reusable prompt for another source follows. Replace the last line.
 
@@ -78,6 +78,11 @@ practice report, result, placement decision or active vocabulary.
 
 ## During the call
 
+Here is how the first ten minutes of the video interview could go. If you
+keep talking, Dot adapts the next 10–15 minutes as you go, keeping 5–7
+expressions in reserve and picking 2–3 to practise. Say “Finish” or
+“Let's wrap up” for a single recap of the whole conversation.
+
 | Time | Task | Possible prompt |
 |---|---|---|
 | 0–1 min | Recall up to three eligible phrases, one at a time. Skip this step with no history. | “What would your decision depend on?” |
@@ -85,8 +90,10 @@ practice report, result, placement decision or active vocabulary.
 | 3–8 min | Describe the activity in progress, the interruption and your decision. | “Tell me about a time an automated check caught a release problem.” |
 | 8–10 min | Apply the idea to a customer who needs the update today. | “What can you promise the customer today?” |
 
-Dot speaks English throughout, waits and gives at most one correction per
-turn. “Wait for done” lets you pause until you say “Done”. “Let's do
+Dot lets you finish and gives at most one correction per turn. Grammar
+explanations start in English. On request, Dot briefly clarifies the point
+in Russian and switches back to English for practice.
+“Wait for done” lets you pause until you say “Done”. “Let's do
 shadowing” gives you a short model to repeat. “Back to the conversation”
 resumes the interview. On a shorter call keep one retelling and one decision.
 

@@ -19,6 +19,7 @@ from fluentloop.db.models import (
     TalkReport,
     User,
 )
+from fluentloop.talk_import import parse_import
 from fluentloop.talk_programme import set_programme
 
 # Reuse the isolated JWT issuer and the temporary database of the transport suite.
@@ -61,6 +62,70 @@ async def _connect(bot, client, mode):
     assert (await client.call_tool("get_practice_context", {})).isError
     grant = await _tap(bot, prompt, mode + " + обзоры")
     assert f"Разрешено · {mode}" in grant.text and "Обзоры · да" in grant.text
+
+
+async def test_hour_discussion_keeps_one_ref_and_one_plan(
+    factory, settings, sign, monkeypatch
+):
+    clock = datetime(2026, 12, 12, 18, tzinfo=UTC)
+    monkeypatch.setattr(talk_service, "utc_now", lambda: clock)
+    monkeypatch.setattr(talk, "utc_now", lambda: clock)
+    monkeypatch.setenv("FLUENTLOOP_TALK_TUNNEL", "true")
+    with factory() as db:
+        bot = await _bot(db, settings, monkeypatch)
+
+    phrases = [
+        "met its target",
+        "went home empty-handed",
+        "warned the planners",
+        "despite strong sales",
+        "take orders in advance",
+        "forecast demand",
+        "Although we met our target, complaints doubled.",
+    ]
+    step = {"scenario": "discussion", "skill": "summarise", "grammar": "linkers"}
+    plan = json.loads(talk_service.teacher_text().splitlines()[-1])["programme"]
+    plan["last_session"] = {**step, "outcome": "unaided"}
+    plan["next_sessions"][0] = {**step, "skill": "disagree"}
+    async with mcp._client(factory, settings, sign()) as client:
+        await _connect(bot, client, "Автозапись")
+        ctx = await _call(client, "get_practice_context", minutes=10, topic="Planning")
+        ref = ctx["session_ref"]
+        clock += timedelta(hours=1)
+        report = {
+            "topic": "Production targets and customer service",
+            "next_goal": "Challenge a service measure without a cue.",
+            "chunks": [
+                {
+                    "text": phrase,
+                    "speaker": "learner",
+                    "help": "supplied" if i == 0 else "none",
+                    "result": "used",
+                }
+                for i, phrase in enumerate(phrases)
+            ],
+            "revisit": [phrases[0], phrases[3], phrases[-1]],
+            "programme": plan,
+        }
+        manual = parse_import(json.dumps(report), clock)
+        assert manual.programme.last_session.scenario == "discussion"
+        payload = dict(report, session_ref=ref, ended_at=clock.isoformat())
+        saved = await _call(client, "record_practice_session", **payload)
+        assert saved["status"] == "recorded" and saved["active_items_added"] == 0
+        assert await _call(client, "record_practice_session", **payload) == saved
+        card = (await _command(bot, "report")).raw_text
+        assert all(phrase in card for phrase in phrases)
+        assert "Свободная дискуссия" in (await _command(bot, "plan")).raw_text
+        clock += timedelta(days=1)
+        following = await _call(client, "get_practice_context")
+        assert following["programme"] == plan
+        assert following["next_goal"] == report["next_goal"]
+        assert following["last_chunks"] == [
+            {"text": phrases[0], "help": "supplied"},
+            {"text": phrases[3], "help": "none"},
+            {"text": phrases[-1], "help": "none"},
+        ]
+        assert (await _call(client, "get_practice_review"))["reports"] == 1
 
 
 @pytest.mark.parametrize("mode", ["Автозапись", "С проверкой"])

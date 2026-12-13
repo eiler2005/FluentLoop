@@ -36,9 +36,9 @@ for conversation practice and reports, `/lessons` for personal lessons and
 
 | I have… | Start here | What carries over |
 |---|---|---|
-| 5–15 minutes and headphones | [Voice lesson with Dot](#voice-lessons-with-dot) · “English time” | A short recap, one goal and a rolling three-session plan |
+| Time for a conversation | [Voice lesson with Dot](#voice-lessons-with-dot) · “English time” | A short recap, one goal and a rolling three-session plan |
 | A few minutes before a call | [Read and rehearse](docs/conversation-tutor/source-lessons.en.md) · `/task` | Three video-based situations with grammar, useful phrases and sample answers |
-| A topic of my own | `/talk lesson Negotiating a deadline` | A prompt to take into Dot |
+| A topic of my own | [Start a discussion](#discuss-a-topic-now) or prepare with `/talk lesson Negotiating a deadline` | A conversation built around your ideas |
 | A call just ended | `/talk report` · `/talk report on` for future notices | The latest report, hints, corrections and next goal |
 | A minute to review a call | Private Telegram chat · `/talk memory` | Check what was heard, request another try, or dispute an example |
 | Time for a text exercise | Telegram · `/study` | Saved questions, vocabulary reviews and separately assessed writing |
@@ -53,11 +53,30 @@ for conversation practice and reports, `/lessons` for personal lessons and
 [Course in Russian](docs/conversation-tutor/programme.md) ·
 [Architecture](docs/conversation-tutor/architecture.en.md)
 
-**Dot is your teacher.** Its built-in agent environment (the Dot harness)
-plans the lesson, plays the interviewer, listens, adapts the next question
-and writes the recap. The [FluentLoop Tutor skill](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
+**Dot is your teacher.** It plans the lesson, plays the interviewer or joins
+a discussion, listens, adapts the next task and writes the recap.
+The [FluentLoop Tutor skill](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
 provides teaching instructions. **FluentLoop Memory** is a separate, optional
 connection to the journal. You can practise with the skill alone.
+
+### Discuss a topic now
+
+Our illustrated guide imagines Dot as a young inventor in green headphones.
+Her paper factory makes ten thousand pairs of shoes, all the same size.
+She thinks the manager deserves a bonus. Do you agree?
+[Meet Dot](docs/conversation-tutor/agent.md)
+
+> English time. Let’s discuss the Soviet planned economy.
+
+FluentLoop Tutor 0.6.0 opens with a story or an argument you can challenge.
+Ask Dot to defend its view or change the subject. For the next 10–15 minutes
+Dot keeps 5–7 expressions in reserve, picks 2–3 to practise and works on
+one grammar contrast. You get to finish your thought, try a phrase in
+your own words and recall it later in a new situation.
+
+Keep going for as long as you like. Dot adapts the next part as you speak.
+Say **“Finish”** or **“Let’s wrap up”** for one recap of the whole call.
+With permission, Dot sends one report to FluentLoop. [Example conversation and a longer call (Russian)](docs/conversation-tutor/free-discussion.md)
 
 ### Turn 38 seconds of video into a ten-minute interview
 
@@ -110,7 +129,9 @@ placement test.
    phrases from an earlier day, then tackle one situation. With no history,
    start in character. Dot waits for your answer and offers at most one
    correction per turn. Speak Russian for a missing phrase if you need to.
-   Dot supplies a natural English expression and keeps the call in English.
+   Dot supplies a natural English expression. Grammar explanations start
+   in English. Ask for a brief clarification in Russian and Dot switches
+   back to English for your next attempt.
 3. **Choose the pace.** Say “Wait for done” for longer pauses, “Normal pace”
    to resume or “Let’s do shadowing” to hear and repeat one or two lines.
    Dot only comments on rhythm or stress if it can hear the audio.
@@ -486,8 +507,7 @@ reminders and summaries serve advanced profiles; backups remain enabled.
 Bounded adaptive-bank maintenance is separately opt-in.
 
 Full architecture document: [`docs/architecture.md`](docs/architecture.md).
-Decisions behind the choices: [`docs/adr/`](docs/adr/) (0002-0019 Accepted;
-0009 reserved).
+[Architecture decisions](docs/adr/) include [one report for an open-ended call](docs/adr/0022-open-ended-discussion.md).
 Learner-facing methodology and daily workflow: [`docs/user-guide.md`](docs/user-guide.md).
 Methodology map: [`docs/learning-methodology.md`](docs/learning-methodology.md).
 Generated public lesson catalog: [`docs/lesson-catalog/index.md`](docs/lesson-catalog/index.md).

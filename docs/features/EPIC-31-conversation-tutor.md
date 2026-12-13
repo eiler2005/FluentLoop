@@ -1,6 +1,6 @@
 # EPIC-31 — Dot-led conversation practice with private mistake memory
 
-**Status:** In progress — 2026-12-12
+**Status:** In progress — 2026-12-13
 
 **PRD references:** [§6 P1](../../PRD.md#6-mvp-scope), [§17](../../PRD.md#17-mistake-based-training)
 
@@ -10,7 +10,7 @@
 
 ## Goal
 
-Start a short English call with the learner's own Dot. Let it prepare and lead
+Start an English call with the learner's own Dot. Let it prepare and lead
 a personalised conversation, practise earlier corrections, leave a written recap
 and return a compact report to FluentLoop. The next session must work from
 saved evidence even if the voice assistant has forgotten the previous call.
@@ -18,6 +18,32 @@ saved evidence even if the voice assistant has forgotten the previous call.
 [Design and annotated video](../conversation-tutor/README.md) ·
 [Teacher instructions](../conversation-tutor/dot-teacher.md) ·
 [Integration and pilot](../conversation-tutor/integration.md)
+
+## Free discussion and shared teaching rules
+
+**Implemented in Tutor 0.6.0 · device pilot pending.**
+[Lesson guide and sample dialogue (RU)](../conversation-tutor/free-discussion.md)
+cover PRD §6 P1.22 and §17. [ADR-0022](../adr/0022-open-ended-discussion.md)
+defines one report per conversation and the `discussion` scenario.
+
+- Route a live request in English practice straight to discussion. Preserve
+  explicit preparation, selected lessons, role-play and ordinary chat.
+- Keep lesson duration open. Use the existing 5–15 minute preference to
+  size the first activity. Dot replans locally for the next 10–15 minutes
+  as the discussion develops. Try 45- and 60-minute calls, a turn-ending
+  “Done”, a change of subject and a short call. Expect one context read
+  with permission and one eligible report only on explicit wrap-up.
+- Keep five to seven expressions in reserve for each rolling plan. Choose
+  two or three to elicit and revisit, with one grammar contrast. Apply the
+  shared feedback rules in the tutor skill, standalone teacher and
+  Telegram prompt. Check the English → requested Russian explanation →
+  English transition and return to the same conversation after a retry.
+- In the pilot, verify that Dot answers a counterquestion, develops its own
+  argument and elicits later use of a phrase without supplying it. Compare
+  an independent answer with a hinted one and a correct paraphrase.
+- Validate a representative report through the existing private bridge and
+  check the next local day's suggestions. Verify voice behaviour separately
+  from report validation. See [ADR-0020](../adr/0020-source-lessons.md).
 
 ## Material and topic lessons
 
@@ -51,6 +77,7 @@ on hang-up and longitudinal follow-up remain separate checks.
 
 | Surface | Implementation | Offline checks |
 |---|---|---|
+| [Free discussion](../conversation-tutor/free-discussion.md) | Tutor 0.6.0, Telegram prompts, `SessionPlan.scenario`, MCP report | `tests/test_talk_plugin.py`, `tests/test_talk_connected_journey.py`, `tests/test_talk_lesson.py` |
 | [Clip or topic](../conversation-tutor/source-lessons.en.md) | Tutor 0.5.0, `talk_lesson.py`, `ai-habits-v1`, personal lesson exercises | `tests/test_talk_lesson.py`, `tests/test_talk_plugin.py` |
 | Reading, rehearsal and selection | `bot/reader.py`, `bot/personal_reader.py`, `talk_preparation.py` | `tests/test_talk_reader*.py`, `tests/test_talk_personal_reader.py`, `tests/test_talk_preparation.py`, `tests/test_lesson_reader_entry.py` |
 | Private result and optional notifications | `bot/talk.py`, `scheduler.send_report_notices` | `tests/test_talk_report.py` |

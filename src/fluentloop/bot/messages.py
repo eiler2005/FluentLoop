@@ -17,7 +17,11 @@ def voice_guide(*, simple: bool = False, private: bool = True) -> str:
         return FORUM_DOT
     if simple:
         return (
-            "Звонок с Dot · 5–15 минут\n"
+            "Звонок с Dot\n"
+            "Для свободной беседы скажи «English time. Давай обсудим плановую "
+            "экономику СССР» или назови свою тему. Говори, пока интересно. "
+            "Для итога скажи «Finish».\n\n"
+            "Урок из каталога\n"
             "1. Открой /task или /talk lessons и выбери тему. "
             "«Читать» → «Фразы и грамматика» → «Примеры ответов» или «Репетиция».\n"
             "2. Вернись к уроку и нажми «Выбрать для Dot». Отправь в чат Dot\n\n"
@@ -30,7 +34,11 @@ def voice_guide(*, simple: bool = False, private: bool = True) -> str:
             "Личные уроки — /lessons."
         )
     return (
-        "Voice lessons with Dot · 5–15 min\n"
+        "Voice lessons with Dot\n"
+        "For a free discussion say “English time. Let's discuss the Soviet "
+        "planned economy” or pick your own subject. Talk as long as you like. "
+        "Say “Finish” for a recap.\n\n"
+        "A lesson from the catalogue\n"
         "1. Open /task or /talk lessons and pick a topic. "
         "Tap «Читать» → «Фразы и грамматика» → «Примеры ответов» or «Репетиция».\n"
         "2. Return to the lesson, tap «Выбрать для Dot» and send this in Dot chat\n\n"

@@ -4,6 +4,13 @@ This page explains the checks used before deploy, commit, and push.
 
 ## Telegram reading and Dot
 
+The [discussion case](../tests/test_talk_connected_journey.py) starts
+with a ten-minute plan, advances the test clock an hour and submits seven
+phrases and a discussion step. It exercises manual parsing, authenticated
+delivery, retry, Telegram display and the next local day's warm-up.
+The [device pilot](runbooks/talk-mcp.md#free-discussion-and-version-compatibility)
+checks teaching behaviour during a voice call.
+
 The menu tests in `test_telegram_lesson_menu.py` and `test_talk_help.py`
 exercise the actual command router, both learning modes, compact overrides,
 inherited defaults and repeat updates. The pinned guide tests reject an

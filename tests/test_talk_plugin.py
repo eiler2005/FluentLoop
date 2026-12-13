@@ -22,7 +22,7 @@ STAMP = datetime(2026, 12, 12, 12, tzinfo=UTC)
 def test_tutor_package_is_standalone_and_contains_no_connection():
     manifest = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
     assert manifest["name"] == PLUGIN.name
-    assert manifest["version"] == "0.5.0"
+    assert manifest["version"] == "0.6.0"
     assert manifest["$schema"].endswith("/1.0.0/plugin.schema.json")
     interface = manifest["extensions"]["com.openai"]["interface"]
     assert 0 < len(interface["shortDescription"]) <= 30
@@ -49,6 +49,18 @@ def test_tutor_package_is_standalone_and_contains_no_connection():
     assert "(references/programme.md)" in text
     assert "(references/source-lesson.md)" in text
     assert "prepared_lesson" in text and "prepared_lesson" in teacher_text()
+
+
+def test_discussion_rules_and_scenario_travel_together():
+    skill = " ".join((SKILL / "SKILL.md").read_text(encoding="utf-8").split())
+    for cue in ("Давай пообщаемся на тему", "10–15", "5–7", "2–3", "+1", "Finish"):
+        assert cue in skill and cue in teacher_text()
+    assert "I need to finish the project" in skill
+    programme = (SKILL / "references" / "programme.md").read_text(encoding="utf-8")
+    assert "`discussion`" in programme
+    schema = _TOOLS["record_practice_session"].schema.model_json_schema()
+    for name in ("SessionPlan", "SessionResult"):
+        assert "discussion" in schema["$defs"][name]["properties"]["scenario"]["enum"]
 
 
 def test_source_lesson_matches_telegram_pack_and_preserves_delivery_rules():

@@ -20,6 +20,10 @@ from fluentloop.talk_preparation import RELEASE as _PACK
 
 LESSON_KEY = _PACK["key"]
 LESSON_TAG = f"talk-lesson:{LESSON_KEY}"
+CALL_GUIDANCE = (
+    "Speak English. Explain grammar in Russian only on request, then resume English. "
+    "Plan 10–15 minutes ahead until I say Finish. Revisit 2–3 phrases without hints. "
+)
 
 
 def _phrase(chunk: dict[str, str]) -> str:
@@ -150,24 +154,20 @@ def dot_prompt() -> str:
     """A self-contained brief for the learner to send to their own Dot."""
     source = _PACK["source"]
     return (
-        "English time. Plan a 10-minute IT manager interview. If authorised, "
-        "get my FluentLoop context and adapt to my goals and levels. "
-        "Wait for my call.\n"
-        f"Telegram reading based on {source['url']} ({source['range']}). "
-        f"Use this paraphrase without claiming you watched it: {source['summary']} "
-        f"Fictional checkout case: {_PACK['reading']['discovery']}\n"
-        "Speak English only. Revisit up to three prior phrases in new contexts. "
-        "Ask one question at a time and wait. Ask me to retell the idea from "
-        f"memory first. {_PACK['comprehension']} "
-        f"Interview me about the case: {_PACK['interview']} "
-        "Listen for Past Continuous (background) and Past Simple (event, decision). "
+        "English time. IT manager interview. Use my authorised FluentLoop "
+        "context if available. Wait for my call.\n"
+        f"Source: {source['url']} ({source['range']}). "
+        f"Paraphrase only: {source['summary']} "
+        f"Fictional case: {_PACK['reading']['discovery']}\n"
+        f"{CALL_GUIDANCE}Ask one question at a time. Have me retell from memory. "
+        f"{_PACK['comprehension']} {_PACK['interview']} "
+        "Practise Past Continuous (background) and Past Simple (event). "
         f"{_PACK['follow_up']} "
         "No model before my attempt. At most one correction per turn. "
         f"Options: {', '.join(c['text'] for c in _PACK['chunks'])}.\n"
-        "On “Let's wrap up”, close in 20 seconds. Write a bilingual recap in chat "
-        "with stress, help, one goal and a revised plan. If authorised, save only "
-        "actual practice and verify its receipt. Exclude source text, reading and "
-        "unpractised models."
+        "On Finish, close in 20 seconds. Write one bilingual recap with stress, "
+        "help, a goal and revised plan. If authorised, save only actual practice "
+        "and verify the receipt. Exclude source text, reading and unused models."
     )
 
 

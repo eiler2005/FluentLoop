@@ -27,6 +27,7 @@ Lightweight ADRs. One file per significant decision. Numbered sequentially.
 | [0019](0019-dot-tutor-bridge.md) | Dot orchestrates lessons through a private FluentLoop plugin | Accepted for local implementation (2026-12-12) |
 | [0020](0020-source-lessons.md) | Source lessons and private report delivery | Accepted (2026-12-12) |
 | [0021](0021-read-before-speaking.md) | Telegram reading and explicit lesson selection for Dot | Accepted (2026-12-12) |
+| [0022](0022-open-ended-discussion.md) | One practice report for an open-ended conversation | Accepted (2026-12-13) |
 
 ## Conventions
 

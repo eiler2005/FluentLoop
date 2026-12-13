@@ -109,8 +109,12 @@ sequenceDiagram
         B-->>U: Warm-up and programme
         U->>D: Selected lines
     end
-    Note over U,D: One scenario in a 5–15 minute call
-    U->>D: Let's wrap up
+    loop While the learner wants to talk
+        D-->>U: Opinion, example or new situation
+        U->>D: Response, counterquestion or change of subject
+        Note over D: Adapt the next 10–15 minutes
+    end
+    U->>D: Finish or Let's wrap up
     D-->>U: Written recap in the same chat
     alt Write access and a valid session_ref
         D->>F: record_practice_session
@@ -144,6 +148,20 @@ with the same reference and payload. The service returns an existing matching
 receipt before checking the revision. It rejects conflicting payloads for
 the same reference and new writes against a stale revision. Check `/talk memory`
 before importing manually, especially if the reference has expired.
+
+### Open-ended discussion
+
+The learner's live topic takes precedence over a prepared card or queued
+lesson. Dot reads the context once. The `minutes` preference (5–15)
+sizes the first task. Dot replans locally, keeping five to seven useful
+expressions ready, inviting active use of two or three and teaching one
+grammar contrast. Independent success raises one demand at a time.
+
+Even an hour of conversation uses one `session_ref` and one report at
+explicit wrap-up. The programme supports `discussion` for past and future
+tasks. Use `topic` for the neutral subject and `next_goal` for a self-contained
+follow-up. The detailed in-call plan stays with Dot.
+[ADR-0022](../adr/0022-open-ended-discussion.md)
 
 ## What Dot can exchange
 

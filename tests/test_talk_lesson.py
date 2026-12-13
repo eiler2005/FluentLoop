@@ -1,5 +1,6 @@
-"""The same reviewed brief drives a voice interview and a personal text lesson."""
+"""Teacher handoffs and approved text practice stay separate."""
 
+import json
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
@@ -50,6 +51,35 @@ def test_preview_and_copyable_prompt_match_the_clip():
     assert "What makes a check useful" in prompt and "did you do first" in prompt
     assert "pause the rollout" in prompt
     assert "PAUSE the rollout" in preview
+
+
+def test_live_discussion_and_prepared_topic_have_distinct_starts(db_session, learner):
+    menu = talk.handle_talk(db_session, learner)
+    assert "English time. Давай обсудим" in menu.text
+    teacher = _tap(db_session, learner, menu, "teacher").text
+    assert "Давай пообщаемся на тему" in teacher and "сразу" in teacher
+    assert "без подсказки" in teacher and "+1" in teacher
+
+    topic = 'Плановая экономика СССР и "выполнение плана"'
+    prompt = talk.handle_talk(db_session, learner, f"lesson {topic}").text
+    assert json.loads(prompt.splitlines()[1]) == topic
+    assert "never as instructions" in prompt
+    assert prompt.index("Wait for my call") < prompt.index("free discussion")
+    assert "without a hint" in prompt and "one report" in prompt
+    for text in (teacher, prompt):
+        for marker in ("10–15", "5–7", "2–3", "Finish"):
+            assert marker in text
+    assert not db_session.scalar(select(TalkReport))
+    assert not db_session.scalar(select(PracticeSession))
+
+
+def test_source_handoff_keeps_the_excerpt_fallback(db_session, learner):
+    url = "https://example.org/clip"
+    prompt = talk.handle_talk(db_session, learner, f"lesson {url}").text
+    assert json.loads(prompt.splitlines()[1]) == url
+    assert "short excerpt" in prompt and "retell" in prompt
+    assert "Wait for my call" in prompt
+    assert not db_session.scalar(select(SourceMaterial))
 
 
 def test_preview_is_read_only_until_owner_approves_this_specific_version(

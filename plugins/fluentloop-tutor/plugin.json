@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fluentloop-tutor",
-  "version": "0.5.0",
-  "description": "Practise English with Dot in realistic interviews, negotiations and everyday conversations. Build a three-lesson plan around a known level, role and goals, practise grammar in context and adapt the plan after each call.",
+  "version": "0.6.0",
+  "description": "Discuss a subject you choose, practise interviews or negotiate in English with Dot. Try new phrases and grammar in conversation, revisit them without hints and adapt a three-lesson plan to your goals.",
   "author": {
     "name": "FluentLoop"
   },
@@ -11,7 +11,7 @@
       "interface": {
         "displayName": "FluentLoop Tutor",
         "shortDescription": "Разговорный английский",
-        "longDescription": "Dot учитывает твой уровень, роль и цели. На звонках по 5–15 минут тренируй собеседования, переговоры, управление командой и повседневный английский с грамматикой в контексте. После урока Dot обновит программу на три встречи. Доступны ручной перенос через Telegram и отдельное подключение FluentLoop.",
+        "longDescription": "Обсуди с Dot любую тему на английском или отрепетируй интервью и переговоры. Dot учитывает твой уровень, делится своим мнением и помогает применить новые фразы и грамматику в разговоре. Скажи «Finish», когда захочешь получить разбор и план на три встречи. Итог можно перенести в Telegram вручную или через отдельное подключение FluentLoop.",
         "developerName": "FluentLoop",
         "category": "Education & Research",
         "capabilities": [

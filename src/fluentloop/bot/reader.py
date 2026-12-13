@@ -63,7 +63,7 @@ def _prompt(key: str) -> str:
     pack = prep.public_brief(key)
     return (
         "English time. Use my authorised FluentLoop context if available. "
-        "Wait for my call. Speak English only. Ask me to retell this idea, "
+        f"Wait for my call. {lesson.CALL_GUIDANCE}Ask me to retell this idea, "
         f"then role-play a variation on {pack['title']}. {pack['idea']}\n"
         f"Question to adapt: {pack['question']}\n"
         f"Focus on {pack['grammar']}. Options: {', '.join(pack['phrases'])}.\n"

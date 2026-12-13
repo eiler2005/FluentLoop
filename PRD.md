@@ -271,6 +271,10 @@ Telegram remains the primary interface for daily practice.
     Let learners rehearse before revealing a hint or example, choose a
     prepared topic for the next call and practise independently in writing.
     Reading, revealing answers and preparing a call do not earn credit.
+22. Start a free discussion on a chosen subject immediately (EPIC-31).
+    The tutor contributes ideas, stories and counterarguments. In any spoken
+    lesson, let the learner finish, help them use a phrase and a grammar
+    pattern in their own words, then revisit the skill with one new challenge.
 ```
 
 ### P2 — future
@@ -1185,10 +1189,17 @@ Then the bot can include exercises targeting that mistake pattern
 
 ### Private conversation tutor (post-MVP)
 
-The learner can start a short private conversation in either learning mode.
+The learner can start a private conversation in either learning mode.
 The first use case is a hands-free call in the learner's existing voice app.
-The assistant plans and leads a 5–15 minute session using its own relevant
-context and a small set of personal practice suggestions from FluentLoop.
+The lesson has no preset duration. Use the assistant's relevant context and
+personal practice suggestions from FluentLoop to plan roughly the next
+10–15 minutes, or less for a short request. Have five to seven useful
+expressions ready, invite active use of two or three and explore one
+grammar contrast. Follow the conversation and the learner's responses
+to keep, revisit or replace these targets. A 45- or 60-minute conversation is one lesson
+with one recap. Keep going without a timer or requests to extend the call.
+Close on the learner's request, such as “Finish” or “Let's wrap up”.
+Distinguish a request to end the lesson from a pause or the end of one answer.
 The learner can transfer a brief and report manually if needed.
 
 Use the starting level the learner already provided, including a range such
@@ -1213,11 +1224,23 @@ first call without creating a practice session. Later approved recaps can
 update the plan. Clearing it preserves the journal and prevents prior lessons
 from restoring the plan. The learner can separately delete individual lessons.
 
-Use English throughout the call, including after Russian cues. Start with
-about a minute of practice on two or three available chunks from the last
-session. Work on one situation or difficulty, wait for the learner to finish
-and offer at most one useful correction per turn. Support immediate role-play
+Conduct the call in English, including after Russian cues. Explain grammar
+briefly in English first. Only on explicit request, clarify the point briefly
+in Russian and resume the conversation in English. When available, practise
+up to three relevant chunks from the last session in the opening exchange.
+Work on one situation or difficulty, wait for the learner to finish and
+offer at most one useful correction per turn. Support immediate role-play
 and short, on-demand shadowing. Only comment on delivery when actually audible.
+
+In a free discussion, open with a point of view or example on the chosen
+subject. Let the learner question the tutor and change the direction of the
+conversation. Weave practice into natural pauses. Accept a valid alternative
+and give the learner a later chance to retrieve the target in a new context.
+After independent use, raise one demand at a time. When the learner needs
+help, simplify the task, offer a cue and return to the subject. Apply these
+teaching principles across speaking modes. At wrap-up, identify what the
+learner expressed independently, what needed help and what to practise next.
+
 Leave a short spoken recap in English and a written recap in the same chat.
 Include five to seven chunks when available, Russian meanings, suggested
 sentence stress, actual corrections and one next goal.

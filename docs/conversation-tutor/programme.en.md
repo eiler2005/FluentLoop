@@ -7,7 +7,7 @@ starting point, the first question comes from the interviewer. There is no
 placement exercise. In this example the learner reports B1/B2 overall, B1+
 grammar and B2 vocabulary, with B2+ as a goal. Give Dot your own starting
 point. It can keep familiar workplace vocabulary while practising a single
-grammar pattern in each conversation.
+grammar pattern at a time.
 
 ## Set up the first call
 
@@ -57,11 +57,19 @@ Dot waits, supplies one useful phrase and keeps the interview moving.
 Dot supplied *push the release back*. Try it independently next time
 when negotiating a different deadline.
 
-Dot speaks English throughout the call, including after Russian cues.
+Dot supplies an English equivalent when you use a Russian word. Grammar
+explanations start in English. On request, Dot briefly clarifies the rule
+in Russian and immediately returns to English practice.
 “Wait for done” asks Dot to wait for “Done” at the end of each turn.
 “Normal pace” restores normal timing. Say “Let's do shadowing” to repeat
 one or two sentences. With text alone Dot can model sentence stress.
 Comments on your actual pronunciation require audible speech.
+
+For a [free discussion (Russian guide)](free-discussion.md), say “English time.
+Let’s discuss whether a failed test should always delay a release.” Dot
+takes a position you can challenge. For the next 10–15 minutes it selects
+5–7 expressions, picks 2–3 to practise and works on one grammar contrast.
+Keep talking as long as you like. Say “Finish” for one recap of the whole call.
 
 ## A four-week cycle
 

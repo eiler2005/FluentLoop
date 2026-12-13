@@ -144,7 +144,7 @@ FluentLoop. Wait for my call.» Если поле отсутствует, мож
 | Инструмент | Вход | Результат и границы |
 |---|---|---|
 | `pair_practice_account` | Одноразовый `pair_code` из личного чата | Показать отпечаток для сверки. Чтение возможно только после подтверждения в Telegram. |
-| `get_practice_context` | Длительность `minutes` от 5 до 15, необязательная тема `topic` | Идентификатор `session_ref`, срок, версия памяти, местная дата, предыдущая микроцель, до трёх прошлых фраз, двух фокусов и двух тем. Чтение не расходует повтор. |
+| `get_practice_context` | Минуты на первую задачу `minutes` от 5 до 15, необязательная тема `topic` | Идентификатор `session_ref`, срок, версия памяти, местная дата, предыдущая микроцель, до трёх прошлых фраз, двух фокусов и двух тем. Чтение не расходует повтор. |
 | `record_practice_session` | `session_ref` и один структурированный итог | Атомарно записать внешний отчёт или черновик согласно настройке ученика. Вернуть номер, статус и количество записей. Только этот инструмент принимает итог. |
 | `get_practice_receipt` | Та же `session_ref` | Статус передачи без содержимого. Нужен при тайм-ауте и после обрыва. |
 | `get_practice_review` | 7 или 30 местных дней | Для обзора по запросу вернуть сводные числа, датированные примеры без личных подробностей, источники и пропуски. Считать отдельно попытки с подсказкой и без неё. |
@@ -305,11 +305,11 @@ recorded — отчёт получен. pending — нужна проверка.
 Пример текста для переноса без доступа к сервису во время звонка.
 
 ```text
-English time · 10 min · B2+
+English time · first 10 min · goal B2+
 Warm-up: flag a risk / roll it out in stages
 Next goal: Explain a cost increase in a new situation.
 Topics: travel / client update
-Pick one situation. English only. Ask before giving me the phrase.
+Follow my chosen topic. Let me try before giving me the phrase. Use English. Clarify grammar in Russian only on request, then resume in English. Keep going until I ask to finish.
 ```
 
 Пример ответа на запрос `/talk import`, который можно скопировать целиком.

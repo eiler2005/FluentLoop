@@ -1,10 +1,23 @@
 # Иллюстрации для разговорного режима
 
-Обложка и значок созданы встроенным инструментом GPT Image из текстовых
+Обложка, портрет и значок созданы встроенным инструментом GPT Image из текстовых
 описаний без снимков экрана и ученических данных. Палитра взята из
 [планировщика](../curriculum/workplace-planner.html) и
 [банка выражений](../curriculum/lexical-bank.html). Для редактируемых
 технических схем см. [архитектуру учителя](architecture.md).
+
+## Dot и бумажная фабрика
+
+[Портрет в руководстве](agent.md) · [Оригинал PNG](../assets/dot-inventor.png)
+
+Идею девочки, которая разбирается в задаче, пока мастерит что-то руками,
+подсказала [книга Эшли Спайрс о маленькой изобретательнице](https://kidscanpress.com/product/the-most-magnificent-thing/).
+Для Dot мы придумали зелёные наушники с точкой и конвейер одинаковых
+ботинок из [разговора о плановой экономике](free-discussion.md).
+
+```text
+Create a fresh, original storybook illustration in landscape 3:2 for FluentLoop, an English conversation guide. Dot is a curious, clever 10-year-old girl inventor who builds playful paper models to explore big ideas. Clearly a child: round freckled face, short tousled copper bob with a crooked fringe and a little butter-yellow hair clip, bright expressive eyes, slightly gap-toothed grin. Her signature is a pair of oversized forest-green headphones with one lime dot on the ear cup. She wears a loose warm yellow and cream striped long-sleeve shirt and green overalls. She has constructed a wonderful miniature cardboard factory with a sawtooth roof, hand-cut windows, a paper chimney and a little conveyor carrying six identical tiny red shoes. She leans in at tabletop height with the model almost as tall as her and holds up one more miniature red shoe between her fingers, raising one eyebrow at the viewer as if to say, “But what if they’re ALL the same size?” Capture her spark of mischief and delight at figuring something out. A sketchbook, a green pencil and paper scraps suggest a kitchen-table invention. Closer, playful, graphic composition with one big personality, simple shapes and clean silhouettes, ample warm ivory negative space, soft shadows and tiny hand-drawn movement marks. Beautiful contemporary children's book gouache, coloured-pencil grain and lively thin ink lines, textured screen-printed shapes, forest green, pale lime, warm gold, terracotta. Fresh and distinctive, charming at thumbnail size. A single kid and her handmade creation, no classroom, adults, teacher costume, Victorian styling, glasses, typography, numbers, logos or watermark.
+```
 
 ## Обложка на русском
 

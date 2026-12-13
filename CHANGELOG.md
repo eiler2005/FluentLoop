@@ -7,6 +7,11 @@ All notable changes to FluentLoop are recorded here. Format follows
 ## [Unreleased]
 
 ### Added
+- [FluentLoop Tutor 0.6.0](docs/conversation-tutor/free-discussion.md)
+  opens a discussion on a chosen subject. Dot contributes stories and
+  arguments, plans the next 10–15 minutes as you speak and checks earlier
+  phrases in new situations. Say “Finish” for one recap of the whole call.
+  The private speaking plan can now include a `discussion` step.
 - Telegram now offers `/task` for pre-call reading and rehearsal, alongside
   `/talk` and `/lessons` in the compact menu. Both learning modes include
   the voice lesson steps in `/start`, `/help` and `/howto`. The operator can

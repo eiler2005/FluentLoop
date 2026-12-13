@@ -354,7 +354,7 @@ def revisit_chunk(
 
 def brief_text(session: Session, user: User, *, now: datetime | None = None) -> str:
     data = context(session, user, utc(now or utc_now()), 10, "")
-    lines = [f"English time · {data['minutes']} min · {data['level_goal']}"]
+    lines = [f"English time · first {data['minutes']} min · goal {data['level_goal']}"]
     if prepared := data.get("prepared_lesson"):
         lines.append(f"Prepared lesson: {prepared['title']} · {prepared['grammar']}")
         lines.append(prepared["idea"])
@@ -366,7 +366,11 @@ def brief_text(session: Session, user: User, *, now: datetime | None = None) -> 
     if data["focus"]:
         lines.append("Focus options: " + " / ".join(f["target"] for f in data["focus"]))
     lines.append("Topics: " + " / ".join(data["topics"]))
-    lines.append("Pick one situation. English only. Ask before giving me the phrase.")
+    lines.append(
+        "Follow my chosen topic. Let me try before giving me the phrase. "
+        "Use English. Clarify grammar in Russian only on request, then resume "
+        "in English. Keep going until I ask to finish."
+    )
     return "\n".join(lines)
 
 

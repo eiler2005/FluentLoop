@@ -5,8 +5,10 @@ one copyable [JSON report with the programme](programme.md). Use the
 plain-text format below for a recap alone. Do not have the learner import
 both versions of the same lesson. Put the date outside the text block. Use Russian
 for explanations. Keep each field or example under 160 characters and
-omit empty fields. Include 5–7 whole phrases actually practised when
-available. Give the Russian meaning after a spaced em dash. Capitalise one
+omit empty fields. Select 5–7 whole phrases actually practised when available,
+up to seven across the entire lesson. Use fewer on a short call. Include
+useful early attempts and later retrieval. Leave unused targets out.
+Give the Russian meaning after a spaced em dash. Capitalise one
 stressed word per phrase. Each supplied or requested item repeats the exact
 English text in the list. Use `|` to separate items. Give up to three distinct
 corrections, each from a different learner turn. Exclude uncertain audio,
@@ -28,23 +30,29 @@ Could I check out LATER? — Можно выехать позже?
 Повторить: Could I check out LATER? | Could I switch ROOMS?
 ```
 
-Use one concrete goal for tomorrow. When there is no authorised direct
-write, say in chat that the learner can reply to `/talk import` in their
-private bot chat and save the draft. If the timestamp is omitted, import
-uses the local date of submission. On “Без обмена” leave the recap in chat.
-If an earlier report may already exist, check `/talk memory` first.
+Give one self-contained `next_goal` for the next call, such as making a
+concession about a different decision without a sentence starter.
+On “Без обмена” leave the recap in chat. Otherwise, when there is no
+authorised direct write, explain how to reply to `/talk import` in private
+Telegram and save the draft. If the timestamp is omitted, import uses
+the local date of submission. If an earlier report may already exist,
+have the learner check `/talk memory` first.
 
 ## Only with a separately connected FluentLoop server
 
 If the user enabled writing and a session reference was obtained before
 practice, use the actual tool definition of `record_practice_session`.
-Include the revised `programme` if supported, with the factual `last_session`
-and three future steps. If the connected version cannot accept the plan,
+Include the revised `programme` if supported, with three future steps
+and an optional `last_session` per [programme compatibility](programme.md).
+If the connected version cannot accept the plan,
 offer the manual JSON report instead of silently losing the programme.
 Keep the same reference for this lesson. Supply a reliable end timestamp
 with timezone. Separate offered examples from the learner's own uses and
-mark hints honestly. A report may include verified-in-conversation checks
-only for the server's reviewed targets. Omit unknown checks. Use `other`
+mark hints honestly. Keep identical chunk text once. Describe a move from
+prompted to independent use in `success` when supported by a later attempt.
+Include up to three distinct `checks` only for actual attempts at reviewed
+targets. A valid paraphrase can be an `alternative` in checks. Repeating
+a model is an `echo`. Omit unknown checks. Use `other`
 for an unmapped correction, `style` or `unclear` when applicable.
 Do not promote mistakes or add vocabulary for the learner.
 

@@ -22,6 +22,7 @@ def _check_path(text):
         "Репетиция",
         "Выбрать для Dot",
         "English time. Use my prepared lesson from FluentLoop. Wait for my call.",
+        "Finish",
         "Let's wrap up",
         "/talk report",
         "Текст для Dot",

@@ -36,6 +36,7 @@ class _Closed(BaseModel):
 class SessionPlan(_Closed):
     scenario: Literal[
         "everyday",
+        "discussion",
         "interview",
         "negotiation",
         "standup",

@@ -11,9 +11,10 @@ A request to see or change a plan alone stays in chat until actual practice.
    pasted `/talk plan`. Use `/talk brief` for the warm-up. If no plan exists,
    use the learner's stated level, situation and goals. Skip placement tests.
    Missing information can remain unknown. Respect declined questions.
-2. Start the most useful next scenario. Let current requests override the
-   queue. A requested interview starts in character. Work towards a result
-   that can be heard, such as explaining a past decision and its consequence.
+2. Let current requests override the queue. Open a discussion with a view
+   on the chosen topic or an interview in character. Work towards a result
+   that can be heard, such as acknowledging an objection while defending a
+   decision. A change of subject alone leaves long-term goals intact.
 3. At wrap-up, record the actual task in `last_session` only when known.
    Keep the same starting point unless the learner supplies a correction.
    End with one concrete `next_goal` aligned to the first of three upcoming
@@ -37,7 +38,7 @@ A request to see or change a plan alone stays in chat until actual practice.
   using the same level codes. Never infer either from the other.
 - `next_sessions` contains exactly three upcoming steps. Each has one value
   for each of the following fields.
-  - `scenario` can be `everyday`, `interview`, `negotiation`, `standup`,
+  - `scenario` can be `discussion`, `everyday`, `interview`, `negotiation`, `standup`,
     `one_on_one`, `incident`, `project_update`, `technical_design` or `feedback`.
   - `skill` can be `introduce`, `explain`, `clarify`, `tell_story`, `compare`,
     `persuade`, `disagree`, `delegate` or `summarise`.
@@ -48,6 +49,17 @@ A request to see or change a plan alone stays in chat until actual practice.
   `unaided` only for an independent response, `assisted` for use with help,
   `needs_help` if unresolved, `echo` for repetition, `skipped` for a skipped
   task and `unknown` when evidence is insufficient. None awards mastery.
+
+For free discussion, keep a short neutral subject in `topic`. For example,
+summarising conflicting results with *although* can use `discussion`,
+`summarise` and `linkers`. Record the outcome of that specific attempt.
+For connected delivery use `discussion` only if the server advertises it
+in the context, tool description or scenario enum. An open object schema
+alone gives no such assurance. On older servers, use `everyday` only when
+it fits, otherwise omit the optional `last_session` and describe the actual
+result in `success`. Keep the programme and plan three compatible future
+tasks that practise the same skills. If the server cannot take a programme
+at all, follow the [manual fallback](recap.md).
 
 ## Manual import example
 

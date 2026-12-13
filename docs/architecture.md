@@ -3,7 +3,7 @@
 > **Status:** v0.3 — MVP foundation (EPIC-01..14), learning-engine roadmap
 > (EPIC-16..21), and EPIC-22..29 extensions are implemented; EPIC-30 lexical
 > integration is undergoing release verification. EPIC-31 supports private
-> Telegram reports and an optional Dot pilot. ADRs 0002-0021 are
+> Telegram reports and an optional Dot pilot. ADRs 0002-0022 are
 > Accepted (0009 reserved). Schema specifics
 > for individual epics live in those epic files.
 
@@ -339,6 +339,23 @@ connected report recorded after a call. A local MCP test verified report
 replay and receipt lookup on disposable data. Whether a client can invoke
 tools during a call or trigger delivery automatically at hang-up requires
 separate device checks. A chat summary alone cannot confirm a write.
+
+### Open-ended voice lessons
+
+[ADR-0022](adr/0022-open-ended-discussion.md) keeps the rolling lesson
+plan in [Tutor](../plugins/fluentloop-tutor/skills/english-time/SKILL.md).
+A live topic overrides a prepared selection. Dot reads the authorised
+context once, using `minutes` (5–15, default 10) to size the opening task.
+It adapts the next 10–15 minutes locally, with five to seven candidate
+expressions, two or three active targets and one grammar contrast.
+Topic changes and retries share the same reference. Only explicit wrap-up
+after practice can produce the single bounded report for the entire call.
+
+The [programme](../src/fluentloop/talk_programme.py) accepts `discussion`
+for a previous or planned scenario. Telegram renders it as «Свободная
+дискуссия». The subject lives in `Report.topic` and the specific next
+task in `next_goal`. The bridge advertises support in the recording tool
+and its schema. Older servers receive compatible programme values.
 
 ### Source material and Telegram reports
 
