@@ -1,49 +1,66 @@
 # FluentLoop
 
-![FluentLoop — English for life and work. Islands of everyday English, travel, writing and client communication connected by a learning path.](docs/assets/fluentloop-hero.png)
-
-**Practise English out loud with Dot. Keep your learning history in Telegram.**
-Rehearse a difficult conversation, notice where you needed help and try the
-same skill in a new situation tomorrow. FluentLoop also offers independent
-text practice for everyday English, work and technology from B2 through
-B2+ to introductory C1.
-
 [![CI](https://github.com/eiler2005/FluentLoop/actions/workflows/ci.yml/badge.svg)](https://github.com/eiler2005/FluentLoop/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Docker](https://img.shields.io/badge/docker-compose-blue.svg)](docker-compose.yml)
-[![Telethon 1.36](https://img.shields.io/badge/telethon-1.36-2ca5e0.svg)](https://docs.telethon.dev/)
-[![Status](https://img.shields.io/badge/status-MVP%20shipped-success.svg)](docs/features/README.md)
+[![FluentLoop Tutor](https://img.shields.io/badge/FluentLoop%20Tutor-0.6.0-315D47)](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
 
-[Russian edition](README.ru.md) ·
-[Start a voice lesson](#voice-lessons-with-dot) ·
-[Learning programme and diagrams (RU)](docs/curriculum/learning-programme.md) ·
-[English with Dot](docs/conversation-tutor/programme.en.md) ·
-[Start learning](#start-here-if-you-want-to-learn) ·
-[Personal plan](docs/curriculum/workplace-plan-guide.md) ·
-[Words and expressions](docs/curriculum/lexical-programme.md) ·
-[Visual planner](docs/curriculum/workplace-planner.html) ·
-[Research](docs/research/README.md) ·
-[Self-hosting](#quick-start) ·
-[Documentation](#documentation-map)
+**Practise English with Dot in ChatGPT and a self-hosted Telegram bot.**
+Discuss a subject you care about, rehearse a job interview or practise a negotiation.
+Save a private recap in Telegram and try the same expressions in a new situation
+on your next call. The bot also offers vocabulary reviews, grammar and writing
+for everyday English, business and technology.
 
-## Choose how to practise
-
-**In the bot’s private Telegram chat, type `/task`** even if it is missing
-from the menu. It opens the same catalogue as `/talk lessons`. Use `/talk`
-for conversation practice and reports, `/lessons` for personal lessons and
-`/help` or `/howto` for the guide.
-
-| I have… | Start here | What carries over |
-|---|---|---|
-| Time for a conversation | [Voice lesson with Dot](#voice-lessons-with-dot) · “English time” | A short recap, one goal and a rolling three-session plan |
-| A few minutes before a call | [Read and rehearse](docs/conversation-tutor/source-lessons.en.md) · `/task` | Three video-based situations with grammar, useful phrases and sample answers |
-| A topic of my own | [Start a discussion](#discuss-a-topic-now) or prepare with `/talk lesson Negotiating a deadline` | A conversation built around your ideas |
-| A call just ended | `/talk report` · `/talk report on` for future notices | The latest report, hints, corrections and next goal |
-| A minute to review a call | Private Telegram chat · `/talk memory` | Check what was heard, request another try, or dispute an example |
-| Time for a text exercise | Telegram · `/study` | Saved questions, vocabulary reviews and separately assessed writing |
+[По-русски](README.ru.md) · [Talk to Dot](#voice-lessons-with-dot) · [Practise in Telegram](#text-practice-in-telegram) · [Self-host](#quick-start) · [Architecture](#architecture-at-a-glance) · [Docs](#documentation-map)
 
 ## Voice lessons with Dot
+
+<img align="right" width="36%" src="docs/assets/dot-inventor.png" alt="Dot, a young inventor in green headphones, shows a model shoe factory that makes a single size.">
+
+### Discuss a topic now
+
+> **You** — English time. Let’s discuss the Soviet planned economy.
+>
+> **Dot** — Imagine a factory that delivers all ten thousand pairs of shoes on order. Every pair is size 45. I’d still give the manager a bonus.
+>
+> **You** — Why? Most customers went home empty-handed.
+>
+> **Dot** — I’d hold the planners responsible. The factory **met its target**. The planners chose what to count.
+
+Later, Dot brings up a factory that made 500 radios on schedule.
+Half of them failed. Can you explain the problem using the phrase
+you picked up earlier?
+
+[Meet Dot](docs/conversation-tutor/agent.md) · [Full dialogue with Russian commentary](docs/conversation-tutor/free-discussion.md)
+
+<br clear="right">
+
+1. **Start in ChatGPT.** Give your Dot the [FluentLoop Tutor skill](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
+   or copy the instructions from `/talk teacher` in Telegram. Call Dot and
+   say “English time” with your topic. You can also ask for a role-play.
+2. **Talk as long as you like.** Dot plans 10–15 minutes ahead, keeps
+   5–7 expressions ready, picks 2–3 to practise and works on one grammar contrast.
+   As you speak, Dot adapts the plan, raises one challenge at a time and
+   brings back phrases without hints.
+3. **Say “Finish”.** Get one recap of the whole call, including what you
+   said independently, where you needed help and what to try next.
+   Save it through [FluentLoop Memory or manual import](#save-the-lesson-and-find-it-tomorrow).
+   The private journal can carry your next three speaking tasks across calls.
+
+### Choose how to practise
+
+| Goal | Start here | What you get |
+|---|---|---|
+| Discuss a topic | “English time. Let’s talk about…” | A discussion shaped by your replies |
+| Prepare for a call | `/task` or `/talk lessons` | [Three video-based lessons](#turn-38-seconds-of-video-into-a-ten-minute-interview) with examples and rehearsal prompts |
+| Rehearse an interview | [Try the interview](#try-a-ten-minute-interview) | Feedback on a real decision and the grammar you used |
+| Review speaking practice | `/talk report` or `/talk memory` | A private recap and examples you can correct or revisit |
+| Practise writing | `/study` in simple mode | One question at a time, optional writing and feedback |
+| Work on vocabulary | `/setup` in advanced mode | Word cards, spaced reviews and quizzes |
+
+Send `/talk` in the bot’s private Telegram chat for voice lesson settings,
+`/lessons` for personal lessons and `/help` or `/howto` for the guide.
+The Telegram bot handles text. Voice calls take place in ChatGPT.
 
 [![Practise one situation with Dot. FluentLoop saves phrases, corrections and a goal for the next warm-up.](docs/assets/fluentloop-dot-lesson.en.png)](docs/diagrams/dot-lesson.html#en)
 
@@ -52,31 +69,6 @@ for conversation practice and reports, `/lessons` for personal lessons and
 [Video lesson](docs/conversation-tutor/source-lessons.en.md) ·
 [Course in Russian](docs/conversation-tutor/programme.md) ·
 [Architecture](docs/conversation-tutor/architecture.en.md)
-
-**Dot is your teacher.** It plans the lesson, plays the interviewer or joins
-a discussion, listens, adapts the next task and writes the recap.
-The [FluentLoop Tutor skill](plugins/fluentloop-tutor/skills/english-time/SKILL.md)
-provides teaching instructions. **FluentLoop Memory** is a separate, optional
-connection to the journal. You can practise with the skill alone.
-
-### Discuss a topic now
-
-Our illustrated guide imagines Dot as a young inventor in green headphones.
-Her paper factory makes ten thousand pairs of shoes, all the same size.
-She thinks the manager deserves a bonus. Do you agree?
-[Meet Dot](docs/conversation-tutor/agent.md)
-
-> English time. Let’s discuss the Soviet planned economy.
-
-FluentLoop Tutor 0.6.0 opens with a story or an argument you can challenge.
-Ask Dot to defend its view or change the subject. For the next 10–15 minutes
-Dot keeps 5–7 expressions in reserve, picks 2–3 to practise and works on
-one grammar contrast. You get to finish your thought, try a phrase in
-your own words and recall it later in a new situation.
-
-Keep going for as long as you like. Dot adapts the next part as you speak.
-Say **“Finish”** or **“Let’s wrap up”** for one recap of the whole call.
-With permission, Dot sends one report to FluentLoop. [Example conversation and a longer call (Russian)](docs/conversation-tutor/free-discussion.md)
 
 ### Turn 38 seconds of video into a ten-minute interview
 
@@ -200,27 +192,18 @@ Send `/study`, answer one question and read a short explanation. Continue
 until you send `/stop`. Optional short writing lets you apply what you learned.
 Simple mode runs on request and resumes an unfinished question after a restart.
 
-A saved personal plan connects this stream to **48 modules: 16 general-English
-and 32 workplace supplements**, with **144 contextual questions and 300 writing
-situations** across B2, B2+ and introductory C1. New plans allocate **30% general
-English, 40% workplace and supporting language practice, and 30% lexical learning**.
-These are three separate buckets of answered questions. Lexical slots teach new
-words and expressions and revisit due senses; their work or life context does
-not count them a second time in another bucket.
-Existing saved plans keep their settings until explicitly edited. Edit priorities, order and
-pauses in Telegram or the offline planner; future questions follow your plan.
+A new study plan allocates **30%** of answered questions to general English,
+**40%** to workplace communication and **30%** to new vocabulary and review.
+A word used at work counts once in the vocabulary share. Older plans keep
+their existing settings until you edit them.
 
-Progress separates correct choices, fresh-context transfer and independently
-checked writing. Module advancement requires spaced written application;
-introductory C1 also retains the ten-topic language evidence gate. These are
-practice milestones, not CEFR certification. Speaking and listening activities
-are external practice and self-reported, not assessed by this text-only bot.
+The curriculum spans B2, B2+ and introductory C1. The tracker distinguishes
+recognition, transfer to a fresh situation and independently checked writing.
+Your voice journal can guide a future conversation. Written progress depends
+on your answers in Telegram.
 
-Your approved materials, shared lessons, vocabulary cards and full lessons
-remain available. Each learner has isolated progress. The bot is owner/admitted-user
-controlled and runs in one Docker container with SQLite and a configurable AI
-provider. See [the architecture](docs/architecture.md) and
-[the historical build record](docs/build-log/).
+The operator controls access to the bot. Each learner keeps a separate
+practice history, including when several people use the same lesson template.
 
 [![FluentLoop plan-driven Study loop: saved 30/40/30 plan chooses one readable question; answer, feedback, optional writing and session result preserve distinct learning signals](docs/assets/fluentloop-daily-study-flow.png)](docs/diagrams/daily-study-flow.html)
 
@@ -228,7 +211,7 @@ provider. See [the architecture](docs/architecture.md) and
 
 ## Start here if you want to learn
 
-If you are here as a learner, not as a developer, read these first:
+Choose a guide for your next goal. [View the illustrated learning path](docs/assets/fluentloop-hero.png)
 
 | What you need | Where to look |
 |---|---|
@@ -284,16 +267,15 @@ tap answers until you are ready to finish
 ```
 
 To connect a plan for the first time, use `/roadmap activate` or the
-**Connect plan** button. Merely viewing `/roadmap` does not activate it.
-The owner's existing plan is already connected. `/plan` shows the next adaptive
-language step; `/roadmap` edits the broader general/workplace programme.
+**Connect plan** button. Use `/plan` to see the next language skill and
+`/roadmap` to edit the broader programme.
 
-The pilot is enabled per profile, initially only for the owner. Its keyboard
-offers **Study**, **Progress** and **More**. The last menu opens the personal plan, materials,
-cards, full lessons, and settings. No reminders, vocabulary pushes, or weekly
-reports are sent while this profile uses simple mode. A bot restart resumes
-the current question. Use `/stop` to finish so the next launch selects
-again. Choose **Review familiar questions** to practise before they are due.
+Simple mode is a per-profile setting. Its keyboard offers **Study**,
+**Progress** and **More**. Open **More** for the personal plan, materials,
+cards, full lessons and settings. Automatic learning messages are paused
+in this mode. A restart resumes the current question. Use `/stop` to finish
+and get a fresh selection next time. Choose **Review familiar questions**
+to practise before they are due.
 
 `/progress` separates recognition, fresh-context transfer, and writing by
 language topic, and shows started roadmap modules with their next evidence gap.
@@ -311,21 +293,15 @@ application determine progression. Opted-in background maintenance generates and
 independently reviews bounded variants of approved targets; see the
 [activation and maintenance runbook](docs/runbooks/adaptive-learning.md).
 
-The [editable general/workplace programme](docs/curriculum/workplace-plan-guide.md)
-adds 16 general-English modules and 32 optional areas of workplace focus, each
-with B2/B2+/introductory-C1 tasks. General English receives 30% of default
-answered practice units; client work and large-technology companies are supplementary tracks.
-Use `/roadmap` for the plan and common edits, or download and open the
-[offline visual planner](docs/curriculum/workplace-planner.html) to reorder
-topics, pause them, add notes and export a personal JSON plan. With a saved plan,
-**Study follows that plan.** The `/study` command draws on 144 additional contextual questions and
-300 short writing situations across all 48 modules and three stages. The default
-30/40/30 general/work/lexical split balances answered questions; weekly minutes remain a suggested
-workload. Focus, order and pauses affect subsequent selection, while an already
-displayed question resumes unchanged. Two independent, genuinely checked written
-applications in distinct situations, on different local dates at least 24 hours
-apart, plus correct recognition, support each module's progression; choices and
-external practice reports are counted separately. Introductory C1 also requires
+The [editable programme](docs/curriculum/workplace-plan-guide.md) covers
+16 general-English modules and 32 workplace modules. With an active plan,
+`/study` selects from 144 contextual questions and 300 short writing situations.
+Use `/roadmap` or the [offline planner](docs/curriculum/workplace-planner.html)
+to reorder topics, pause them, add notes and export your own plan. Changes
+apply to future selections. A question already on screen stays available.
+To progress in a module, recognise the target and use it in two independently
+written, checked answers in different situations. The two answers must fall
+on different local dates at least 24 hours apart. Introductory C1 also requires
 the existing ten-topic language gate. See the
 [Study integration runbook](docs/runbooks/roadmap-study.md).
 Six work modules include two additional C1 writing situations each: negotiation,
@@ -409,18 +385,10 @@ meeting notes, start with:
 
 ## Learning methodology in plain English
 
-FluentLoop is built around a loop, not around random exercises:
+The bot uses your answers to select practice and track progress.
 
-```text
-input -> lesson type -> practice mode -> exercise type -> feedback ->
-SRS/mistakes -> outcomes -> next focus
-```
-
-What that means in practice:
-
-- **Approved input.** You upload material or subscribe to a seed lesson. New
-  learning targets become active only after approval, so the bot does not train
-  noise.
+- **Approved input.** Upload material or subscribe to a shared lesson.
+  Review and approve the words and patterns extracted from your notes.
 - **Lesson type.** Every lesson is shown as vocabulary, chunks, grammar,
   mistakes, diplomatic, notebook, reading, writing, genre, scenario, review,
   mixed, or outcomes. This tells you what the lesson trains and where to go
@@ -446,13 +414,8 @@ For the full methodology map, see
 
 ## Current lessons and practice surfaces
 
-Choose the practice surface that fits your session:
-
-1. **Personal roadmap and adaptive stream** via `/study`: general and workplace
-   module questions, lexical new/review slots, optional writing, phrases and grammar. The separate language
-   banks contain 270 adaptive B2–C1 questions (including 90 reserved transfer
-   checks) and 86 reviewed lang-lessons questions. See
-   [the plan guide](docs/curriculum/workplace-plan-guide.md).
+1. **Personal roadmap** — `/study` draws on your saved plan, vocabulary
+   reviews and adaptive questions. [Plan guide](docs/curriculum/workplace-plan-guide.md)
 2. **Your own materials** via `/upload`: teacher notes, phrase lists, Slack or
    email drafts, articles, and meeting notes. See
    [`docs/material-upload-guide.md`](docs/material-upload-guide.md).
@@ -506,55 +469,28 @@ Simple profiles receive no automatic learning messages. Scheduled vocabulary,
 reminders and summaries serve advanced profiles; backups remain enabled.
 Bounded adaptive-bank maintenance is separately opt-in.
 
-Full architecture document: [`docs/architecture.md`](docs/architecture.md).
-[Architecture decisions](docs/adr/) include [one report for an open-ended call](docs/adr/0022-open-ended-discussion.md).
-Learner-facing methodology and daily workflow: [`docs/user-guide.md`](docs/user-guide.md).
-Methodology map: [`docs/learning-methodology.md`](docs/learning-methodology.md).
-Generated public lesson catalog: [`docs/lesson-catalog/index.md`](docs/lesson-catalog/index.md).
-Practical first-week, 30-day, and 12-week plans:
-[`docs/learning-plans.md`](docs/learning-plans.md).
-Upload-ready material examples: [`docs/material-upload-guide.md`](docs/material-upload-guide.md).
+[Full architecture](docs/architecture.md) · [Architecture decisions](docs/adr/) ·
+[One report for an open-ended call](docs/adr/0022-open-ended-discussion.md)
 
 ## Sample session
 
-An advanced lesson session, sanitized (simple mode uses `/study`):
+Try this workplace writing task in Telegram and then use it in a call.
 
-```
-You          /today
-Bot          Practice — Step 1/15  •  Stakeholder pushback
-             Cloze: "We need to ____ the timeline because the API
-             schema isn't stable yet."
-                     [ revisit ]   [ shift ]   [ extend ]
+> **Task** — A deadline is at risk. Tell a client without claiming the delay is certain.
+>
+> **First attempt** — We are absolutely going to miss the deadline.
+>
+> **Revision** — We’re likely to miss the deadline. I’ll confirm the new date tomorrow.
 
-You          extend
-Bot          ✅ Correct.
-             Stronger: in this register native speakers also say
-             "push back the timeline" or "buy ourselves another
-             week." Both keep the polite-but-firm tone.
-
-             Step 2/15  •  Risk mitigation
-             Rewrite to a more neutral register:
-               "We are absolutely positively going to miss the deadline."
-             →
-
-You          We're likely to miss the deadline.
-Bot          ✅ Correct.
-             Note: you dropped the "absolutely positively" intensifier,
-             which is the right move for stakeholder updates. Saved as
-             a positive example under pattern: register/intensifiers.
-
-...
-
-Bot          Session done — 15/15 in 14 min.
-             SRS: 9 items advanced, 3 hard, 3 new.
-             Mistake patterns: 1 candidate, confidence=low pending confirmation.
-             /stats for the weekly view.
-```
-
-(Real sessions live in the gitignored `data/` directory.)
+*Likely to* communicates uncertainty. The second sentence gives the client
+a concrete next step. Ask Dot to play the client and challenge your estimate.
+On the next call, try the same wording with a supplier.
 
 ## Tech stack
 
+- **Voice lessons** — [Tutor](plugins/fluentloop-tutor/) supplies the teaching
+  instructions for Dot. An optional private MCP server connects ChatGPT to
+  the learner's journal with OAuth and explicit Telegram approval.
 - **Bot layer** — Telethon 1.36 in bot mode, Bot API for forum-topic sends
   and the command menu, custom in-memory FSM persisted to SQLite
   (`bot/state.py`).
@@ -574,21 +510,16 @@ Bot          Session done — 15/15 in 14 min.
 
 ## What's built
 
-| Slice | Status |
+| Area | Available today |
 |---|---|
-| **MVP foundation** — EPIC-01..14 (bot, profile, upload, AI extract+approve, items CRUD, SRS, daily session, exercise types, answer feedback, mistake patterns, grammar graph, stats, favorites) | ✅ Done |
-| **Learning-engine roadmap** — EPIC-16..21 (staged engine, persistent lesson plans, DeepSeek gateway, AI exercise generator, grammar brain, light material context search) | ✅ Done |
-| **Breakthrough roadmap** — EPIC-22 (layered feedback, sub-day SRS, lesson formats, curriculum, teacher layer, operational drills, polish) | ✅ Done |
-| **Shared lesson library** — EPIC-23 (`/library`, `/subscribe`, seed catalog templates, per-user clones) | ✅ Done |
-| **Learning outcomes loop** — EPIC-24 (`/baseline`, `/outcomes`, held-out retention, productive chunks, writing/L1 metrics, mistake extinction, Article probes) | ✅ Done |
-| **Simple learning pilot** — EPIC-26 (`/study`, `/progress`, manual phrase/grammar stream, optional writing, reviewed lang-lessons pack) | Implemented; per-profile opt-in |
-| **Adaptive learning and personal programme** — EPIC-27..29 (B2–C1 language evidence, editable general/workplace plan, module questions and independent writing inside `/study`) | Implemented; saved plan activates module selection |
-| **Plan-driven lexical learning** — EPIC-30 (three-part allocation, 240 senses, spaced recognition and independently authored guided writing) | Done; 771-test local gate and release checks documented |
-| **[Conversation tutor](docs/features/EPIC-31-conversation-tutor.md)** — EPIC-31 | Clip lessons, private reports and opt-in notices. Automatic execution on hang-up needs a device check |
-| **EPIC-15** Web UI | ⏸ Deferred (re-evaluate after 4–6 weeks) |
+| [Speaking with Dot](docs/features/EPIC-31-conversation-tutor.md) | Open-ended discussions, role-play, shadowing, clip lessons, a three-call plan and private recaps |
+| [Vocabulary](docs/features/EPIC-25-daily-vocabulary-loop.md) | Daily cards, drills, quizzes, spaced retrieval and writing |
+| [Personal curriculum](docs/curriculum/learning-programme.md) | General English, workplace modules, adaptive grammar and a bank of 240 word senses |
+| [Lesson library](docs/lesson-catalog/index.md) | Shared templates, individual copies and learner-approved imports |
+| [Learning outcomes](docs/learning-methodology.md) | Baselines, retention, writing and recurring mistakes |
 
-Full per-epic table with dependency graph:
-[`docs/features/README.md`](docs/features/README.md).
+See the [feature index](docs/features/README.md) for implementation status,
+dependencies and planned work.
 
 ## Quick start
 
@@ -633,12 +564,14 @@ FluentLoop/
 │   ├── testing.md          Standard test gate.
 │   ├── adr/                Architecture decisions (0009 reserved).
 │   ├── features/           Epic files and roadmap index.
+│   ├── conversation-tutor/  Dot lessons, examples and private journal architecture.
 │   ├── runbooks/           deploy, demo data, secrets, telegram workspace.
 │   ├── curriculum/         B2–C1 banks, editable roadmap and offline planner.
 │   ├── diagrams/           Standalone HTML/SVG diagrams used in this README.
 │   ├── research/           Sourced general-English and workplace coverage.
 │   ├── assets/             README banner and documentation illustrations.
 │   └── build-log/          Autonomous-build journal (frozen).
+├── plugins/fluentloop-tutor/ Teaching skill and report format for Dot.
 ├── src/fluentloop/         Python package.
 ├── tests/                  Pytest suite.
 ├── scripts/                Deploy, smoke, seed, secret-scan helpers.
@@ -655,7 +588,7 @@ FluentLoop/
 |---|---|
 | [Voice tutor](docs/conversation-tutor/README.md) · [English guide](docs/conversation-tutor/programme.en.md) | Lesson workflow, scenarios, [teacher behaviour](docs/conversation-tutor/agent.md) and [recap examples](docs/conversation-tutor/integration.md). |
 | [Voice architecture](docs/conversation-tutor/architecture.en.md) · [MCP runbook](docs/runbooks/talk-mcp.md) | Data boundaries, call sequence, storage, permissions, troubleshooting and recovery. |
-| [`PRD.md`](PRD.md) | Product requirements — verbatim, the source of product truth. |
+| [`PRD.md`](PRD.md) | Product requirements and planned capabilities. |
 | [`docs/architecture.md`](docs/architecture.md) | Tech architecture, runtime topology, data model. |
 | [`docs/adr/`](docs/adr/) | One ADR per significant decision (Telethon, AI tiering, pre-gen, forum routing, secret hygiene, DeepSeek, shared library). |
 | [`docs/features/README.md`](docs/features/README.md) | Epic index with dependency graph and statuses. |
